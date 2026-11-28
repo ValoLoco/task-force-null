@@ -68,10 +68,12 @@ Command and each operator may update `brain/models.md` and `missions/<slug>/squa
 <!-- BEGIN:MODEL_INVENTORY -->
 ### Live model inventory (auto)
 
-- harness: (not detected yet)
-- detected_at:
-- inventory_count: 0
-- models: (none detected yet; run scripts/detect-models.sh)
+- harness: grok-bot
+- detected_at: 2026-11-27T10:28:49Z
+- inventory_count: 2
+- models:
+  - /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf (local_openai_compat) caps=code,tool_use,reasoning
+  - provider:nvidia_nim (nvidia_nim) caps=code,reasoning,tool_use
 <!-- END:MODEL_INVENTORY -->
 
 ## Compounding Memory

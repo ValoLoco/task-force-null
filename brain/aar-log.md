@@ -10,3 +10,13 @@ Format per entry (also used by `scripts/aar.sh`):
 ```
 
 ---
+
+## 2026-11-28T07:53:31Z | mission:setup-mission
+- Outcome: setup-mission closed: T-1 through T-5 done with evidence; start.sh already resolved the slug as active; Command recorded next goals under the owner's 2026-11-28 autonomous go-ahead.
+- Friction: verify.sh / test_setup.sh false-fails when local Inkling weights already exist; detect-models inventory lists 32000 context tokens while live llama-server runs --ctx-size 2048 (intel R-2); T-5 had no owner-stated objective and needed an autonomous go-ahead to close.
+- Fix: Record next slugs example-mission (close leftover T-2 template AAR) then repo-health (fix the test_setup.sh false failure and probe live n_ctx into models.md) without deploying or activating them and without enabling AUTONOMOUS_MODE; treat 2048 as live capacity until inventory is corrected.
+
+## 2026-11-28T11:49:02Z | mission:buenatura-advisory
+- Outcome: ADV-T5 PR 8 FAIL. A1-A3 and bun build/tsc pass at head 95253ea. A4 fails: banned funding labels remain in offer-data.ts and still render on the Partner Seat.
+- Friction: gh had no credentials, so the branch was materialized via cursor-github get_file_contents instead of git clone. No preview URL.
+- Fix: Builder should remove fundingLabel and netLabel (EN/PT/ES) and drop Partner Seat fundingRate/netAfterFunding, or stop rendering those labels, so the banned phrases do not appear anywhere in src or dist.

@@ -15,4 +15,4 @@ One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 |----|------|-------|----------|
 | T-1 | Audit 2026-11-28 | h-two-o-deputy | intel.md "2026-11-28 audit" |
 | T-2 | Repo check 2026-11-28 (CI: no .github folder; CI runs not checked) | h-two-o-deputy | intel.md "2026-11-28 audit" |
-| T-4 | Routine saved 2026-11-28 | h-two-o-deputy | routine weekly-h-two-o-site-review |
+| T-4 | Routine saved 2026-11-28; prompt rewritten 2026-11-28 per efficiency-and-inference.md and reporting-one-channel.md (lean scripted checks, updates portfolio-board row, messages Command only for decision or blocker, no room posts) | h-two-o-deputy | routine weekly-h-two-o-site-review |
