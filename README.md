@@ -12,6 +12,7 @@
    |_/_/ \_\___/_|\_\  |_| \___/|_|_\\___|___| |_|\_|\___/|____|____|
                    
 ==========================================================================
+  TASK FORCE NULL · BUENATURA
 ```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -145,7 +146,7 @@ Medic QA blocks merges that embed ECC skill bodies. Lead logs which ECC skill wa
 
 ## Verification (`scripts/verify.sh`)
 
-One command runs shell syntax checks, router and setup smoke tests, profile line limits, branding checks, and an owned-file em-dash scan (excluding `armory/ecc/`). Default `VERIFY_SKIP_ONLINE_SYNC=1` avoids upstream ECC sync during verify so CI and offline runs stay deterministic; unset it locally to exercise live `sync-armory.sh`. `./scripts/verify.sh` does not require Rust/Cargo. Native GPUI coverage is in `scripts/test_toc_gpui.sh` (run locally when `cargo` is installed) and `.github/workflows/toc-gpui.yml`; set `VERIFY_RUN_GPUI=1` to opt into GPUI during verify when `cargo` is present.
+One command runs shell syntax checks, router and setup smoke tests, profile line limits, branding checks, PACE playbook and mission-template checks, and an owned-file em-dash scan (excluding `armory/ecc/`). Each mission defines **PACE** tiers per dependency (`brain/playbooks/pace.md`). Default `VERIFY_SKIP_ONLINE_SYNC=1` avoids upstream ECC sync during verify so CI and offline runs stay deterministic; unset it locally to exercise live `sync-armory.sh`. `./scripts/verify.sh` does not require Rust/Cargo. Native GPUI coverage is in `scripts/test_toc_gpui.sh` (run locally when `cargo` is installed) and `.github/workflows/toc-gpui.yml`; set `VERIFY_RUN_GPUI=1` to opt into GPUI during verify when `cargo` is present.
 
 ```bash
 ./scripts/verify.sh
@@ -208,7 +209,7 @@ profiles/          # Six lean operator profiles (~20 lines each)
 brain/             # Shared memory: doctrine, AARs, playbooks
   toc-config.md    # DELEGATE_BLOCKERS, DELEGATE_EXTERNAL, AUTONOMOUS_MODE, thresholds
   playbooks/       # ooda-loop, dmaic-loop, handoff-protocol, autonomous-mode,
-                   # degraded-operations, mission-readiness, intel-package,
+                   # degraded-operations, pace, mission-readiness, intel-package,
                    # comsec, preventive-verification, partner-enablement,
                    # controlled-change
 missions/          # Per-deployment context (_template + active slugs)
