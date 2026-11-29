@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic board executor for Task Force Null.
+"""Deterministic board executor for Task Force Null (speed-optimized).
 
 Parses missions/<slug>/board.md tasks, routes each pending task to an operator
-via scripts/router.py, invokes pi for that operator, appends the result to the
-operator log under missions/<slug>/logs/<operator>.log, and advances the board
-task status through the cycle todo -> in_progress -> review -> done.
+via scripts/router.py, invokes pi with fast lightweight models, appends the
+result to the operator log under missions/<slug>/logs/<operator>.log, and
+advances the board task status through the cycle todo -> in_progress -> review
+-> done.
 
 LLM inference is reserved for open-ended reasoning. State parsing, board moves,
 and log writes are deterministic and script-driven. Pi invocations are spaced
@@ -31,13 +32,19 @@ import toc_state  # noqa: E402
 REPO_ROOT = Path(os.environ.get("REPO_ROOT", "/data/workspace/task-force-null")).resolve()
 PI_BIN = Path("/data/home/.local/share/mise/installs/pi/latest/pi/pi")
 
+# Fast model tiers by task complexity. Lightweight models answer in ~3-5s;
+# the heavy ultra-550b is reserved for complex frontier tasks only.
+MODEL_SIMPLE = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+MODEL_MODERATE = "nvidia/nemotron-3.5-lightning-30b-a3b"
+MODEL_COMPLEX = "nvidia/nemotron-3-ultra-550b-a55b"
+
 # Deterministic spacing between pi invocations (seconds). Protects against the
 # shared NVIDIA NIM key hitting 429 when multiple operators run back-to-back.
-BASE_SPACING = 30.0
+BASE_SPACING = 5.0
 # Backoff multiplier applied after a 429 rate-limit error.
 BACKOFF_MULTIPLIER = 2.0
-MAX_BACKOFF = 120.0
-PI_TIMEOUT = 180  # seconds
+MAX_BACKOFF = 60.0
+PI_TIMEOUT = 45  # seconds (fail fast instead of waiting 3 minutes)
 
 
 def utc_now_z() -> str:
@@ -50,6 +57,15 @@ def log_path(repo: Path, slug: str, operator: str) -> Path:
     return p
 
 
+def model_for_complexity(complexity: str) -> str:
+    """Pick the fastest model that can handle the task complexity."""
+    if complexity in ("frontier", "complex"):
+        return MODEL_COMPLEX
+    if complexity == "moderate":
+        return MODEL_MODERATE
+    return MODEL_SIMPLE
+
+
 def model_for_provider(provider: str, selected: str | None) -> str:
     """Map a router selection to a concrete pi model id.
 
@@ -60,13 +76,14 @@ def model_for_provider(provider: str, selected: str | None) -> str:
     if selected and not selected.startswith("provider:"):
         return selected
     defaults = {
-        "nvidia": "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia": MODEL_MODERATE,
         "openai": "gpt-4o-mini",
         "anthropic": "claude-3-haiku",
         "xai": "grok-3",
-        "openrouter": "nvidia/nemotron-3-ultra-550b-a55b",
+        "openrouter": MODEL_MODERATE,
     }
-    return defaults.get(provider, "nvidia/nemotron-3-ultra-550b-a55b")
+    return defaults.get(provider, MODEL_MODERATE)
+
 
 def append_operator_log(repo: Path, slug: str, operator: str, text: str) -> None:
     path = log_path(repo, slug, operator)
@@ -156,8 +173,9 @@ def run_for_mission(slug: str, limit: int = 0) -> int:
         # Route the task to an operator and best-fit model via router.py.
         payload = router.build_payload(repo, "%s: %s" % (task_id, name))
         role = payload.get("role") or owner or "builder"
+        complexity = payload.get("complexity") or "simple"
         provider = "nvidia"
-        model_id = model_for_provider(provider, payload.get("selected_model"))
+        model_id = model_for_complexity(complexity)
 
         # Only the assigned owner acts; skip tasks owned by an idle operator.
         if owner and owner != role and owner != "-":
@@ -169,8 +187,8 @@ def run_for_mission(slug: str, limit: int = 0) -> int:
             owner = role
 
         print(
-            "[agent-runner] %s -> %s (%s, model=%s): %s"
-            % (task_id, owner, role, model_id, name[:80]),
+            "[agent-runner] %s -> %s (%s, complexity=%s, model=%s): %s"
+            % (task_id, owner, role, complexity, model_id, name[:80]),
             flush=True,
         )
 
@@ -205,7 +223,15 @@ def run_for_mission(slug: str, limit: int = 0) -> int:
             processed += 1
             continue
 
-        output = result or "(no output)"
+        if not result:
+            print("[agent-runner] %s pi returned no output, not advancing board" % task_id, flush=True)
+            append_operator_log(repo, slug, owner, "FAILED %s: pi returned no output" % task_id)
+            spacing = min(spacing * BACKOFF_MULTIPLIER, MAX_BACKOFF)
+            time.sleep(spacing)
+            processed += 1
+            continue
+
+        output = result
         append_operator_log(repo, slug, owner, "%s\n---\n%s" % (task_id, output))
         print("[agent-runner] %s reply from %s (%d chars)" % (task_id, owner, len(output)), flush=True)
 
@@ -223,6 +249,7 @@ def run_for_mission(slug: str, limit: int = 0) -> int:
             )
 
         processed += 1
+        # Only decay spacing on success; keep it low between successful calls.
         spacing = max(BASE_SPACING, spacing / BACKOFF_MULTIPLIER)
         time.sleep(spacing)
 
