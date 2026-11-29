@@ -14,6 +14,7 @@ Shared **Task Force Null** memory for all squads. Read at deploy; write via AARs
 | `playbooks/handoff-protocol.md` | Handoff packet and max-2-hops rule |
 | `playbooks/autonomous-mode.md` | Idle goal loop when `AUTONOMOUS_MODE=true` |
 | `playbooks/degraded-operations.md` | Outage fallbacks for armory, inference, and network |
+| `playbooks/pace.md` | PACE redundancy per dependency; switch triggers and logging |
 | `playbooks/mission-readiness.md` | Pre-mission gate before a real mission |
 | `playbooks/intel-package.md` | Required Recon fields on every intel entry |
 | `playbooks/comsec.md` | Command-only contact and secrets hygiene |

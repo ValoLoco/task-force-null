@@ -96,6 +96,26 @@ check_license_readme() {
   grep -q 'TASK FORCE NULL' "${REPO_ROOT}/README.md" || return 1
 }
 
+check_pace_artifacts() {
+  local tpl="${REPO_ROOT}/missions/_template/mission.md"
+  local pb="${REPO_ROOT}/brain/playbooks/pace.md"
+  [[ -f "$pb" ]] || { echo "missing brain/playbooks/pace.md" >&2; return 1; }
+  [[ -f "$tpl" ]] || { echo "missing missions/_template/mission.md" >&2; return 1; }
+  grep -q '## PACE plan' "$tpl" || {
+    echo "missions/_template/mission.md missing ## PACE plan section" >&2
+    return 1
+  }
+  grep -q '| Dependency |' "$tpl" || {
+    echo "missions/_template/mission.md missing PACE table header" >&2
+    return 1
+  }
+  grep -q 'PACE is a military' "$pb" || {
+    echo "brain/playbooks/pace.md missing intro anchor" >&2
+    return 1
+  }
+  return 0
+}
+
 check_setup_artifacts() {
   local ok=0 ps1 shell_cmd f
   local ps_files=(setup.ps1 inkling_detect.ps1)
@@ -186,6 +206,7 @@ run_check "setup.ps1 setup.bat syntax" check_setup_artifacts
 run_check "setup.sh --dry-run smoke" check_setup_dry_run
 run_check "profiles (6 files, <=25 lines)" check_profiles
 run_check "LICENSE and README branding" check_license_readme
+run_check "PACE playbook and mission template" check_pace_artifacts
 run_check "no em dashes in owned files" check_no_em_dashes
 
 if [[ "$FAILURES" -gt 0 ]]; then

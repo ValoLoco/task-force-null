@@ -11,6 +11,7 @@ Every operator reads at session start:
 | `brain/playbooks/handoff-protocol.md` | Handoff packet and max-2-hops rule. |
 | `brain/playbooks/autonomous-mode.md` | Idle goal loop when `AUTONOMOUS_MODE=true`. |
 | `brain/playbooks/degraded-operations.md` | Armory, inference, or network outage fallbacks. |
+| `brain/playbooks/pace.md` | PACE tiers per critical dependency; Lead decides switches. |
 | `brain/playbooks/mission-readiness.md` | Pre-mission gate from `setup-mission` before real work. |
 | `brain/playbooks/intel-package.md` | Required fields on every Recon `intel.md` entry. |
 | `brain/playbooks/comsec.md` | Command-only contact, secrets hygiene, channel discipline. |
