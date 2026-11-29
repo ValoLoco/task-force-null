@@ -44,7 +44,7 @@ All operators may read `AGENTS.md`, `brain/`, `profiles/`, active `missions/<slu
 | Medic QA | `profiles/medic-qa.md` | Evidence-based verify, `scripts/aar.sh` |
 | Comms | `profiles/comms.md` | Human-facing packaging, approval gates |
 
-At session start, read this file, `brain/doctrine.md`, `brain/toc-config.md`, active `mission.md`, `intel.md`, `board.md`, the operator profile for your role, and every playbook under `brain/playbooks/`: `ooda-loop.md`, `dmaic-loop.md`, `handoff-protocol.md`, `autonomous-mode.md`, `degraded-operations.md`, `mission-readiness.md`, `intel-package.md`, `comsec.md`, `preventive-verification.md`, `partner-enablement.md`, `controlled-change.md`.
+At session start, read this file, `brain/doctrine.md`, `brain/toc-config.md`, active `mission.md`, `intel.md`, `board.md`, the operator profile for your role, and every playbook under `brain/playbooks/`: `ooda-loop.md`, `dmaic-loop.md`, `handoff-protocol.md`, `autonomous-mode.md`, `degraded-operations.md`, `pace.md`, `mission-readiness.md`, `intel-package.md`, `comsec.md`, `preventive-verification.md`, `partner-enablement.md`, `controlled-change.md`.
 
 ## ECC Armory (read-only)
 
