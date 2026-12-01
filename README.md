@@ -24,7 +24,9 @@
 
 **Lean, redeployable Special Forces AI agent team template** — one six-operator squad (Command + Lead + Recon + Builder + Medic QA + Comms) with shared doctrine, swappable missions, and a Tactical Operations Center (TOC) for multi-squad orchestration.
 
-**Live dashboard:** [task-force-null.buenatura.org](https://task-force-null.buenatura.org) — real-time multi-squad TOC with mission health, operator workload, model cost tracking, delegation toggles, and gate management. Sign-up currently limited to admin; public access planned.
+**Mission Control (Managed):** [task-force-null.buenatura.org](https://task-force-null.buenatura.org) — real-time multi-squad TOC with mission health, operator workload, model cost tracking, delegation toggles, and gate management. Sign-up currently limited to admin; public access planned. Built from [`ValoLoco/task-force-mission-control`](https://github.com/ValoLoco/task-force-mission-control).
+
+**Self-hosted TOC:** Run locally with `tfn toc --web` — same dashboard, your infrastructure.
 
 ---
 
@@ -48,6 +50,11 @@ curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scrip
 | `--mission-slug SLUG` | Mission folder name (default: `setup-mission`) |
 | `--harness NAME` | `hermes\|pi\|claude\|grok-bot\|cursor\|generic` |
 | `--install-harness NAME` | Install `hermes` or `pi` if missing (non-interactive) |
+
+### Mission Control (Managed Dashboard)
+**Prefer a hosted dashboard?** [Mission Control](https://task-force-null.buenatura.org) (`ValoLoco/task-force-mission-control`) is the managed web version — sign in with GitHub, connect your repo, and command your squads from anywhere. No tunnel, no local TOC needed. Sign-up currently admin-only; public access planned.
+
+> **Self-hosted vs Managed:** Self-hosted = full control, offline-capable, zero cost. Managed = zero ops, multi-device, team collaboration, SLA. Both use the same `tfn` CLI and squad template.
 | `--dry-run` | Print actions without executing |
 | `--non-interactive` | Use env/flags only (no prompts) |
 | `--skip-llm` | Skip local LLM install |
