@@ -107,6 +107,101 @@ def collect_armory(repo: Path) -> dict[str, Any]:
     return out
 
 
+def collect_cost(repo: Path) -> dict[str, Any]:
+    """Collect model usage cost data from mission logs and squad.env files."""
+    cost_data = {
+        "total_usd": 0.0,
+        "today_usd": 0.0,
+        "week_usd": 0.0,
+        "budget_usd": 0.0,
+        "trend": 0.0,
+    }
+    # Look for cost tracking files
+    missions = repo / "missions"
+    if not missions.is_dir():
+        return cost_data
+    
+    import re
+    from datetime import datetime, timedelta, timezone
+    
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    week_start = now - timedelta(days=7)
+    
+    total_cost = 0.0
+    today_cost = 0.0
+    week_cost = 0.0
+    
+    # Parse cost from log files (look for cost patterns)
+    for log_path in sorted(missions.glob("*/logs/*.log")):
+        if log_path.parent.parent.name.startswith("_"):
+            continue
+        safe = safe_under_repo(repo, log_path)
+        if not safe or not safe.is_file():
+            continue
+        try:
+            content = safe.read_text(encoding="utf-8", errors="replace")
+            # Look for cost entries in logs: "cost_usd=0.0012" or similar
+            for match in re.finditer(r'cost[_\-]?usd\s*[:=]\s*([\d.]+)', content, re.IGNORECASE):
+                try:
+                    cost = float(match.group(1))
+                    total_cost += cost
+                except ValueError:
+                    pass
+            # Also check for timestamped entries
+            for line in content.splitlines():
+                # Try to extract timestamp and cost
+                ts_match = re.search(r'(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})', line)
+                cost_match = re.search(r'cost[_\-]?usd\s*[:=]\s*([\d.]+)', line, re.IGNORECASE)
+                if ts_match and cost_match:
+                    try:
+                        ts = datetime.fromisoformat(ts_match.group(1).replace('Z', '+00:00'))
+                        cost = float(cost_match.group(1))
+                        if ts >= today_start:
+                            today_cost += cost
+                        if ts >= week_start:
+                            week_cost += cost
+                    except ValueError:
+                        pass
+        except OSError:
+            continue
+    
+    # Read budget from squad.env if present
+    for env_path in missions.glob("*/squad.env"):
+        if env_path.parent.name.startswith("_"):
+            continue
+        try:
+            content = env_path.read_text(encoding="utf-8", errors="replace")
+            for line in content.splitlines():
+                if line.startswith("MODEL_BUDGET_USD="):
+                    try:
+                        cost_data["budget_usd"] = float(line.split("=", 1)[1].strip())
+                    except ValueError:
+                        pass
+        except OSError:
+            pass
+    
+    cost_data["total_usd"] = round(total_cost, 6)
+    cost_data["today_usd"] = round(today_cost, 6)
+    cost_data["week_usd"] = round(week_cost, 6)
+    
+    # Calculate trend (week-over-week)
+    # For now return 0, could be enhanced with historical data
+    cost_data["trend"] = 0.0
+    
+    return cost_data
+
+
+def collect_toggles(repo: Path) -> dict[str, bool]:
+    """Collect current toggle states from toc-config.md."""
+    vals = toc_config.load_config(repo)
+    return {
+        "blockers": toc_config.as_bool(vals.get("DELEGATE_BLOCKERS", "false")),
+        "external": toc_config.as_bool(vals.get("DELEGATE_EXTERNAL", "false")),
+        "autonomous": toc_config.as_bool(vals.get("AUTONOMOUS_MODE", "false")),
+    }
+
+
 def discover_operator_logs(repo: Path) -> list[dict[str, str]]:
     logs: list[dict[str, str]] = []
     missions = repo / "missions"
@@ -212,5 +307,7 @@ def collect_state(
         "aars": toc_mission.parse_aar_entries(aar_path),
         "routing": collect_routing(repo),
         "armory": collect_armory(repo),
+        "cost": collect_cost(repo),
+        "toggles": collect_toggles(repo),
         "operator_logs": discover_operator_logs(repo),
     }
