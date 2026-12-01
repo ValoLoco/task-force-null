@@ -68,10 +68,16 @@ Command and each operator may update `brain/models.md` and `missions/<slug>/squa
 <!-- BEGIN:MODEL_INVENTORY -->
 ### Live model inventory (auto)
 
-- harness: (not detected yet)
-- detected_at:
-- inventory_count: 0
-- models: (none detected yet; run scripts/detect-models.sh)
+- harness: pi
+- detected_at: 2026-12-01T17:21:18Z
+- inventory_count: 6
+- models:
+  - inkling-2-mini:latest (ollama) caps=code,fast_qa
+  - qwen3.5:4b (ollama) caps=code,fast_qa
+  - nemotron-mini:latest (ollama) caps=code,fast_qa
+  - nemotron-3-nano:4b (ollama) caps=code,fast_qa
+  - phi3:3.8b (ollama) caps=code,fast_qa
+  - codellama:7b (ollama) caps=code,fast_qa
 <!-- END:MODEL_INVENTORY -->
 
 ## Compounding Memory
