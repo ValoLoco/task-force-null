@@ -1,255 +1,390 @@
 ```text
-==========================================================================
+============================================================================
   ____  _   _ _____ _   _    _  _____ _   _ ____     _
  | __ )| | | | ____| \ | |  / \|_   _| | | |  _ \   / \
  |  _ \| | | |  _| |  \| | / _ \ | | | | | | |_) | / _ \
  | |_) | |_| | |___| |\  |/ ___ \| | | |_| |  _ < / ___ \
- |____/ \___/|_____|_| \_/_/   \_\_|  \___/|_| \_\_/   \_\
+ |____/ \___/|_____|_| \_/_/   \_\_|  \___/|_| \_\/_/   \_\
 
                      BUENATURA
 
   _____ _   ___ _  __   ___ ___  ___  ___ ___   _  _ _   _ _    _
  |_   _/_\ / __| |/ /  | __/ _ \| _ \/ __| __| | \| | | | | |  | |
    | |/ _ \\__ \ ' <   | _| (_) |   / (__| _|  | .' | |_| | |__| |__
-   |_/_/ \_\___/_|\_\  |_| \___/|_|_\\___|___| |_|\_|\___/|____|____|
+   |_/_/ \_\___/_|\_\  |_| \___/|_|_\___|___| |_|\_|\___/|____|____|
                      TASK FORCE NULL
-==========================================================================
+============================================================================
 ```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/ValoLoco/task-force-null)](https://github.com/ValoLoco/task-force-null/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/ValoLoco/task-force-null/verify.yml?branch=main&label=verify)](https://github.com/ValoLoco/task-force-null/actions)
 
-# Task Force Null (TASK FORCE NULL)
+# Task Force Null
 
-Released under the [MIT License](LICENSE) (Copyright 2026 Valentin Kranz).
+**Lean, redeployable Special Forces AI agent team template** — one six-operator squad (Command + Lead + Recon + Builder + Medic QA + Comms) with shared doctrine, swappable missions, and a Tactical Operations Center (TOC) for multi-squad orchestration.
 
-Lean, redeployable **Special Forces AI agent team** template ([`ValoLoco/task-force-null`](https://github.com/ValoLoco/task-force-null)). One five-operator squad plus Command for multi-squad work, shared `brain/`, swappable `missions/<slug>/` per deployment.
+**Live dashboard:** [task-force-null.buenatura.org](https://task-force-null.buenatura.org) — real-time multi-squad TOC with mission health, operator workload, model cost tracking, delegation toggles, and gate management. Sign-up currently limited to admin; public access planned.
 
-## Quick install (one line)
+---
 
-Clone once, then run setup for your OS.
+## Quick Install (One Line)
 
-| OS | One-line setup |
-|----|----------------|
-| **Linux / macOS** | `git clone --depth 1 https://github.com/ValoLoco/task-force-null.git && cd task-force-null && ./scripts/setup.sh` |
-| **Windows PowerShell** | `git clone --depth 1 https://github.com/ValoLoco/task-force-null.git; cd task-force-null; .\scripts\setup.ps1` |
-| **Windows cmd / double-click** | Clone the repo, then run `scripts\setup.bat` (forwards to `setup.ps1`) |
-
-Dry run (no installs or `.env` writes): add `--dry-run` on bash or `-DryRun` on PowerShell.
-
-**Termux (Android), inside this quick install:**
-
-- Install Termux from F-Droid or GitHub (the Play Store build is not the one to use).
-- Skip `setup.sh`. `sudo apt-get`, `/workspace/local-llm`, and `systemd` do not apply.
-- Clone into Termux `$HOME`. `/sdcard` is `noexec`.
-- On the built-in `setup-mission`, run `./scripts/sync-armory.sh --allow-offline`, `./scripts/detect-models.sh --slug setup-mission`, and `./scripts/start.sh`.
-- Inference: `pkg install llama-cpp` and a small 1B to 4B `Q4_K_M` model (`llama-server` on `:8080`), or an SSH/Tailscale tunnel of a remote `llama-server` onto `127.0.0.1:8080`. The 6.88 GB Inkling 2 Mini quant is too heavy for a phone.
-- Harness: `pkg install nodejs git`, then `npm install -g --ignore-scripts @earendil-works/pi-coding-agent` and `pi install npm:pi-agents`. `pi`, `pi-agents`, and Pi Durable run on Termux Node 24+ with Node's built-in `node:sqlite`.
-- Persistence: no `systemd`. Use `tmux` or `termux-services` (`runit`) plus `termux-wake-lock`. Android 12+ Phantom Process Killer can still stop background work.
-
-## Grok Bot template
-
-Grok Bot users can add **Task Force Null Command** to their profiles via the [published Grok Bot template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I).
-
-**One line:** Import the [published Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok Bot and open its chat to start the built-in onboarding flow.
-
-| On import | Detail |
-|-----------|--------|
-| Bootstrap skill | `task-force-null-getting-started` runs automatically |
-| Repo + harness | Clones [`ValoLoco/task-force-null`](https://github.com/ValoLoco/task-force-null); installs Pi Coding Agent (`pi`, `pi-agents`) |
-| TOC group | Spawns **Lead**, **Recon**, **Builder**, **Medic QA**, and **Comms** alongside **Command** in the 6-bot **Task Force Null TOC** group channel |
-| Standing routines | Wires **TOC Status Check** and paused-by-default **Autonomous Mode Loop** in place of `systemd` |
-| Inference | Grok Bot native inference by default; onboarding may prompt for an extra API key (NVIDIA NIM, OpenAI, xAI, Anthropic, or other) and/or local Inkling via `llama.cpp` |
-| Sidebar | Creating a dedicated **Task Force Null** sidebar section takes one manual step in the Grok Bot sidebar UI |
-
-## One-line deploy prompt (existing harness, no setup)
-
-Copy into any AI harness (Hermes, Pi, Grok Bot, Claude, Cursor, etc.) when you **do not** run `setup.sh`:
-
-```text
-You are Task Force Null: read AGENTS.md, brain/doctrine.md, and profiles/{lead,recon,builder,medic-qa,comms,command}.md; clone https://github.com/ValoLoco/task-force-null into this project; run scripts/start.sh and complete missions/setup-mission/ first (Command is the only user-facing agent; other operators never speak to the user); then scripts/deploy-squad.sh <slug> "<one-line objective>" (syncs armory/ecc via scripts/sync-armory.sh) for follow-on missions; operate within missions/<slug>/mission.md limits with one board.md owner per task; use scripts/router.py for routing; ECC is read-only (prefer /workspace/ecc/search.sh online, armory/ecc offline, one skill at a time, never copy ECC into the repo, never run ECC installers or hooks); human approval for all external publish and destructive actions; Builder -> medic-qa -> comms -> Command -> human for external packages.
+### Universal (Linux / macOS / Windows Git Bash / WSL)
+```bash
+curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash
 ```
 
-## Special Forces parallel
+**Options** — append to the command:
+| Command | Purpose |
+|---------|---------|
+| `curl … \| bash -s -- --mission-slug my-project` | Custom mission folder |
+| `curl … \| bash -s -- --harness pi --install-harness pi` | Install with Pi Coding Agent |
+| `curl … \| bash -s -- --non-interactive --skip-llm --mission-slug my-squad` | CI-friendly, no prompts |
+| `curl … \| bash -s -- --dry-run` | Print actions only |
 
-| Profile | MOS parallel | Function |
-|---------|----------------|----------|
+| Flag | Description |
+|------|-------------|
+| `--mission-slug SLUG` | Mission folder name (default: `setup-mission`) |
+| `--harness NAME` | `hermes\|pi\|claude\|grok-bot\|cursor\|generic` |
+| `--install-harness NAME` | Install `hermes` or `pi` if missing (non-interactive) |
+| `--dry-run` | Print actions without executing |
+| `--non-interactive` | Use env/flags only (no prompts) |
+| `--skip-llm` | Skip local LLM install |
+| `--install-llm` | Accept Inkling 2 Mini download (required with `--non-interactive`) |
+| `--skip-keys` | Skip API key prompts |
+| `--skip-deploy` | Skip sync/detect/deploy bootstrap |
+
+### Termux (Android) — One-Line Pi Install
+```bash
+curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install-termux-pi.sh | sh
+```
+Runs the full Termux flow: `pkg update && pkg upgrade`, installs Node.js + Git, installs Pi Coding Agent, installs `pi-agents`, verifies with `pi --version`.
+
+> **Do not run the universal curl installer on Android.** Clone into `$HOME` instead, then run the Termux Pi installer above, followed by:
+> ```bash
+> ./scripts/sync-armory.sh --allow-offline
+> ./scripts/detect-models.sh --slug setup-mission
+> ./scripts/start.sh
+> ```
+> Inference: `pkg install llama-cpp` + small 1B–4B Q4_K_M model on `:8080`, or SSH/Tailscale tunnel a remote `llama-server` to `127.0.0.1:8080`.
+
+---
+
+## tfn CLI — Unified Command Entry Point
+```bash
+# After install, from repo root:
+./scripts/tfn version
+./scripts/tfn doctor
+./scripts/tfn update --check
+./scripts/tfn update --apply
+./scripts/tfn sync
+./scripts/tfn armory list
+./scripts/tfn armory search "tdd"
+./scripts/tfn mission list
+./scripts/tfn mission install api-integration-mvp
+./scripts/tfn deploy my-project "Ship the API integration MVP"
+./scripts/tfn start
+./scripts/tfn toc --web
+./scripts/tfn verify
+```
+
+| Command | Description |
+|---------|-------------|
+| `tfn update [--check\|--apply]` | Check for / apply GitHub updates |
+| `tfn version` | Show version + git commit |
+| `tfn doctor` | Health check (harness, armory, models, missions, updates) |
+| `tfn sync` | Sync armory from GitHub (ECC + vendored) |
+| `tfn models` | Detect/list available models |
+| `tfn deploy <slug> <objective>` | Deploy new mission squad |
+| `tfn mission {list,search,show,install}` | Mission registry operations |
+| `tfn start [slug]` | Start squad for mission |
+| `tfn toc [flags]` | Tactical Operations Center dashboard |
+| `tfn armory {list,search,info,sync}` | Armory catalog (7 repos, 656 skills) |
+| `tfn verify` | Run verification suite |
+
+---
+
+## Mission Marketplace (Registry)
+Browse and install pre-built missions with objectives, success criteria, PACE dependencies, required skills, and model routing hints — all in one command.
+
+```bash
+# List all available missions
+./scripts/tfn mission list
+
+# Search missions
+./scripts/tfn mission search "api"
+
+# Show mission details
+./scripts/tfn mission show api-integration-mvp
+
+# Install a mission (creates missions/<slug>/ with full context)
+./scripts/tfn mission install api-integration-mvp
+./scripts/tfn mission install security-audit --mission-slug my-audit
+```
+
+**8 pre-built missions included:**
+| Mission | Description |
+|---------|-------------|
+| `api-integration-mvp` | Ship a production API integration with tests, docs, monitoring |
+| `security-audit` | Comprehensive security review with findings, fixes, verification |
+| `data-pipeline` | Build ETL/ELT pipeline with validation, observability, retries |
+| `research-sprint` | Structured research with sources, synthesis, deliverable |
+| `bug-bounty-recon` | Automated recon + vulnerability discovery workflow |
+| `feature-prototype` | Rapid prototype with spec, implementation, demo, feedback loop |
+| `deployment-hardening` | Harden deployment: secrets, rollback, health checks, runbooks |
+| `technical-debt-paydown` | Systematic refactor with tests, benchmarks, migration plan |
+
+Each mission packages: `mission.md`, `intel.md`, `squad.env`, `board.md`, and routing hints.
+
+---
+
+## Enhanced TOC Web Dashboard
+Mobile-first, real-time Tactical Operations Center with:
+
+- **Mission Health** — Active missions, board progress, AAR trends
+- **Operator Workload** — Per-operator task counts, log activity, health status
+- **Model Cost Tracking** — Total / today / week spend, budget bar, per-model breakdown
+- **Delegation Toggles** — Pushback-aware switches for Blockers, External, Autonomous
+- **Gate Management** — View/approve/deny human-in-the-loop gates (external publish, destructive action, budget, dependencies, doctrine)
+- **Keyboard Shortcuts** — `R` refresh, `M` missions, `C` costs, `T` toggles, `?` help, `Esc` close
+- **SSE Live Updates** — Real-time state without polling
+
+```bash
+# Local web dashboard
+./scripts/tfn toc --web --port 8765
+
+# Native GPUI desktop app (Rust)
+./scripts/tfn toc --gpui
+
+# Text dashboard
+./scripts/tfn toc
+```
+
+**API Endpoints:**
+- `GET /api/state` — Full mission + operator + AAR + routing state
+- `GET /api/cost` — Model cost totals, budget, trend
+- `GET/POST /api/toggles` — Delegation flags
+- `GET /api/telemetry` — Operator workload snapshot
+- `GET /events` — Server-Sent Events stream
+- `POST /api/board/move` — Move board tasks
+- `POST /api/chat` — Commander chat
+
+---
+
+## Skill Genome / Auto-Promotion Engine
+Automates the **Rule-of-Two**: when Medic QA logs the same fix pattern twice across missions, auto-generates a playbook draft under `brain/playbooks/` with title, friction signature, fix, and confidence score. Command reviews/approves via TOC.
+
+```bash
+# Scan for Rule-of-Two patterns
+./scripts/tfn armory sync  # or run directly:
+python3 scripts/skill-genome.py scan
+
+# Check promotion status
+python3 scripts/skill-genome.py status
+
+# Promote approved patterns
+python3 scripts/skill-genome.py promote
+
+# Export as Pi package for other TFN instances
+python3 scripts/skill-genome.py export
+```
+
+**Export:** `@buenatura/tfn-skill-genome` — portable playbook engine for any TFN deployment.
+
+---
+
+## Harness-Agnostic Agent Runtime (Pi Plugin)
+Package the full 6-operator squad + Command + routing + TOC + AAR + mission lifecycle as a Pi package. Zero setup — no cloning, no scripts.
+
+```bash
+# Install in any Pi environment (Termux, desktop, CI)
+pi install npm:@buenatura/tfn-squad
+
+# Use immediately
+/tfn deploy "ship the dashboard"
+```
+
+**What's included:**
+- 6 operator skills (`tfn-command`, `tfn-lead`, `tfn-recon`, `tfn-builder`, `tfn-medic-qa`, `tfn-comms`)
+- `/tfn` Pi extension with unified CLI
+- 5 prompts (TOC, Marketplace, Skill Genome, Autonomous, Deploy)
+- 2 themes (TFN Dark / Light)
+
+---
+
+## Autonomous Mission Loop with Human-in-the-Loop Gates
+Flip the default: **`AUTONOMOUS_MODE=true`** out of the box. Squad wakes up, reads `missions/active/*.md`, picks highest-PACE task, executes via router, logs AAR, advances mission — **pauses at gates** and pings Command.
+
+**5 Gate Types:**
+| Gate | Trigger | Resolution |
+|------|---------|------------|
+| `external_publish` | Publish, deploy, release, push, send, notify | Command approval via TOC/webhook |
+| `destructive_action` | Delete, destroy, drop, remove, rotate, revoke | Command approval |
+| `budget_exceeded` | Model spend ≥ `$TFN_AUTONOMOUS_BUDGET_USD` (default $50) | Command approval |
+| `new_dependency` | Install, add package, npm/pip/cargo add | Command approval |
+| `doctrine_exception` | Deviation from `brain/doctrine.md` | Command approval |
+
+```bash
+# Run autonomous loop (continuous)
+python3 scripts/autonomous-loop.py --repo-root .
+
+# Single cycle
+python3 scripts/autonomous-loop.py --once
+
+# Resolve gates from CLI
+python3 scripts/gate-resolve.py list
+python3 scripts/gate-resolve.py approve <mission> <task_id>
+python3 scripts/gate-resolve.py deny <mission> <task_id>
+```
+
+**Notifications:** Webhook (`TFN_GATE_WEBHOOK_URL`) + TOC gate log (`brain/gate-log.jsonl`)
+
+---
+
+## Grok Bot Template
+Import the [published Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok Bot — onboarding spawns the 6-bot TOC group, installs Pi Coding Agent, wires standing routines, and prompts for optional extra inference keys.
+
+---
+
+## Special Forces Parallel
+
+| Profile | MOS | Function |
+|---------|-----|----------|
 | `command.md` | Colonel / group | Multi-squad intent, deconfliction, playbook promotion |
-| `lead.md` | 18A | Commander's Intent, routing, go/no-go |
-| `recon.md` | 18F | Verified intel, risks, open questions |
-| `builder.md` | 18B/18C | Minimum viable deliverables in scope |
-| `medic-qa.md` | 18D | Evidence-based verification, 3-line AAR |
-| `comms.md` | 18E | Human-facing packaging, approval gates |
+| `lead.md` | 18A Team Leader | Commander's Intent, routing, go/no-go |
+| `recon.md` | 18F Intel Sergeant | Verified intel, risks, open questions |
+| `builder.md` | 18B/18C Weapons & Engineering | Minimum viable deliverables in scope |
+| `medic-qa.md` | 18D Medical & Sustainment | Evidence-based verification, 3-line AAR |
+| `comms.md` | 18E Comms Sergeant | Human-facing packaging, approval gates |
 
 Profiles live in `profiles/` and stay **domain-agnostic**. Project intent lives under `missions/`. Unit soul and chain of command: **`AGENTS.md`**.
 
-## Guided setup flow (`setup.sh` / `setup.ps1`)
+---
+
+## Guided Setup Flow (`setup.sh` / `setup.ps1`)
 
 Interactive first-time bootstrap. Idempotent and safe to re-run (preserves existing `.env` keys when prompts are left empty).
 
-| Step | What happens |
-|------|----------------|
-| 1. Harness detection | Detects Hermes, **Pi Coding Agent** (`pi`), Claude, Grok, Cursor (see [`harnesses/`](harnesses/README.md)). |
-| 2. Harness install (optional) | **Hermes:** `pip install --user hermes-agent`. **Pi:** Linux/macOS `curl -fsSL https://pi.dev/install.sh \| sh` then `pi install npm:pi-agents` (pulls durable sub-agents); Windows `irm https://pi.dev/install.ps1 \| iex` then `pi install npm:pi-agents`. |
-| 3. Local LLM (opt-in) | Detect a running server on `127.0.0.1:8080` (llama-server / Inkling), `:11434` (Ollama), or `:8000` (vLLM), or an installed model under `LOCAL_LLM_DIR`, `/workspace/local-llm`, `~/local-llm`, `~/.cache/llama.cpp`, common `*.gguf` paths, or Ollama manifests. If one is found, setup skips the download and prints the endpoint or path. If none is found, setup measures RAM, GPU VRAM (when available), and free disk, then picks a quant from [`unsloth/Inkling-2-Mini-GGUF`](https://huggingface.co/unsloth/Inkling-2-Mini-GGUF) when hardware fits (`UD-Q8_K_XL` through `UD-IQ1_S`). Below 12 GB effective memory or insufficient disk, setup **does not** recommend a heavy local download and points you at host or cloud inference (override with `INKLING_QUANT` or `INKLING_MODEL_URL`). The prompt is `[y/N]` and defaults to **No**. `--non-interactive` without `--install-llm` declines. `--skip-llm` skips the step. Test overrides: `TFN_DETECT_RAM_GB`, `TFN_DETECT_VRAM_GB`, `TFN_DETECT_DISK_GB`. Declining continues setup and states that API keys in `.env` or a remote inference endpoint are required, then moves on to API keys and squad bootstrap. |
-| 4. API keys (optional) | Masked prompts for `NVIDIA_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY` into gitignored `.env` (empty input keeps existing values; `chmod 600` on Unix). |
-| 5. Bootstrap | `sync-armory.sh --allow-offline`, `detect-models.sh`, `deploy-squad.sh`, `start.sh`. |
+| Step | What Happens |
+|------|--------------|
+| 1. Harness detection | Detects Hermes, **Pi Coding Agent** (`pi`), Claude, Grok, Cursor |
+| 2. Harness install (optional) | **Hermes:** `pip install --user hermes-agent`. **Pi:** `curl -fsSL https://pi.dev/install.sh \| sh` then `pi install npm:pi-agents` |
+| 3. Local LLM (opt-in) | Detects running server on `127.0.0.1:8080` (llama-server), `:11434` (Ollama), `:8000` (vLLM), or local `*.gguf`; picks quant from `unsloth/Inkling-2-Mini-GGUF` when hardware fits. **Defaults to No** (`[y/N]`). |
+| 4. API keys (optional) | Masked prompts for `NVIDIA_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY` into gitignored `.env` (`chmod 600`) |
+| 5. Bootstrap | `sync-armory.sh --allow-offline`, `detect-models.sh`, `deploy-squad.sh`, `start.sh` |
 
 | Mode | Usage |
-|------|--------|
+|------|-------|
 | Dry run | `./scripts/setup.sh --dry-run` or `.\scripts\setup.ps1 -DryRun` |
 | CI / automation | `./scripts/setup.sh --non-interactive --skip-llm --harness cursor --mission-slug my-squad` |
-| Download Inkling in CI | Add `--install-llm` (or `-InstallLlm`). Without it, non-interactive setup declines local Inkling. |
+| Download Inkling in CI | Add `--install-llm`. Without it, non-interactive setup declines local Inkling. |
 | Skip bootstrap | `--skip-deploy` / `-SkipDeploy` |
 
-On **Windows Git Bash**, `setup.sh` delegates to `setup.ps1` when PowerShell is available (`SETUP_BASH_ONLY=1` forces bash-only).
+---
 
-Secrets never print to logs. See [`.env.example`](.env.example).
-
-## Cross-platform notes
+## Cross-Platform Notes
 
 | Topic | Linux | macOS | Windows |
 |-------|-------|-------|---------|
 | Setup entry | `./scripts/setup.sh` | same | `setup.ps1`, `setup.bat`, or Git Bash `setup.sh` |
-| Package managers | `apt-get`, `dnf`, `pacman` (auto-detected) | `brew` | `winget`, `choco` |
+| Package managers | `apt-get`, `dnf`, `pacman` | `brew` | `winget`, `choco` |
 | Pi install | `curl -fsSL https://pi.dev/install.sh \| sh` + `pi install npm:pi-agents` | same | `irm https://pi.dev/install.ps1 \| iex` + `pi install npm:pi-agents` |
-| `llama.cpp` binary | Distro package or cmake build; binary `llama-server` | `brew install llama.cpp` (Metal or CPU) | `winget install ggml.llamacpp` or `choco install llama-cpp` / `llama-server.exe` |
+| `llama.cpp` binary | Distro package or cmake build | `brew install llama.cpp` | `winget install ggml.llamacpp` or `choco install llama-cpp` |
 | Line endings | `.gitattributes`: `*.sh` / `*.py` LF; `*.ps1` / `*.bat` CRLF | same | same |
-| Bootstrap scripts | Native bash | Native bash | PowerShell calls `bash` for `sync-armory`, `detect-models`, `deploy-squad` when Git Bash is installed |
 
-Termux details are in **Quick install** above (`$HOME`, `pkg`, no `systemd`, skip the heavy quant). Do not run `setup.sh` on Android.
+---
 
-## Fast clone / clone size
+## ECC Armory (`armory/ecc/`)
 
-| Goal | Command |
-|------|---------|
-| Full offline-ready clone (shallow) | `git clone --depth 1 https://github.com/ValoLoco/task-force-null.git` |
-| Lightweight online-only sparse clone (skips `armory/ecc/` blobs until needed) | `git clone --filter=blob:none --sparse https://github.com/ValoLoco/task-force-null.git && cd task-force-null && git sparse-checkout set --no-cone '/*' '!/armory/ecc/'` |
-
-`armory/ecc/**` is marked `linguist-vendored` in `.gitattributes` so GitHub collapses vendored diffs and keeps language stats clean while the full offline copy stays in the repo.
-
-Restore a full offline armory anytime with `./scripts/sync-armory.sh` or `git sparse-checkout disable` after a sparse clone.
-
-## ECC armory (`armory/ecc/`)
-
-The full [affaan-m/ECC](https://github.com/affaan-m/ECC) repository is vendored under **`armory/ecc/`** for **offline** use (agents, skills, docs, tests, scripts). The synced commit is recorded in `armory/ecc/PINNED_SHA`.
+Full [affaan-m/ECC](https://github.com/affaan-m/ECC) vendored under `armory/ecc/` for **offline** use (72 agents, 328 skills, 99 commands, hooks, rules). Synced commit in `armory/ecc/PINNED_SHA`.
 
 | Rule | Detail |
 |------|--------|
-| Online deploy | `./scripts/deploy-squad.sh` runs `scripts/sync-armory.sh --allow-offline` unless `SKIP_SYNC_ARMORY=1` |
-| Manual sync | `./scripts/sync-armory.sh` (add `--allow-offline` to keep local copy if upstream is down) |
-| Discovery online | Prefer `/workspace/ecc/search.sh <query>` when the host armory is mounted |
+| Online deploy | `./scripts/deploy-squad.sh` runs `scripts/sync-armory.sh --allow-offline` |
+| Manual sync | `./scripts/sync-armory.sh` (add `--allow-offline` if upstream down) |
+| Discovery online | Prefer `/workspace/ecc/search.sh <query>` when host armory mounted |
 | Discovery offline | Browse and read skills under `armory/ecc/` one at a time |
-| Prohibited | Never run ECC `install.sh`, `install.ps1`, hooks, or copy skill bodies into `brain/` or missions |
+| **Prohibited** | Never run ECC installers, hooks, or copy skill bodies into `brain/` or missions |
 
-Use shallow or sparse clone (above) when you only need the squad template online first; sync or sparse-checkout restore when you need offline ECC.
+---
 
-Medic QA blocks merges that embed ECC skill bodies. Lead logs which ECC skill was consulted when it influenced scope or implementation.
+## Armory Catalog (7 Repos, 656 Skills)
+
+Unified index of all vendored skill repositories — **on-demand access, never preload all skills**.
+
+```bash
+# List all repos
+./scripts/tfn armory list
+
+# Search across all skills
+./scripts/tfn armory search "tdd"
+./scripts/tfn armory search "penetration testing"
+
+# Show repo details
+./scripts/tfn armory info artex
+
+# Sync specific repo
+./scripts/tfn armory sync artex
+```
+
+| Repository | Skills | Tags | Access |
+|------------|--------|------|--------|
+| ECC | 328 | agents, skills, commands, hooks, rules | `/workspace/ecc/search.sh` |
+| Founder Playbook | 14 | business, strategy, founder, books, diagnose | offline |
+| Astryx Design System | 150 | react, components, ui, theming, meta | offline |
+| Modern Web Guidance | 50 | web, platform, guides, evals, chrome | offline |
+| Matt Pocock Skills | 57 | typescript, tdd, debugging, architecture | offline |
+| ARTEX Pen Testing | 25 | security, red-team, autonomous, go | offline |
+| Boring Marketing | 32 | seo, copywriting, positioning, ads, email | offline |
+
+**Doctrine:** Search catalog → load ONE skill → use → discard. Never load all 656 skills at once.
+
+---
 
 ## Verification (`scripts/verify.sh`)
-
-One command runs shell syntax checks, router and setup smoke tests, profile line limits, branding checks, and an owned-file em-dash scan (excluding `armory/ecc/`). Default `VERIFY_SKIP_ONLINE_SYNC=1` avoids upstream ECC sync during verify so CI and offline runs stay deterministic; unset it locally to exercise live `sync-armory.sh`. `./scripts/verify.sh` does not require Rust/Cargo. Native GPUI coverage is in `scripts/test_toc_gpui.sh` (run locally when `cargo` is installed) and `.github/workflows/toc-gpui.yml`; set `VERIFY_RUN_GPUI=1` to opt into GPUI during verify when `cargo` is present.
 
 ```bash
 ./scripts/verify.sh
 ```
+Runs shell syntax checks, router/setup smoke tests, profile line limits, branding checks, owned-file em-dash scan (excluding `armory/ecc/`). GitHub Actions runs same on pushes/PRs to `main`.
 
-GitHub Actions runs the same script on pushes and pull requests targeting `main` (`.github/workflows/verify.yml`: `actions/checkout@v4`, Python 3.11, `./scripts/verify.sh`).
+---
 
-## TOC (Tactical Operations Center)
+## Best-Fit-First Model Routing
 
-`./scripts/toc.sh` prints a text dashboard: active missions (objective, active flag, board progress), task ownership, recent AARs, model routing, armory `PINNED_SHA`, and the delegation / autonomous / maturity strip.
+- Bootstrap inventory: `./scripts/detect-models.sh --slug <slug>` probes local OpenAI-compatible endpoints (`:8080`, vLLM `:8000`, Ollama `:11434`) and notes configured API providers via env presence.
+- Route: `python3 scripts/router.py "implement payment webhook"` returns operator role, `selected_model`, `fit_score`, `tiebreak_reason`, step up/down candidates.
+- Policy in `AGENTS.md` and `brain/doctrine.md`: fit first, cost tiebreak, step on observed results.
 
-```bash
-./scripts/toc.sh
-./scripts/toc.sh --watch
-./scripts/toc.sh --watch --interval 15
-./scripts/toc.sh --web
-./scripts/toc.sh --web --port 8765 --no-open
-./scripts/toc.sh --gpui
-./scripts/toc.sh --native setup-mission
-./scripts/toc.sh --gpui --url http://127.0.0.1:8765
-./scripts/toc.sh --set-delegation blockers=false external=false
-./scripts/toc.sh --set-autonomous false
-./scripts/toc.sh --toggle
-```
+---
 
-| Surface | Command | Requires |
-|---------|---------|----------|
-| Terminal (default) | `./scripts/toc.sh` | Python 3 only |
-| Localhost web | `./scripts/toc.sh --web` | Python 3 only |
-| Native GPUI desktop | `./scripts/toc.sh --gpui` | Rust/Cargo, GPU stack (see [`toc-gpui/README.md`](toc-gpui/README.md)) |
-
-`--web` runs `scripts/toc-web.py` on `127.0.0.1` only. It prints `http://127.0.0.1:<PORT>` (use `--port 0` or omit port for an ephemeral port). Set `TFN_TOC_PORT` to pick a port. Use `--no-open` to skip the browser. Real-time updates use Server-Sent Events.
-
-`--gpui` (alias `--native`) launches the optional Rust GPUI app in `toc-gpui/`. Default feed watches the repo filesystem. Pass `--url` to follow the web TOC SSE stream instead.
-
-Stream operator output live with `./scripts/op-log.sh <mission> <role> -- <cmd>` (writes UTC-timestamped lines under `missions/<mission>/logs/<role>.log` for the dashboard). If the web or native dashboard is unavailable, use the text dashboard above.
-
-Ask Command for `give me the dashboard` or `TOC`. Command runs `./scripts/toc.sh` and relays the output.
-
-**Non-default clone path:** when the repo is not checked out where scripts expect, pass `--repo-root /path/to/task-force-null` on `./scripts/toc.sh`, `./scripts/toc.sh --web`, `./scripts/detect-models.sh`, and `./scripts/op-log.sh` (setup scripts infer repo root from their own location).
-
-Config: [`brain/toc-config.md`](brain/toc-config.md).
-
-| Key | Default | Effect when true |
-|-----|---------|------------------|
-| `DELEGATE_BLOCKERS` | `false` | Command resolves blockers from `brain/` context. |
-| `DELEGATE_EXTERNAL` | `false` | Command approves external publishes and destructive actions. |
-| `AUTONOMOUS_MODE` | `false` | Command schedules standing cron jobs, operators run them, and the idle goal loop in [`autonomous-mode.md`](brain/playbooks/autonomous-mode.md) runs. `false` means Command acts only on explicit user missions. |
-
-`--set-autonomous true|false` writes `AUTONOMOUS_MODE` in `brain/toc-config.md` and the active `squad.env`. `--set-delegation blockers=true|false external=true|false` updates one or both delegation keys. `--toggle` prompts for all three.
-
-**Pushback guardrails:** even if a delegation toggle is `true`, Command pushes back and asks the human (naming the missing context) when there are fewer than 5 real AAR entries or fewer than 3 completed missions. The status strip shows `pushback active` or `pushback ready`. A completed mission has at least one `board.md` task and every status `done`.
-
-## Top-level structure
-
-```
-AGENTS.md          # Unit persona, chain of command, ECC rule
-armory/ecc/        # Vendored affaan-m/ECC (offline read-only reference)
-profiles/          # Six lean operator profiles (~20 lines each)
-brain/             # Shared memory: doctrine, AARs, playbooks
-  toc-config.md    # DELEGATE_BLOCKERS, DELEGATE_EXTERNAL, AUTONOMOUS_MODE, thresholds
-  playbooks/       # ooda-loop, dmaic-loop, handoff-protocol, autonomous-mode,
-                   # degraded-operations, mission-readiness, intel-package,
-                   # comsec, preventive-verification, partner-enablement,
-                   # controlled-change
-missions/          # Per-deployment context (_template + active slugs)
-  setup-mission/   # Default first bootstrap (ACTIVE=1 in template repo)
-  example-mission/ # Sample mission (inactive by default)
-scripts/           # setup.sh, setup.ps1, toc.sh, router, deploy, sync-armory, verify
-harnesses/         # Hermes / Pi install notes
-systemd/           # User unit template for persistence
-```
-
-## Best-fit-first model routing
-
-- Bootstrap inventory: `./scripts/detect-models.sh --slug <slug>` probes local OpenAI-compatible endpoints (`:8080`, vLLM `:8000`, Ollama `:11434`) and notes configured API providers via env presence (secrets never printed).
-- Route: `python3 scripts/router.py "implement payment webhook"` returns operator role, `selected_model`, `fit_score`, `tiebreak_reason`, and step up/down candidates.
-- Policy lives in `AGENTS.md` and `brain/doctrine.md`: fit first, cost tiebreak, step on observed results.
-
-## How `brain/` compounds
+## How `brain/` Compounds
 
 1. Squads append **AARs** (`Outcome` / `Friction` / `Fix`) via `scripts/aar.sh`.
-2. **Rule-of-Two** (`brain/doctrine.md`): the same fix for the same friction class must appear in two AARs before Command promotes a **playbook** under `brain/playbooks/` (squad-native only, never ECC copies).
+2. **Rule-of-Two** (`brain/doctrine.md`): same fix for same friction class in two AARs → Command promotes **playbook** under `brain/playbooks/` (squad-native only, never ECC copies).
 3. Mission folders swap per deploy; profiles and `AGENTS.md` stay stable.
 
-## Deploy a new squad (manual, without `setup.sh`)
+---
+
+## Deploy a New Squad (Manual)
 
 ```bash
 git clone https://github.com/ValoLoco/task-force-null.git
 cd task-force-null
 
-./scripts/deploy-squad.sh my-project "Ship the API integration MVP"
-./scripts/detect-models.sh --slug my-project   # also runs at deploy unless SKIP_DETECT_MODELS=1
-./scripts/start.sh
+./scripts/tfn deploy my-project "Ship the API integration MVP"
+./scripts/tfn start
 python3 scripts/router.py --log "research dependency versions"
 MISSION_SLUG=my-project ./scripts/aar.sh \
   "MVP shipped" "Missing env validation" "start.sh checks squad.env"
 ```
 
-Set `MISSION_SLUG` in the environment or keep exactly one `missions/*/squad.env` with `ACTIVE=1`.
+Set `MISSION_SLUG` in environment or keep exactly one `missions/*/squad.env` with `ACTIVE=1`.
 
-## Systemd persistence
+---
+
+## Systemd Persistence (Linux)
 
 ```bash
 ./scripts/install-systemd.sh my-project
@@ -258,17 +393,52 @@ systemctl --user enable --now sf-agent-unit@my-project.service
 loginctl enable-linger "$USER"
 ```
 
-`install-systemd.sh` writes `REPO_ROOT` and `MISSION_SLUG` into a user-unit drop-in. Default unit path assumes `~/task-force-null`; override via the drop-in when cloned elsewhere. Linux with systemd only. macOS, Windows, and Termux run `./scripts/start.sh` directly (Termux: `tmux` or `termux-services`, see Quick install).
+---
 
-## Design principles
+## Top-Level Structure
+
+```
+AGENTS.md              # Unit persona, chain of command, ECC rule
+armory/
+  ecc/                 # Vendored affaan-m/ECC (offline read-only)
+  catalog.json         # 7-repo skill catalog index
+  founder-playbook/    # 14 business book skills
+  astryx/              # 150 React components
+  modern-web-guidance/ # 50 web platform guides
+  mattpocock-skills/   # 57 TypeScript/engineering skills
+  artex/               # 25 penetration testing skills
+  boring-marketing/    # 32 marketing skills
+profiles/              # Six lean operator profiles
+brain/                 # Shared memory: doctrine, AARs, playbooks
+  toc-config.md        # DELEGATE_BLOCKERS, DELEGATE_EXTERNAL, AUTONOMOUS_MODE
+  playbooks/           # ooda-loop, dmaic-loop, handoff-protocol, ...
+  aar-log.md           # Append-only After Action Reviews
+  models.md            # Auto-generated model inventory
+  gate-log.jsonl       # Autonomous gate notifications
+missions/              # Per-deployment context
+  setup-mission/       # Default first bootstrap (ACTIVE=1)
+  example-mission/     # Sample follow-on mission
+scripts/               # tfn, setup, toc, router, deploy, sync, verify, ...
+harnesses/             # Hermes / Pi install notes
+systemd/               # User unit template
+```
+
+---
+
+## Design Principles
 
 - **Carbon Fiber:** maximum clarity, minimum moving parts.
 - **YAGNI:** no third-party deps in template tooling (POSIX bash, Python 3 stdlib only).
 - **Profiles unchanged across environments;** only mission folders and `squad.env` change.
+- **On-demand skill access:** search armory catalog → load one skill → use → discard.
 
-## Example mission
+---
 
-Fresh clones start with **`missions/setup-mission/`** (bootstrap checklist). See `missions/example-mission/` for a sample follow-on mission, or `./scripts/deploy-squad.sh` from `_template`.
+## Example Mission
+
+Fresh clones start with **`missions/setup-mission/`** (bootstrap checklist). See `missions/example-mission/` for a sample follow-on mission, or `./scripts/tfn mission install api-integration-mvp` from the registry.
+
+---
 
 ## License
 
