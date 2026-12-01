@@ -10,7 +10,7 @@
  |_   _/_\ / __| |/ /  | __/ _ \| _ \/ __| __| | \| | | | | |  | |
    | |/ _ \\__ \ ' <   | _| (_) |   / (__| _|  | .' | |_| | |__| |__
    |_/_/ \_\___/_|\_\  |_| \___/|_|_\\___|___| |_|\_|\___/|____|____|
-                   
+
 ==========================================================================
   TASK FORCE NULL · BUENATURA
 ```
@@ -25,44 +25,52 @@ Lean, redeployable **Special Forces AI agent team** template ([`ValoLoco/task-fo
 
 ## Quick install (one line)
 
-Clone once, then run setup for your OS.
+```bash
+curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash
+```
 
-| OS | One-line setup |
-|----|----------------|
-| **Linux / macOS** | `git clone --depth 1 https://github.com/ValoLoco/task-force-null.git && cd task-force-null && ./scripts/setup.sh` |
-| **Windows PowerShell** | `git clone --depth 1 https://github.com/ValoLoco/task-force-null.git; cd task-force-null; .\scripts\setup.ps1` |
-| **Windows cmd / double-click** | Clone the repo, then run `scripts\setup.bat` (forwards to `setup.ps1`) |
+**Options** (append to the command):
+```bash
+# Custom mission slug
+curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash -s -- --mission-slug my-project
 
-Dry run (no installs or `.env` writes): add `--dry-run` on bash or `-DryRun` on PowerShell.
+# With Pi Coding Agent harness
+curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash -s -- --harness pi --install-harness pi
 
-**Termux (Android), inside this quick install:**
+# Non-interactive CI (no prompts, skip local LLM)
+curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash -s -- --non-interactive --skip-llm --mission-slug my-squad
 
-- Install Termux from F-Droid or GitHub (the Play Store build is not the one to use).
-- Skip `setup.sh`. `sudo apt-get`, `/workspace/local-llm`, and `systemd` do not apply.
-- Clone into Termux `$HOME`. `/sdcard` is `noexec`.
-- On the built-in `setup-mission`, run `./scripts/sync-armory.sh --allow-offline`, `./scripts/detect-models.sh --slug setup-mission`, and `./scripts/start.sh`.
-- Inference: `pkg install llama-cpp` and a small 1B to 4B `Q4_K_M` model (`llama-server` on `:8080`), or an SSH/Tailscale tunnel of a remote `llama-server` onto `127.0.0.1:8080`. The 6.88 GB Inkling 2 Mini quant is too heavy for a phone.
-- Harness: `pkg install nodejs git`, then `npm install -g --ignore-scripts @earendil-works/pi-coding-agent` and `pi install npm:pi-agents`. `pi`, `pi-agents`, and Pi Durable run on Termux Node 24+ with Node's built-in `node:sqlite`.
-- Persistence: no `systemd`. Use `tmux` or `termux-services` (`runit`) plus `termux-wake-lock`. Android 12+ Phantom Process Killer can still stop background work.
+# Dry run (print actions only)
+curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash -s -- --dry-run
+```
+
+| Flag | Purpose |
+|------|---------|
+| `--mission-slug SLUG` | Mission folder name (default: `setup-mission`) |
+| `--harness NAME` | `hermes\|pi\|claude\|grok-bot\|cursor\|generic` |
+| `--install-harness NAME` | Install `hermes` or `pi` if missing (non-interactive) |
+| `--dry-run` | Print actions without executing |
+| `--non-interactive` | Use env/flags only (no prompts) |
+| `--skip-llm` | Skip local LLM install |
+| `--install-llm` | Accept Inkling 2 Mini download (required with `--non-interactive`) |
+| `--skip-keys` | Skip API key prompts |
+| `--skip-deploy` | Skip sync/detect/deploy bootstrap |
+
+**Termux (Android):** Do not run the curl install. Clone into `$HOME`, then:
+```bash
+./scripts/sync-armory.sh --allow-offline
+./scripts/detect-models.sh --slug setup-mission
+./scripts/start.sh
+```
+Inference: `pkg install llama-cpp` + small 1B–4B Q4_K_M model on `:8080`, or SSH/Tailscale tunnel a remote `llama-server` to `127.0.0.1:8080`. Harness: `pkg install nodejs git && npm install -g --ignore-scripts @earendil-works/pi-coding-agent && pi install npm:pi-agents`.
 
 ## Grok Bot template
 
-Grok Bot users can add **Task Force Null Command** to their profiles via the [published Grok Bot template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I).
-
-**One line:** Import the [published Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok Bot and open its chat to start the built-in onboarding flow.
-
-| On import | Detail |
-|-----------|--------|
-| Bootstrap skill | `task-force-null-getting-started` runs automatically |
-| Repo + harness | Clones [`ValoLoco/task-force-null`](https://github.com/ValoLoco/task-force-null); installs Pi Coding Agent (`pi`, `pi-agents`) |
-| TOC group | Spawns **Lead**, **Recon**, **Builder**, **Medic QA**, and **Comms** alongside **Command** in the 6-bot **Task Force Null TOC** group channel |
-| Standing routines | Wires **TOC Status Check** and paused-by-default **Autonomous Mode Loop** in place of `systemd` |
-| Inference | Grok Bot native inference by default; onboarding may prompt for an extra API key (NVIDIA NIM, OpenAI, xAI, Anthropic, or other) and/or local Inkling via `llama.cpp` |
-| Sidebar | Creating a dedicated **Task Force Null** sidebar section takes one manual step in the Grok Bot sidebar UI |
+Import the [published Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok Bot — onboarding spawns the 6-bot TOC group, installs Pi Coding Agent, wires standing routines, and prompts for optional extra inference keys.
 
 ## One-line deploy prompt (existing harness, no setup)
 
-Copy into any AI harness (Hermes, Pi, Grok Bot, Claude, Cursor, etc.) when you **do not** run `setup.sh`:
+Copy into any AI harness (Hermes, Pi, Grok Bot, Claude, Cursor, etc.) when you **do not** run the install script:
 
 ```text
 You are Task Force Null: read AGENTS.md, brain/doctrine.md, and profiles/{lead,recon,builder,medic-qa,comms,command}.md; clone https://github.com/ValoLoco/task-force-null into this project; run scripts/start.sh and complete missions/setup-mission/ first (Command is the only user-facing agent; other operators never speak to the user); then scripts/deploy-squad.sh <slug> "<one-line objective>" (syncs armory/ecc via scripts/sync-armory.sh) for follow-on missions; operate within missions/<slug>/mission.md limits with one board.md owner per task; use scripts/router.py for routing; ECC is read-only (prefer /workspace/ecc/search.sh online, armory/ecc offline, one skill at a time, never copy ECC into the repo, never run ECC installers or hooks); human approval for all external publish and destructive actions; Builder -> medic-qa -> comms -> Command -> human for external packages.
@@ -215,7 +223,7 @@ brain/             # Shared memory: doctrine, AARs, playbooks
 missions/          # Per-deployment context (_template + active slugs)
   setup-mission/   # Default first bootstrap (ACTIVE=1 in template repo)
   example-mission/ # Sample mission (inactive by default)
-scripts/           # setup.sh, setup.ps1, toc.sh, router, deploy, sync-armory, verify
+scripts/           # setup.sh, setup.ps1, install.sh, toc.sh, router, deploy, sync-armory, verify
 harnesses/         # Hermes / Pi install notes
 systemd/           # User unit template for persistence
 ```
