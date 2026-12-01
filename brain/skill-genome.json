@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "patterns": {
+    "fc696d8a7a0a30c0": {
+      "signature": "fc696d8a7a0a30c0",
+      "friction_class": "Rate Limiting",
+      "count": 2,
+      "missions": [
+        "boxabl-bugbounty-2025-01-15",
+        "unknown"
+      ],
+      "promoted": true,
+      "promoted_at": "2026-12-01T11:56:08Z",
+      "playbook_path": "brain/playbooks/rate-limiting-handling.md",
+      "promotion_count": 4
+    }
+  },
+  "playbooks": {
+    "rate-limiting-handling": {
+      "title": "Rate Limiting Handling",
+      "path": "brain/playbooks/rate-limiting-handling.md",
+      "promoted_at": "2026-12-01T11:56:08Z",
+      "confidence": 0.7,
+      "pattern_signature": "fc696d8a7a0a30c0"
+    }
+  },
+  "last_scan": "2026-12-01T11:56:08Z"
+}
