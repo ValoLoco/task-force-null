@@ -1,0 +1,346 @@
+{
+  "version": "1.0",
+  "description": "Task Force Null Mission Marketplace - Pre-built mission templates",
+  "missions": [
+    {
+      "id": "api-integration-mvp",
+      "name": "API Integration MVP",
+      "category": "engineering",
+      "description": "Ship a production-ready API integration with auth, rate limiting, error handling, and tests in one sprint.",
+      "objective": "Deliver a working API integration MVP with contract tests, retry logic, and observability.",
+      "success_criteria": [
+        "API client with authentication (OAuth2/API key) implemented",
+        "Rate limiting and exponential backoff retry logic",
+        "Contract tests against provider sandbox",
+        "Structured logging and error taxonomy",
+        "Deployed to staging with health checks"
+      ],
+      "left_limits": [
+        "Use existing HTTP client patterns from codebase",
+        "Follow project's error handling conventions",
+        "Minimum 80% unit test coverage on client code"
+      ],
+      "right_limits": [
+        "No direct production writes without human approval",
+        "No new external dependencies without Lead sign-off",
+        "No schema changes to provider contracts"
+      ],
+      "pace_dependencies": [
+        "http-client-library",
+        "test-framework",
+        "observability-stack"
+      ],
+      "required_skills": [
+        "api-client-design",
+        "contract-testing",
+        "retry-patterns",
+        "structured-logging"
+      ],
+      "model_routing_hints": {
+        "recon": "light",
+        "builder": "standard",
+        "medic_qa": "standard"
+      },
+      "estimated_hours": 8,
+      "tags": ["api", "integration", "mvp", "backend"]
+    },
+    {
+      "id": "security-audit",
+      "name": "Security Audit",
+      "category": "security",
+      "description": "Comprehensive security review of codebase: SAST, dependency scanning, secrets detection, and threat modeling.",
+      "objective": "Produce a prioritized security findings report with remediation guidance for all critical/high issues.",
+      "success_criteria": [
+        "SAST scan complete with zero critical findings",
+        "Dependency vulnerability scan (OSV/GitHub Advisory)",
+        "Secrets detection scan (truffleHog/git-secrets)",
+        "Threat model diagram for top 3 attack surfaces",
+        "Remediation PRs opened for all high/critical findings"
+      ],
+      "left_limits": [
+        "Use only approved scanning tools in CI",
+        "Follow responsible disclosure for any discovered vulns",
+        "Document all findings in `missions/security-audit/findings.md`"
+      ],
+      "right_limits": [
+        "No exploitation attempts on live systems",
+        "No credential extraction from production",
+        "No modifications to security tool configurations"
+      ],
+      "pace_dependencies": [
+        "sast-tool",
+        "dependency-scanner",
+        "secrets-scanner"
+      ],
+      "required_skills": [
+        "secure-code-review",
+        "threat-modeling",
+        "dependency-analysis",
+        "secrets-detection"
+      ],
+      "model_routing_hints": {
+        "recon": "standard",
+        "builder": "heavy",
+        "medic_qa": "heavy"
+      },
+      "estimated_hours": 12,
+      "tags": ["security", "audit", "sast", "compliance"]
+    },
+    {
+      "id": "data-pipeline",
+      "name": "Data Pipeline",
+      "category": "data",
+      "description": "Build a reliable ETL/ELT pipeline: extraction, transformation, validation, loading, and monitoring.",
+      "objective": "Deploy an idempotent, monitored data pipeline with schema evolution and data quality gates.",
+      "success_criteria": [
+        "Source connectors for all required inputs (API, DB, files)",
+        "Transformation logic with schema validation (Great Expectations/dbt tests)",
+        "Incremental loading with watermark/checkpoint tracking",
+        "Data quality dashboard (freshness, volume, anomaly alerts)",
+        "Rollback procedure documented and tested"
+      ],
+      "left_limits": [
+        "Use project's orchestration tool (Airflow/Prefect/Dagster)",
+        "Follow existing naming conventions for tables/columns",
+        "All transformations must be deterministic and testable"
+      ],
+      "right_limits": [
+        "No direct production DB writes without migration review",
+        "No PII in logs or temporary storage",
+        "No schema changes without backward compatibility"
+      ],
+      "pace_dependencies": [
+        "orchestration-tool",
+        "data-quality-framework",
+        "monitoring-stack"
+      ],
+      "required_skills": [
+        "etl-design-patterns",
+        "schema-evolution",
+        "data-quality-testing",
+        "incremental-processing"
+      ],
+      "model_routing_hints": {
+        "recon": "light",
+        "builder": "standard",
+        "medic_qa": "standard"
+      },
+      "estimated_hours": 16,
+      "tags": ["data", "etl", "pipeline", "analytics"]
+    },
+    {
+      "id": "research-sprint",
+      "name": "Research Sprint",
+      "category": "research",
+      "description": "Time-boxed technical investigation: evaluate options, benchmark, prototype, and deliver a decision brief.",
+      "objective": "Produce a decision brief with evaluated options, benchmarks, prototype evidence, and clear recommendation.",
+      "success_criteria": [
+        "Research question decomposed into testable hypotheses",
+        "At least 3 options evaluated with consistent criteria matrix",
+        "Benchmarks/prototypes for top 2 options with real data",
+        "Risk assessment (technical, operational, cost, timeline)",
+        "Decision brief delivered: recommendation + dissent + next steps"
+      ],
+      "left_limits": [
+        "Time-boxed to 20 hours maximum",
+        "All sources cited with links in `intel.md`",
+        "Prototypes disposable — no production code"
+      ],
+      "right_limits": [
+        "No production deployments",
+        "No external API calls that incur cost without approval",
+        "No commitment to vendors or tools"
+      ],
+      "pace_dependencies": [
+        "benchmark-harness",
+        "citation-tools"
+      ],
+      "required_skills": [
+        "technical-evaluation",
+        "benchmark-design",
+        "decision-brief-writing",
+        "risk-assessment"
+      ],
+      "model_routing_hints": {
+        "recon": "heavy",
+        "builder": "light",
+        "medic_qa": "standard"
+      },
+      "estimated_hours": 20,
+      "tags": ["research", "evaluation", "poc", "decision"]
+    },
+    {
+      "id": "frontend-feature",
+      "name": "Frontend Feature",
+      "category": "engineering",
+      "description": "Ship a complete frontend feature: component, state, API integration, tests, accessibility, and storybook.",
+      "objective": "Deliver a production-ready frontend feature with full test coverage and design system compliance.",
+      "success_criteria": [
+        "Component(s) built with TypeScript and design system tokens",
+        "State management (React Query/Zustand/Redux) with caching strategy",
+        "API integration with optimistic updates and error boundaries",
+        "Unit tests (Vitest/Jest) ≥90%, E2E tests (Playwright) for happy path",
+        "Accessibility audit (axe-core) — zero violations",
+        "Storybook stories for all variants and states"
+      ],
+      "left_limits": [
+        "Follow project's component architecture patterns",
+        "Use existing design system components",
+        "Responsive: mobile, tablet, desktop breakpoints"
+      ],
+      "right_limits": [
+        "No new UI libraries without Lead approval",
+        "No direct DOM manipulation outside components",
+        "No inline styles — use design system tokens only"
+      ],
+      "pace_dependencies": [
+        "design-system",
+        "testing-framework",
+        "storybook"
+      ],
+      "required_skills": [
+        "react-component-patterns",
+        "state-management",
+        "accessibility-testing",
+        "visual-regression-testing"
+      ],
+      "model_routing_hints": {
+        "recon": "light",
+        "builder": "standard",
+        "medic_qa": "standard"
+      },
+      "estimated_hours": 12,
+      "tags": ["frontend", "react", "typescript", "ui"]
+    },
+    {
+      "id": "infrastructure-provisioning",
+      "name": "Infrastructure Provisioning",
+      "category": "devops",
+      "description": "Provision cloud infrastructure with IaC: modules, environments, secrets, and drift detection.",
+      "objective": "Deploy reproducible, auditable infrastructure with environment parity and GitOps workflow.",
+      "success_criteria": [
+        "Terraform/OpenTofu modules for all resources (VPC, compute, data, networking)",
+        "Separate environments (dev/staging/prod) with workspace isolation",
+        "Secrets management (Vault/SealedSecrets/External Secrets Operator)",
+        "Drift detection scheduled + alerting",
+        "Cost estimation per environment (Infracost)",
+        "Runbook for disaster recovery and rollback"
+      ],
+      "left_limits": [
+        "Use approved cloud provider and regions",
+        "Follow tagging and naming conventions",
+        "All resources managed by IaC — no click-ops"
+      ],
+      "right_limits": [
+        "No manual console changes to managed resources",
+        "No hardcoded secrets in state or code",
+        "No public endpoints without WAF/auth"
+      ],
+      "pace_dependencies": [
+        "iac-tool",
+        "secrets-manager",
+        "cost-estimation-tool"
+      ],
+      "required_skills": [
+        "terraform-patterns",
+        "secrets-management",
+        "gitops-workflows",
+        "disaster-recovery-planning"
+      ],
+      "model_routing_hints": {
+        "recon": "standard",
+        "builder": "heavy",
+        "medic_qa": "heavy"
+      },
+      "estimated_hours": 20,
+      "tags": ["infrastructure", "terraform", "devops", "cloud"]
+    },
+    {
+      "id": "bug-bounty-recon",
+      "name": "Bug Bounty Recon",
+      "category": "security",
+      "description": "Systematic reconnaissance for bug bounty programs: subdomain enumeration, tech fingerprinting, attack surface mapping.",
+      "objective": "Produce a prioritized attack surface map with validated findings and exploitation paths for a target program.",
+      "success_criteria": [
+        "Subdomain enumeration (passive + active) with 95%+ coverage",
+        "Technology fingerprinting for all discovered assets",
+        "Attack surface categorization (auth, API, admin, legacy, third-party)",
+        "Validated findings with PoC for top 5 vectors",
+        "Report formatted for platform submission (HackerOne/Bugcrowd)"
+      ],
+      "left_limits": [
+        "Scope strictly per program policy",
+        "Rate limiting: max 10 req/s per domain",
+        "All tools run from designated VPS/IP"
+      ],
+      "right_limits": [
+        "No exploitation beyond proof-of-concept",
+        "No access to user data or PII",
+        "No DoS, brute force, or destructive testing",
+        "No out-of-scope targets"
+      ],
+      "pace_dependencies": [
+        "recon-toolkit",
+        "vps-infrastructure"
+      ],
+      "required_skills": [
+        "subdomain-enumeration",
+        "tech-fingerprinting",
+        "attack-surface-analysis",
+        "vulnerability-validation",
+        "bounty-report-writing"
+      ],
+      "model_routing_hints": {
+        "recon": "heavy",
+        "builder": "light",
+        "medic_qa": "heavy"
+      },
+      "estimated_hours": 40,
+      "tags": ["bug-bounty", "recon", "security", "offensive"]
+    },
+    {
+      "id": "ml-model-training",
+      "name": "ML Model Training",
+      "category": "ml",
+      "description": "End-to-end ML experiment: data prep, training, evaluation, tracking, and model card.",
+      "objective": "Train and evaluate a model meeting defined metrics, with full reproducibility and deployment artifacts.",
+      "success_criteria": [
+        "Dataset versioned with DVC/Delta Lake + data quality report",
+        "Training pipeline with hyperparameter search (Optuna/W&B)",
+        "Evaluation on holdout + cross-validation with confidence intervals",
+        "Model card: intended use, limitations, bias assessment, metrics",
+        "Export artifacts: ONNX/TorchScript + serving container",
+        "Training reproducibility: single command re-run"
+      ],
+      "left_limits": [
+        "Use project's ML framework (PyTorch/TensorFlow/JAX)",
+        "Follow existing experiment tracking conventions",
+        "Data splits fixed with seeds documented"
+      ],
+      "right_limits": [
+        "No production model serving without separate deploy mission",
+        "No PII in training data without privacy review",
+        "No GPU budget overrun without approval"
+      ],
+      "pace_dependencies": [
+        "ml-framework",
+        "experiment-tracking",
+        "model-registry"
+      ],
+      "required_skills": [
+        "ml-experiment-design",
+        "hyperparameter-optimization",
+        "model-evaluation",
+        "model-card-writing",
+        "model-export-serving"
+      ],
+      "model_routing_hints": {
+        "recon": "standard",
+        "builder": "heavy",
+        "medic_qa": "heavy"
+      },
+      "estimated_hours": 30,
+      "tags": ["ml", "training", "pytorch", "model"]
+    }
+  ]
+}

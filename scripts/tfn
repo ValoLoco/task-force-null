@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# tfn — Task Force Null CLI
+# Unified command entry point for TFN operations
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+usage() {
+  cat <<EOF
+tfn — Task Force Null CLI
+
+Usage: tfn <command> [args]
+
+Commands:
+  install-mission <id>    Install a mission from the registry (alias: mission install)
+  mission <subcmd>        Mission registry operations (list, search, show, install)
+  deploy <slug> <obj>     Deploy a new custom mission (wrapper for deploy-squad.sh)
+  start [slug]            Start the squad for a mission (wrapper for start.sh)
+  toc [args]              Show Tactical Operations Center dashboard
+  verify                  Run verification suite
+  sync-armory [args]      Sync ECC armory
+  detect-models [args]    Detect available models
+  aar <outcome> <friction> <fix>  Log an After Action Review
+  version                 Show TFN version
+
+Mission Registry:
+  tfn mission list                    List all available missions
+  tfn mission search <query>          Search missions
+  tfn mission show <id>               Show mission details
+  tfn mission install <id> [--slug X] Install a mission
+
+Examples:
+  tfn mission list
+  tfn mission search api
+  tfn install-mission api-integration-mvp
+  tfn install-mission security-audit --mission-slug my-audit
+  tfn deploy my-project "Ship the API integration MVP"
+  tfn start
+  tfn toc --web
+  tfn verify
+
+EOF
+  exit 1
+}
+
+log() { printf '[tfn] %s\n' "$*" >&2; }
+
+cmd_mission() {
+  local subcmd="${1:-}"
+  shift || true
+  exec "${REPO_ROOT}/scripts/mission-registry.sh" "$subcmd" "$@"
+}
+
+cmd_install_mission() {
+  local mission_id="${1:-}"
+  [[ -n "$mission_id" ]] || { log "error: mission-id required"; usage; }
+  shift
+  exec "${REPO_ROOT}/scripts/mission-registry.sh" install "$mission_id" "$@"
+}
+
+cmd_deploy() {
+  local slug="${1:-}"
+  local objective="${2:-}"
+  [[ -n "$slug" ]] || { log "error: slug required"; usage; }
+  [[ -n "$objective" ]] || { log "error: objective required"; usage; }
+  exec "${REPO_ROOT}/scripts/deploy-squad.sh" "$slug" "$objective"
+}
+
+cmd_start() {
+  local slug="${1:-}"
+  if [[ -n "$slug" ]]; then
+    exec env MISSION_SLUG="$slug" "${REPO_ROOT}/scripts/start.sh"
+  else
+    exec "${REPO_ROOT}/scripts/start.sh"
+  fi
+}
+
+cmd_toc() {
+  exec "${REPO_ROOT}/scripts/toc.sh" "$@"
+}
+
+cmd_verify() {
+  exec "${REPO_ROOT}/scripts/verify.sh" "$@"
+}
+
+cmd_sync_armory() {
+  exec "${REPO_ROOT}/scripts/sync-armory.sh" "$@"
+}
+
+cmd_detect_models() {
+  exec "${REPO_ROOT}/scripts/detect-models.sh" "$@"
+}
+
+cmd_aar() {
+  local outcome="${1:-}"
+  local friction="${2:-}"
+  local fix="${3:-}"
+  [[ -n "$outcome" && -n "$friction" && -n "$fix" ]] || { log "error: outcome, friction, fix required"; usage; }
+  exec "${REPO_ROOT}/scripts/aar.sh" "$outcome" "$friction" "$fix"
+}
+
+cmd_version() {
+  if [[ -f "${REPO_ROOT}/VERSION" ]]; then
+    cat "${REPO_ROOT}/VERSION"
+  else
+    echo "0.1.0-dev"
+  fi
+}
+
+main() {
+  local cmd="${1:-}"
+  [[ -n "$cmd" ]] || usage
+  shift
+
+  case "$cmd" in
+    mission) cmd_mission "$@" ;;
+    install-mission) cmd_install_mission "$@" ;;
+    deploy) cmd_deploy "$@" ;;
+    start) cmd_start "$@" ;;
+    toc) cmd_toc "$@" ;;
+    verify) cmd_verify "$@" ;;
+    sync-armory) cmd_sync_armory "$@" ;;
+    detect-models) cmd_detect_models "$@" ;;
+    aar) cmd_aar "$@" ;;
+    version) cmd_version ;;
+    -h|--help) usage ;;
+    *) log "error: unknown command: $cmd"; usage ;;
+  esac
+}
+
+main "$@"
