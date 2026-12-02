@@ -1,6 +1,6 @@
 # Task Force Null - VS Code / Cursor Extension
 
-Native TFN integration for VS Code and Cursor. Deploy squads, manage missions, search armory, view TOC dashboard — all without leaving your editor.
+Native TFN integration for VS Code and Cursor. Deploy squads, manage missions, search armory, view TOC dashboard - all without leaving your editor.
 
 ## Features
 
