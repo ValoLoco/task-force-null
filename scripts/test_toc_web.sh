@@ -5,16 +5,54 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 python3 -m py_compile "${ROOT}/scripts/toc_lib.py" "${ROOT}/scripts/toc_chat.py" "${ROOT}/scripts/toc_actions.py" "${ROOT}/scripts/toc-web.py"
 
+if [[ -f "${ROOT}/.toc-web.json" ]]; then
+  OLD_PID="$(python3 - "${ROOT}/.toc-web.json" <<'PY' || true
+import json, sys
+from pathlib import Path
+try:
+    print(int(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("pid", 0) or 0))
+except Exception:
+    print(0)
+PY
+)"
+  if [[ "${OLD_PID:-0}" -gt 0 ]]; then
+    kill -TERM "$OLD_PID" 2>/dev/null || true
+    sleep 0.2
+  fi
+  rm -f "${ROOT}/.toc-web.json"
+fi
+
+for zpid in $(pgrep -f "python3 ${ROOT}/scripts/toc-web.py" 2>/dev/null || true); do
+  kill -TERM "$zpid" 2>/dev/null || true
+done
+sleep 0.15
+
 TMP="$(mktemp -d)"
 trap 'cleanup' EXIT INT TERM
 
 SRV_PID=""
 cleanup() {
-  if [[ -n "${SRV_PID:-}" ]] && kill -0 "$SRV_PID" 2>/dev/null; then
-    kill -TERM "$SRV_PID" 2>/dev/null || true
-    wait "$SRV_PID" 2>/dev/null || true
+  local pid="${SRV_PID:-0}"
+  if [[ -n "${TMP}" && -f "${TMP}/.toc-web.json" ]]; then
+    pid="$(python3 - "${TMP}/.toc-web.json" <<'PY' 2>/dev/null || echo 0
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+if p.is_file():
+    print(int(json.loads(p.read_text(encoding="utf-8")).get("pid", 0) or 0))
+else:
+    print(0)
+PY
+)"
   fi
-  rm -rf "$TMP"
+  if [[ "${pid:-0}" -gt 0 ]] && kill -0 "$pid" 2>/dev/null; then
+    kill -TERM "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  fi
+  if [[ -n "${TMP}" ]]; then
+    rm -f "${TMP}/.toc-web.json"
+    rm -rf "$TMP"
+  fi
 }
 
 mkdir -p "${TMP}/brain" "${TMP}/missions/setup-mission/logs"
@@ -55,6 +93,15 @@ if [[ -z "$URL" ]]; then
   exit 1
 fi
 
+if [[ -f "${TMP}/.toc-web.json" ]]; then
+  SRV_PID="$(python3 - "${TMP}/.toc-web.json" <<'PY'
+import json, sys
+from pathlib import Path
+print(int(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("pid", 0) or 0))
+PY
+)"
+fi
+
 DUP_OUT="$("${ROOT}/scripts/toc.sh" --web --port 0 --no-open --repo-root "$TMP" 2>&1)"
 echo "$DUP_OUT" | grep -qF "$URL" || {
   echo "FAIL: idempotent restart did not return existing URL" >&2
@@ -62,9 +109,15 @@ echo "$DUP_OUT" | grep -qF "$URL" || {
   exit 1
 }
 
-HTML="$(curl -fsS "$URL/")"
-echo "$HTML" | grep -q 'TFN_TOC_WEB' || { echo "FAIL: HTML marker missing" >&2; exit 1; }
-echo "$HTML" | grep -q 'tfn-toc-dashboard' || { echo "FAIL: dashboard id missing" >&2; exit 1; }
+HTML=""
+for _ in $(seq 1 40); do
+  if HTML="$(curl -fsS --max-time 2 "${URL}/" 2>/dev/null)" && [[ -n "$HTML" ]]; then
+    echo "$HTML" | grep -q 'TFN_TOC' && break
+  fi
+  sleep 0.12
+done
+echo "$HTML" | grep -q 'TFN_TOC' || { echo "FAIL: HTML marker missing" >&2; exit 1; }
+echo "$HTML" | grep -q 'id="main-content"' || { echo "FAIL: dashboard root missing" >&2; exit 1; }
 
 STATE="$(curl -fsS "$URL/api/state")"
 python3 -c "

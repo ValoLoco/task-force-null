@@ -8,7 +8,17 @@ Import the [published template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok 
 
 ## Onboarding skill
 
-The template ships **`task-force-null-getting-started`**. It runs on first chat and walks clone, harness setup, and squad bootstrap.
+The template ships **`task-force-null-getting-started`**. It runs on first chat and walks clone, harness setup, and squad bootstrap. Generated text lives in `template/SKILL.md` (see `harnesses/source-sync.md`).
+
+New task force creation and the getting-started skill must call the single provisioning entry point:
+
+```bash
+./scripts/provision-taskforce.sh <taskforce-name> [--repo-dir DIR]
+```
+
+There is no separate manual clone path for new squads.
+
+Existing task forces should schedule `tfn poll` and run `tfn poll --pull` only when `template/manifest.json` hash changes on `main`.
 
 ## Repo root and clone path
 
