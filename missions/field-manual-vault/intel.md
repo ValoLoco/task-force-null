@@ -55,19 +55,14 @@ Ingest and index the T-REX Arms Field Manual Vault (Markdown-only distribution, 
 | NAVEDTRA | 114 | Navy training |
 | TOP | 236 | Test operating procedures |
 
-## Access Strategy (MD-only, 787 MB)
-1. **Index-first**: Use `index.csv` to search/filter publications by branch, type, family, keyword
-2. **On-demand download**: Each topic is a separate zip; download only needed topics
-3. **Topic zips** (examples):
-   - `MD/Doctrine & Field Manuals/Comms & Signal.zip`
-   - `MD/Technical & Equipment Manuals/Comms & Signal.zip`
-   - `MD/Training & Courses/TC.zip`
-   - `MD/Histories & Studies/CMH.zip`
-
-## Download URLs
-- **Markdown index**: https://files.trex-arms.com/vault/2026-11/index.csv
-- **SHA256SUMS**: https://files.trex-arms.com/vault/2026-11/SHA256SUMS
-- **Markdown zips**: `https://files.trex-arms.com/vault/2026-11/MD/<Family>/<Topic>.zip`
+## Access Strategy (MD-only, 787 MB via BitTorrent)
+1. **Download via BitTorrent** (required - no direct HTTP):
+   - Torrent: `FieldManualVault_2026-11.torrent` (~108 GB full, includes MD/ folder)
+   - Or: `field-manual-vault_eng_2026-11.zim.torrent` (21.8 GB Kiwix/ZIM)
+   - Magnet links on: https://www.trex-arms.com/field-manual-vault/download
+2. **Selective extraction**: In your torrent client, uncheck PDF/ and EPUB/ folders, keep only MD/
+3. **Point to local path**: Set `VAULT_MD_DIR` in `squad.env` to extracted MD folder
+4. **Search locally**: Use `scripts/vault-search.py` (searches index.csv) + grep on extracted MD files
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |

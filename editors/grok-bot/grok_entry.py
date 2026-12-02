@@ -54,14 +54,14 @@ async def run_tfn_command(args: List[str]) -> str:
             start_new_session=True,
         )
         try:
-            stdout, stderr = proc.communicate(timeout=120)
+            stdout, stderr = proc.communicate(timeout=180)
         except subprocess.TimeoutExpired:
             proc.kill()
             try:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 pass
-            return "Error: Command timed out after 120 seconds"
+            return "Error: Command timed out after 180 seconds"
         if proc.returncode == 0:
             return stdout.strip()
         else:
