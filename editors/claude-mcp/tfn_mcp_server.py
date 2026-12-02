@@ -142,23 +142,37 @@ TOOLS = [
 
 
 async def run_tfn_command(args: List[str]) -> str:
-    """Run tfn command and return output."""
+    """Run tfn command and return output. Never hangs: hard kill on timeout."""
     if not TFN_BINARY:
         return "Error: tfn binary not found. Install TFN first: https://github.com/ValoLoco/task-force-null"
 
-    try:
-        result = subprocess.run(
+    loop = asyncio.get_running_loop()
+
+    def _run():
+        proc = subprocess.Popen(
             [TFN_BINARY] + args,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=60,
+            start_new_session=True,
         )
-        if result.returncode == 0:
-            return result.stdout.strip()
+        try:
+            stdout, stderr = proc.communicate(timeout=120)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
+            return "", "timeout", 124
+        return stdout, stderr, proc.returncode
+
+    try:
+        stdout, stderr, rc = await loop.run_in_executor(None, _run)
+        if rc == 0:
+            return stdout.strip()
         else:
-            return f"Error (code {result.returncode}): {result.stderr.strip()}"
-    except subprocess.TimeoutExpired:
-        return "Error: Command timed out after 60 seconds"
+            return f"Error (code {rc}): {stderr.strip()}"
     except Exception as e:
         return f"Error: {str(e)}"
 

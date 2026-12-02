@@ -41,23 +41,31 @@ def find_tfn_binary() -> Optional[str]:
 TFN_BINARY = find_tfn_binary()
 
 async def run_tfn_command(args: List[str]) -> str:
-    """Run tfn command and return output."""
+    """Run tfn command and return output. Never hangs: hard kill on timeout."""
     if not TFN_BINARY:
         return "Error: tfn binary not found. Install TFN first: https://github.com/ValoLoco/task-force-null"
 
     try:
-        result = subprocess.run(
+        proc = subprocess.Popen(
             [TFN_BINARY] + args,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=60,
+            start_new_session=True,
         )
-        if result.returncode == 0:
-            return result.stdout.strip()
+        try:
+            stdout, stderr = proc.communicate(timeout=120)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
+            return "Error: Command timed out after 120 seconds"
+        if proc.returncode == 0:
+            return stdout.strip()
         else:
-            return f"Error (code {result.returncode}): {result.stderr.strip()}"
-    except subprocess.TimeoutExpired:
-        return "Error: Command timed out after 60 seconds"
+            return f"Error (code {proc.returncode}): {stderr.strip()}"
     except Exception as e:
         return f"Error: {str(e)}"
 
@@ -152,9 +160,8 @@ class TFNCommander:
         
         output.append("\n✅ **TOC Group Ready!**")
         output.append("- 6-bot TOC squad deployed (Commander, Planner, 2x Executor, Reviewer, Researcher)")
-        output.append("- Pi Coding Agent installed")
-        output.append("- TOC Status Check routine wired (every 5 min)")
-        output.append("- Autonomous Loop routine wired (every 30 min)")
+        output.append("- Pi Coding Agent install documented (manual step above)")
+        output.append("- Standing routines declared in manifest.json standingRoutines (activate via scheduler)")
         output.append("\n**Next steps:**")
         output.append("- `/tfn deploy \"your mission\"` - Deploy a new mission squad")
         output.append("- `/tfn toc` - View tactical operations center")
