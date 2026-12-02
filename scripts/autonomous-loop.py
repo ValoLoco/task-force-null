@@ -2,7 +2,7 @@
 """Task Force Null Autonomous Mission Loop.
 
 Squad wakes up, reads missions/active/*.md, picks highest-PACE task,
-executes via router, logs AAR, advances mission — pauses at gates
+executes via router, logs AAR, advances mission -- pauses at gates
 (external publish, destructive action, budget > $X, new dependency)
 and pings Command via TOC/webhook/notification. Command approves/denies
 from phone. True "set a direction, squad executes, you steer".

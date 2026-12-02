@@ -1,0 +1,28 @@
+---
+type: mission-intel
+tags: [mission, <name>]
+status: draft
+updated: YYYY-MM-DD
+source: "mission definition"
+---
+
+# Mission Intel: <name>
+
+## Objective
+<Clear, measurable objective statement>
+
+## Context
+<Background, why this mission, what triggered it>
+
+## Risks
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| <risk> | <low/med/high> | <low/med/high> | <mitigation> |
+
+## Decisions
+| Decision | Rationale | Status |
+|----------|-----------|--------|
+| <decision> | <why> | <pending/done> |
+
+## Open Questions
+- <question>

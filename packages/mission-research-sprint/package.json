@@ -1,0 +1,36 @@
+{
+  "name": "@tfn/mission-research-sprint",
+  "version": "1.0.0",
+  "description": "Mission: Research Sprint with focused analysis, synthesis, and reporting",
+  "tfn": {
+    "category": "research",
+    "estimated_hours": 6,
+    "tags": ["research", "analysis", "synthesis", "reporting"],
+    "skills_required": ["research-design", "analysis", "synthesis", "report-writing"],
+    "required_skills": ["research-design", "analysis", "synthesis", "report-writing"],
+    "default_models": ["inkling-2-mini:latest"],
+    "models": ["inkling-2-mini:latest"],
+    "pace": 6,
+    "gates": ["research-question-defined", "sources-evaluated", "analysis-complete", "report-ready"],
+    "pace_dependencies": []
+  },
+  "dependencies": {
+    "@tfn/core": "^1.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "files": [
+    "mission.yaml",
+    "intel.md",
+    "board.md",
+    "squad.env.tmpl"
+  ],
+  "keywords": ["tfn", "mission", "research", "analysis"],
+  "author": "Task Force Null",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ValoLoco/task-force-null.git"
+  }
+}

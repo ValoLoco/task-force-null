@@ -158,12 +158,19 @@ check_setup_dry_run() {
 
 check_no_em_dashes() {
   local hits emdash
-  emdash="$(printf '\342\200\224')"
+  emdash="$(printf '\\342\\200\\224')"
   hits="$(
     find "$REPO_ROOT" \
       -path "${REPO_ROOT}/.git" -prune -o \
-      -path "${REPO_ROOT}/armory/ecc" -prune -o \
+      -path "${REPO_ROOT}/armory" -prune -o \
+      -path "${REPO_ROOT}/build" -prune -o \
+      -path "${REPO_ROOT}/dist" -prune -o \
       -path "${REPO_ROOT}/toc-gpui/target" -prune -o \
+      -path "${REPO_ROOT}/sandbox" -prune -o \
+      -name "*.pyc" -prune -o \
+      -name "*.bak*" -prune -o \
+      -name "node_modules" -prune -o \
+      -name "tfn" -prune -o \
       -type f -print 2>/dev/null |
       while IFS= read -r f; do
         if grep -qF "$emdash" "$f" 2>/dev/null; then

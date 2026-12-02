@@ -1,0 +1,20 @@
+objective: Conduct focused research and analysis operations
+pace:
+  primary: research-tools
+  alternate: analysis-framework
+  contingency: citation-stack
+  emergency: fallback-literature
+skills:
+  - research-design
+  - analysis
+  - synthesis
+  - report-writing
+models:
+  default: inkling-2-mini:latest
+  recon: inkling-2-mini:latest
+  builder: inkling-2-mini:latest
+gates:
+  - research-question-defined
+  - sources-evaluated
+  - analysis-complete
+  - report-ready

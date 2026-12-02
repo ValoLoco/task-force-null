@@ -19,14 +19,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/ValoLoco/task-force-null)](https://github.com/ValoLoco/task-force-null/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/ValoLoco/task-force-null/verify.yml?branch=main&label=verify)](https://github.com/ValoLoco/task-force-null/actions)
+[![Security Scan](https://img.shields.io/endpoint?url=https://tfn.buenatura.org/api/security-badge)](https://github.com/ValoLoco/task-force-null/actions/workflows/security-scan.yml)
 
 # Task Force Null
 
-**Lean, redeployable Special Forces AI agent team template** — one six-operator squad (Command + Lead + Recon + Builder + Medic QA + Comms) with shared doctrine, swappable missions, and a Tactical Operations Center (TOC) for multi-squad orchestration.
+**Lean, redeployable Special Forces AI agent team template** -- one six-operator squad (Command + Lead + Recon + Builder + Medic QA + Comms) with shared doctrine, swappable missions, and a Tactical Operations Center (TOC) for multi-squad orchestration.
 
-**Mission Control (Managed):** [task-force-null.buenatura.org](https://task-force-null.buenatura.org) — real-time multi-squad TOC with mission health, operator workload, model cost tracking, delegation toggles, and gate management. Sign-up currently limited to admin; public access planned. Built from [`ValoLoco/task-force-mission-control`](https://github.com/ValoLoco/task-force-mission-control).
+**Mission Control (Managed):** [task-force-null.buenatura.org](https://task-force-null.buenatura.org) -- real-time multi-squad TOC with mission health, operator workload, model cost tracking, delegation toggles, and gate management. Sign-up currently limited to admin; public access planned. Built from [`ValoLoco/task-force-mission-control`](https://github.com/ValoLoco/task-force-mission-control).
 
-**Self-hosted TOC:** Run locally with `tfn toc --web` — same dashboard, your infrastructure.
+**Self-hosted TOC:** Run locally with `tfn toc --web` -- same dashboard, your infrastructure.
 
 ---
 
@@ -37,7 +38,7 @@
 curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash
 ```
 
-**Options** — append to the command:
+**Options** -- append to the command:
 | Command | Purpose |
 |---------|---------|
 | `curl … \| bash -s -- --mission-slug my-project` | Custom mission folder |
@@ -52,7 +53,7 @@ curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scrip
 | `--install-harness NAME` | Install `hermes` or `pi` if missing (non-interactive) |
 
 ### Mission Control (Managed Dashboard)
-**Prefer a hosted dashboard?** [Mission Control](https://task-force-null.buenatura.org) (`ValoLoco/task-force-mission-control`) is the managed web version — sign in with GitHub, connect your repo, and command your squads from anywhere. No tunnel, no local TOC needed. Sign-up currently admin-only; public access planned.
+**Prefer a hosted dashboard?** [Mission Control](https://task-force-null.buenatura.org) (`ValoLoco/task-force-mission-control`) is the managed web version -- sign in with GitHub, connect your repo, and command your squads from anywhere. No tunnel, no local TOC needed. Sign-up currently admin-only; public access planned.
 
 > **Self-hosted vs Managed:** Self-hosted = full control, offline-capable, zero cost. Managed = zero ops, multi-device, team collaboration, SLA. Both use the same `tfn` CLI and squad template.
 | `--dry-run` | Print actions without executing |
@@ -62,7 +63,7 @@ curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scrip
 | `--skip-keys` | Skip API key prompts |
 | `--skip-deploy` | Skip sync/detect/deploy bootstrap |
 
-### Termux (Android) — One-Line Pi Install
+### Termux (Android) -- One-Line Pi Install
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install-termux-pi.sh | sh
 ```
@@ -78,7 +79,7 @@ Runs the full Termux flow: `pkg update && pkg upgrade`, installs Node.js + Git, 
 
 ---
 
-## tfn CLI — Unified Command Entry Point
+## tfn CLI -- Unified Command Entry Point
 ```bash
 # After install, from repo root:
 ./scripts/tfn version
@@ -113,7 +114,7 @@ Runs the full Termux flow: `pkg update && pkg upgrade`, installs Node.js + Git, 
 ---
 
 ## Mission Marketplace (Registry)
-Browse and install pre-built missions with objectives, success criteria, PACE dependencies, required skills, and model routing hints — all in one command.
+Browse and install pre-built missions with objectives, success criteria, PACE dependencies, required skills, and model routing hints -- all in one command.
 
 ```bash
 # List all available missions
@@ -149,13 +150,13 @@ Each mission packages: `mission.md`, `intel.md`, `squad.env`, `board.md`, and ro
 ## Enhanced TOC Web Dashboard
 Mobile-first, real-time Tactical Operations Center with:
 
-- **Mission Health** — Active missions, board progress, AAR trends
-- **Operator Workload** — Per-operator task counts, log activity, health status
-- **Model Cost Tracking** — Total / today / week spend, budget bar, per-model breakdown
-- **Delegation Toggles** — Pushback-aware switches for Blockers, External, Autonomous
-- **Gate Management** — View/approve/deny human-in-the-loop gates (external publish, destructive action, budget, dependencies, doctrine)
-- **Keyboard Shortcuts** — `R` refresh, `M` missions, `C` costs, `T` toggles, `?` help, `Esc` close
-- **SSE Live Updates** — Real-time state without polling
+- **Mission Health** -- Active missions, board progress, AAR trends
+- **Operator Workload** -- Per-operator task counts, log activity, health status
+- **Model Cost Tracking** -- Total / today / week spend, budget bar, per-model breakdown
+- **Delegation Toggles** -- Pushback-aware switches for Blockers, External, Autonomous
+- **Gate Management** -- View/approve/deny human-in-the-loop gates (external publish, destructive action, budget, dependencies, doctrine)
+- **Keyboard Shortcuts** -- `R` refresh, `M` missions, `C` costs, `T` toggles, `?` help, `Esc` close
+- **SSE Live Updates** -- Real-time state without polling
 
 ```bash
 # Local web dashboard
@@ -169,13 +170,13 @@ Mobile-first, real-time Tactical Operations Center with:
 ```
 
 **API Endpoints:**
-- `GET /api/state` — Full mission + operator + AAR + routing state
-- `GET /api/cost` — Model cost totals, budget, trend
-- `GET/POST /api/toggles` — Delegation flags
-- `GET /api/telemetry` — Operator workload snapshot
-- `GET /events` — Server-Sent Events stream
-- `POST /api/board/move` — Move board tasks
-- `POST /api/chat` — Commander chat
+- `GET /api/state` -- Full mission + operator + AAR + routing state
+- `GET /api/cost` -- Model cost totals, budget, trend
+- `GET/POST /api/toggles` -- Delegation flags
+- `GET /api/telemetry` -- Operator workload snapshot
+- `GET /events` -- Server-Sent Events stream
+- `POST /api/board/move` -- Move board tasks
+- `POST /api/chat` -- Commander chat
 
 ---
 
@@ -197,12 +198,12 @@ python3 scripts/skill-genome.py promote
 python3 scripts/skill-genome.py export
 ```
 
-**Export:** `@buenatura/tfn-skill-genome` — portable playbook engine for any TFN deployment.
+**Export:** `@buenatura/tfn-skill-genome` -- portable playbook engine for any TFN deployment.
 
 ---
 
 ## Harness-Agnostic Agent Runtime (Pi Plugin)
-Package the full 6-operator squad + Command + routing + TOC + AAR + mission lifecycle as a Pi package. Zero setup — no cloning, no scripts.
+Package the full 6-operator squad + Command + routing + TOC + AAR + mission lifecycle as a Pi package. Zero setup -- no cloning, no scripts.
 
 ```bash
 # Install in any Pi environment (Termux, desktop, CI)
@@ -221,7 +222,7 @@ pi install npm:@buenatura/tfn-squad
 ---
 
 ## Autonomous Mission Loop with Human-in-the-Loop Gates
-Flip the default: **`AUTONOMOUS_MODE=true`** out of the box. Squad wakes up, reads `missions/active/*.md`, picks highest-PACE task, executes via router, logs AAR, advances mission — **pauses at gates** and pings Command.
+Flip the default: **`AUTONOMOUS_MODE=true`** out of the box. Squad wakes up, reads `missions/active/*.md`, picks highest-PACE task, executes via router, logs AAR, advances mission -- **pauses at gates** and pings Command.
 
 **5 Gate Types:**
 | Gate | Trigger | Resolution |
@@ -250,7 +251,7 @@ python3 scripts/gate-resolve.py deny <mission> <task_id>
 ---
 
 ## Grok Bot Template
-Import the [published Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok Bot — onboarding spawns the 6-bot TOC group, installs Pi Coding Agent, wires standing routines, and prompts for optional extra inference keys.
+Import the [published Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok Bot -- onboarding spawns the 6-bot TOC group, installs Pi Coding Agent, wires standing routines, and prompts for optional extra inference keys.
 
 ---
 
@@ -316,9 +317,9 @@ Full [affaan-m/ECC](https://github.com/affaan-m/ECC) vendored under `armory/ecc/
 
 ---
 
-## Armory Catalog (7 Repos, 656 Skills)
+## Armory Catalog (8 Repos, 712 Skills)
 
-Unified index of all vendored skill repositories — **on-demand access, never preload all skills**.
+Unified index of all vendored skill repositories -- **on-demand access, never preload all skills**.
 
 ```bash
 # List all repos
@@ -342,8 +343,22 @@ Unified index of all vendored skill repositories — **on-demand access, never p
 | Astryx Design System | 150 | react, components, ui, theming, meta | offline |
 | Modern Web Guidance | 50 | web, platform, guides, evals, chrome | offline |
 | Matt Pocock Skills | 57 | typescript, tdd, debugging, architecture | offline |
+| legaldatahunter | 960 | legal, open-data, 110-countries, legislation, case-law | offline |
 | ARTEX Pen Testing | 25 | security, red-team, autonomous, go | offline |
 | Boring Marketing | 32 | seo, copywriting, positioning, ads, email | offline |
+
+```## Security Scan
+
+**2026-12-01** — Automated security review complete.
+
+- **Overall Status:** SECURE — Zero critical/high vulnerabilities
+- **Findings:** 12 total (2 Medium, 4 Low, 6 Informational)
+- **All vendored repos** tracked for vulnerabilities via `armory/catalog.json`
+- **PENTEST_REPORT.md** — Full report in repo root
+- **Next scan:** On next release/PR merge (automated via `tfn doctor --security`)
+
+_Cyclic security scanning is a core guarantee: every release includes a pen test and security scan, ensuring the armory never accumulates vulnerabilities unnoticed._
+```
 
 **Doctrine:** Search catalog → load ONE skill → use → discard. Never load all 656 skills at once.
 

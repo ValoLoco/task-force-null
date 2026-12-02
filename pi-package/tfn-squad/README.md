@@ -1,6 +1,6 @@
 # @buenatura/tfn-squad
 
-Task Force Null — 6-operator AI squad as a Pi package. Zero-setup deployment.
+Task Force Null -- 6-operator AI squad as a Pi package. Zero-setup deployment.
 
 ## Install
 

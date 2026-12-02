@@ -1,0 +1,22 @@
+# Mission Board: <name>
+
+## Task Template
+
+| ID | Title | Owner | Status | Acceptance |
+|----|-------|-------|--------|------------|
+| T-1 | Recon: <topic> | recon | todo | intel.md updated |
+| T-2 | Build: <deliverable> | builder | todo | <criteria> |
+| T-3 | QA: <verification> | medic-qa | todo | evidence attached |
+| T-4 | Deploy: <action> | lead | todo | live & verified |
+
+## Gates
+
+| Gate | Criteria | Verifier |
+|------|----------|----------|
+| recon-complete | intel.md complete, risks documented | lead |
+| build-done | deliverable works, tests pass | medic-qa |
+| qa-pass | verify.sh passes, no regressions | medic-qa |
+| deploy-ready | production deploy verified | command |
+
+## Squad Environment
+Copy `squad.env.tmpl` to `squad.env` and fill in model bindings.

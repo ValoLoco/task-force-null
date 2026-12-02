@@ -619,11 +619,11 @@ main {
           '</label>' +
         '</div>';
       if (pushbackActive) {
-        card.innerHTML += '<div style="margin-top:8px;"><span class="pushback-badge pushback-active">⚠ Pushback active — ' + mat.min_aars + ' AARs and ' + mat.min_missions + ' missions required</span></div>';
+        card.innerHTML += '<div style="margin-top:8px;"><span class="pushback-badge pushback-active">⚠ Pushback active -- ' + mat.min_aars + ' AARs and ' + mat.min_missions + ' missions required</span></div>';
       } else if (pushback === 'ready') {
-        card.innerHTML += '<div style="margin-top:8px;"><span class="pushback-badge pushback-ready">✓ Pushback ready — toggles can be enabled</span></div>';
+        card.innerHTML += '<div style="margin-top:8px;"><span class="pushback-badge pushback-ready">✓ Pushback ready -- toggles can be enabled</span></div>';
       } else {
-        card.innerHTML += '<div style="margin-top:8px;"><span class="pushback-badge pushback-none">○ Pushback off — ' + (mat.min_aars - mat.aar_count) + ' more AARs and ' + (mat.min_missions - mat.completed_missions) + ' more missions needed</span></div>';
+        card.innerHTML += '<div style="margin-top:8px;"><span class="pushback-badge pushback-none">○ Pushback off -- ' + (mat.min_aars - mat.aar_count) + ' more AARs and ' + (mat.min_missions - mat.completed_missions) + ' more missions needed</span></div>';
       }
       togglesEl.appendChild(card);
     });

@@ -1,0 +1,21 @@
+# TFN Mission Definition
+# Required fields marked with *
+
+objective: "<clear, measurable objective>"
+pace: "sprint"  # sprint | marathon | rapid
+skills: []      # list of ECC skill names
+models: []      # model bindings from squad.env.tmpl
+gates:          # required gate approvals
+  - "recon-complete"
+  - "build-done" 
+  - "qa-pass"
+  - "deploy-ready"
+min_operators: 2
+max_operators: 6
+estimated_hours: 8
+mission_type: "api-integration"  # api-integration | security-audit | data-pipeline | research-sprint | bug-bounty-recon | feature-prototype | deployment-hardening | tech-debt-paydown
+
+# Optional
+acceptance_criteria: []
+dependencies: []
+risk_level: "medium"  # low | medium | high

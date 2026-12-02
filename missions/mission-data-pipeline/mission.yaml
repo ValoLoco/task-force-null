@@ -1,0 +1,20 @@
+objective: Build data extraction, transformation, and loading pipelines
+pace:
+  primary: etl-framework
+  alternate: data-validation
+  contingency: monitoring-stack
+  emergency: fallback-snapshot
+skills:
+  - etl-design
+  - data-transformation
+  - pipeline-monitoring
+  - data-quality
+models:
+  default: inkling-2-mini:latest
+  recon: inkling-2-mini:latest
+  builder: inkling-2-mini:latest
+gates:
+  - pipeline-created
+  - data-quality-pass
+  - monitoring-active
+  - deployment-verified

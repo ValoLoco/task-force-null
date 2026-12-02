@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <!-- Shield filled with dark command background -->
+  <path d="M14 3h20l10 10v14c0 9-9 15-20 18C13 42 4 36 4 27V13z" fill="#0f110d" stroke="#4b6642" stroke-width="2.5"/>
+  <!-- Crosshairs circle in signal amber -->
+  <circle cx="24" cy="23" r="9" stroke="#fac938" stroke-width="2.5"/>
+  <!-- Crosshairs lines in signal amber -->
+  <path d="M16 33 32 13" stroke="#fac938" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M24 9v3M24 34v3M10 23h3M35 23h3" stroke="#fac938" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Center dot in signal -->
+  <circle cx="24" cy="23" r="2" fill="#fac938"/>
+</svg>

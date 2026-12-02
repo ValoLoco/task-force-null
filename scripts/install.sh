@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Task Force Null — Universal One-Line Install
+# Task Force Null -- Universal One-Line Install
 # Usage: curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash
 # Or:    curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install.sh | bash -s -- --harness pi --mission-slug my-project
 

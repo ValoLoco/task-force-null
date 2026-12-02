@@ -1,0 +1,22 @@
+{
+  "name": "Security Audit",
+  "slug": "security-audit",
+  "description": "Comprehensive security review of a codebase with threat model and findings",
+  "operators": [
+    {
+      "role": "command",
+      "profile": "tfn-command",
+      "instructions": "Coordinate the audit: scope definition, operator assignment, findings aggregation"
+    },
+    {
+      "role": "security",
+      "profile": "tfn-security",
+      "instructions": "Perform SAST/DAST: static analysis, dependency scan, secret detection, threat model"
+    },
+    {
+      "role": "engineer",
+      "profile": "tfn-engineer",
+      "instructions": "Verify fixes: reproduce findings, apply patches, regression tests"
+    }
+  ]
+}
