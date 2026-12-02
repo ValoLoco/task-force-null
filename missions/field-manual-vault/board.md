@@ -7,7 +7,7 @@ Build searchable reference corpus from T-REX Arms Field Manual Vault (MD-only, 7
 
 | ID | Title | Owner | Status | Acceptance |
 |----|-------|-------|--------|------------|
-| T-1 | Recon: Download Vault via BitTorrent (select MD only) | recon | done | MD folder extracted locally (~787 MB, 6,472 files) |
+| T-1 | Recon: Run vault-install.sh (download + extract MD) | recon | done | md/ populated (~787 MB, 6,472 files) |
 | T-2 | Recon: Verify SHA256SUMS against extracted files | recon | done | index.csv: OK |
 | T-3 | Build: Local search API (SQLite FTS over extracted MD) | builder | todo | `tfn vault search <query>` returns relevant publications |
 | T-4 | Build: Index.csv search + grep integration | builder | done | `scripts/vault-search.py` works with local MD files |
