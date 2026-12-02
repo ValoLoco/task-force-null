@@ -63,6 +63,14 @@
           "type": "string",
           "default": "${workspaceFolder}/missions",
           "description": "Directory containing mission packages"
+        },
+        "tfn-mission.modelBindings": {
+          "type": "object",
+          "default": {},
+          "description": "Model bindings keyed by mission slug (e.g. {\"mission-security-audit\": \"anthropic/claude-sonnet-4\"})",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },

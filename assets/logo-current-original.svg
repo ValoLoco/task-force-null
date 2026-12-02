@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
-  <!-- Original shield shape -->
-  <path d="M14 3h20l10 10v14c0 9-9 15-20 18C13 42 4 36 4 27V13z" stroke="#e5e2dc" stroke-width="2.5"/>
-  <!-- Crosshairs circle -->
-  <circle cx="24" cy="23" r="9" stroke="#e5e2dc" stroke-width="2.5"/>
-  <!-- Crosshairs lines -->
-  <path d="M16 33 32 13" stroke="#e5e2dc" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M24 9v3M24 34v3M10 23h3M35 23h3" stroke="#e5e2dc" stroke-width="2.5" stroke-linecap="round"/>
-</svg>

@@ -335,7 +335,7 @@ cmd_mission() {
   local subcmd="${1:-}"
   shift
   case "$subcmd" in
-    list|install|status|create)
+    list|install|add|upgrade|status|create)
       exec "${REPO_ROOT}/scripts/mission-registry.sh" "$subcmd" "$@"
       ;;
     *)

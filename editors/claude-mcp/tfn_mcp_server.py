@@ -2,6 +2,7 @@
 """
 TFN MCP Server for Claude Desktop
 Exposes TFN tools via Model Context Protocol (stdio transport)
+Compatible with mcp>=1.0.0
 """
 
 import asyncio
@@ -162,42 +163,53 @@ async def run_tfn_command(args: List[str]) -> str:
         return f"Error: {str(e)}"
 
 
-@server.list_tools()
-async def handle_list_tools() -> List[types.Tool]:
-    return TOOLS
+# Register request handlers using the new MCP API
+# add_request_handler(method: str, params_type, handler)
+async def _handle_list_tools(request: types.ListToolsRequest) -> types.ListToolsResult:
+    return types.ListToolsResult(tools=TOOLS)
 
 
-@server.call_tool()
-async def handle_call_tool(name: str, arguments: Dict[str, Any]) -> List[types.TextContent]:
+async def _handle_call_tool(request: types.CallToolRequest) -> types.CallToolResult:
+    name = request.params.name
+    arguments = request.params.arguments or {}
+
     if name == "tfn_deploy":
         mission = arguments.get("mission", "")
         args = arguments.get("args", [])
-        return [types.TextContent(type="text", text=await run_tfn_command(["deploy", mission] + args))]
+        result = await run_tfn_command(["deploy", mission] + args)
     elif name == "tfn_mission_add":
         slug = arguments.get("slug", "")
         objective = arguments.get("objective", "")
-        return [types.TextContent(type="text", text=await run_tfn_command(["mission", "add", slug, objective]))]
+        result = await run_tfn_command(["mission", "add", slug, objective])
     elif name == "tfn_toc_status":
         mission = arguments.get("mission")
         args = ["toc"]
         if mission:
             args.extend(["--mission", mission])
-        return [types.TextContent(type="text", text=await run_tfn_command(args))]
+        result = await run_tfn_command(args)
     elif name == "tfn_armory_search":
         query = arguments.get("query", "")
         tags = arguments.get("tags", [])
         args = ["armory", "search", query]
         if tags:
             args.extend(["--tags", ",".join(tags)])
-        return [types.TextContent(type="text", text=await run_tfn_command(args))]
+        result = await run_tfn_command(args)
     elif name == "tfn_version":
-        return [types.TextContent(type="text", text=await run_tfn_command(["version"]))]
+        result = await run_tfn_command(["version"])
     elif name == "tfn_doctor":
-        return [types.TextContent(type="text", text=await run_tfn_command(["doctor"]))]
+        result = await run_tfn_command(["doctor"])
     elif name == "tfn_cloud_status":
-        return [types.TextContent(type="text", text=await run_tfn_command(["cloud", "status"]))]
+        result = await run_tfn_command(["cloud", "status"])
     else:
-        return [types.TextContent(type="text", text=f"Unknown tool: {name}")]
+        result = f"Unknown tool: {name}"
+
+    return types.CallToolResult(
+        content=[types.TextContent(type="text", text=result)]
+    )
+
+
+server.add_request_handler("tools/list", types.ListToolsRequest, _handle_list_tools)
+server.add_request_handler("tools/call", types.CallToolRequest, _handle_call_tool)
 
 
 async def main():
