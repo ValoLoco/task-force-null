@@ -1,8 +1,0 @@
-.env
-.env.*
-!.env.example
-__pycache__/
-*.pyc
-scripts/__pycache__/
-.toc-web.json
-missions/*/logs/FieldManualVault_MD_2026-11.zip
