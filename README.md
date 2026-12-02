@@ -464,6 +464,7 @@ Fresh clones start with **`missions/setup-mission/`** (bootstrap checklist). See
 
 **Reference missions available:**
 - `missions/field-manual-vault/` — T-REX Arms Field Manual Vault (6,472 US military publications, MD-only 787 MB). Search with `python3 scripts/vault-search.py --branch army --type FM`.
+- `missions/brain-sync/` — Brain Sync multi-provider CLI (`tfn brain remote add/push/pull/status/config/wizard`). Supports GitHub, GitLab, Forgejo, Gitea, SSH, HTTP(S), local. Secrets stay local only. Full guide: `missions/brain-sync/README.md`.
 
 ---
 
