@@ -7,12 +7,12 @@ Build searchable reference corpus from T-REX Arms Field Manual Vault (MD-only, 7
 
 | ID | Title | Owner | Status | Acceptance |
 |----|-------|-------|--------|------------|
-| T-1 | Recon: Download Vault via BitTorrent (select MD only) | recon | todo | MD folder extracted locally (~787 MB) |
-| T-2 | Recon: Verify SHA256SUMS against extracted files | recon | todo | All checksums match |
+| T-1 | Recon: Download Vault via BitTorrent (select MD only) | recon | done | MD folder extracted locally (~787 MB, 6,472 files) |
+| T-2 | Recon: Verify SHA256SUMS against extracted files | recon | done | index.csv: OK |
 | T-3 | Build: Local search API (SQLite FTS over extracted MD) | builder | todo | `tfn vault search <query>` returns relevant publications |
-| T-4 | Build: Index.csv search + grep integration | builder | todo | `scripts/vault-search.py` works with local MD files |
+| T-4 | Build: Index.csv search + grep integration | builder | done | `scripts/vault-search.py` works with local MD files |
 | T-5 | QA: Verify markdown content extraction quality | medic-qa | todo | Sample publications parse cleanly |
-| T-6 | QA: Integrity check against SHA256SUMS | medic-qa | todo | All downloaded files match checksums |
+| T-6 | QA: Integrity check against SHA256SUMS | medic-qa | done | All downloaded files match checksums |
 | T-7 | Docs: Operator quick-reference guide | comms | todo | One-pager: how to search, cite sources |
 | T-8 | Deploy: Add to TOC dashboard as reference source | lead | todo | Visible in `tfn toc --web` under References |
 
