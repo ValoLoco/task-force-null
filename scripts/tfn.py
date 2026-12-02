@@ -1463,7 +1463,66 @@ def build_parser() -> argparse.ArgumentParser:
     p_skill_load.add_argument("skill_name", help="Name of the skill to load")
     p_skill_load.add_argument("--wasm", help="Path to WASM file (downloads if not provided)")
 
+    # poll
+    p_poll = subparsers.add_parser(
+        "poll", help="Compare manifest hash to .tfn-synced-hash"
+    )
+    p_poll.add_argument(
+        "--local",
+        help="Local manifest.json path (skip network fetch)",
+    )
+    p_poll.add_argument(
+        "--pull",
+        action="store_true",
+        help="Fast-forward pull when hash changed",
+    )
+
+    # provision
+    p_provision = subparsers.add_parser(
+        "provision", help="Provision and align a task force checkout"
+    )
+    p_provision.add_argument("name", help="Task force name")
+    p_provision.add_argument("--repo-dir", help="Repository directory")
+    p_provision.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print actions without executing",
+    )
+
     return parser
+
+
+def cmd_poll(args: argparse.Namespace) -> int:
+    repo_root = get_repo_root()
+    script = repo_root / "scripts" / "tfn-poll.sh"
+    if not script.is_file():
+        err("tfn-poll.sh not found")
+        return 1
+    cmd = [str(script)]
+    if args.local:
+        cmd.extend(["--local", str(args.local)])
+    if args.pull:
+        cmd.append("--pull")
+    env = os.environ.copy()
+    env.setdefault("TFN_REPO_ROOT", str(repo_root))
+    env.setdefault("TFN_SYNCED_HASH_FILE", str(repo_root / ".tfn-synced-hash"))
+    result = subprocess.run(cmd, env=env, check=False)  # nosec
+    return result.returncode
+
+
+def cmd_provision(args: argparse.Namespace) -> int:
+    repo_root = get_repo_root()
+    script = repo_root / "scripts" / "provision-taskforce.sh"
+    if not script.is_file():
+        err("provision-taskforce.sh not found")
+        return 1
+    cmd = [str(script), args.name]
+    if args.repo_dir:
+        cmd.extend(["--repo-dir", str(args.repo_dir)])
+    if args.dry_run:
+        cmd.append("--dry-run")
+    result = subprocess.run(cmd, check=False)  # nosec
+    return result.returncode
 
 
 def cmd_skill(args: argparse.Namespace) -> int:
@@ -1591,6 +1650,8 @@ def main() -> int:
         "skill": cmd_skill,
         "config": cmd_config,
         "brain": cmd_brain,
+        "poll": cmd_poll,
+        "provision": cmd_provision,
     }
 
     handler = cmd_map.get(args.command)
