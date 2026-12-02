@@ -1,0 +1,20 @@
+objective: Rapidly prototype new features for TFN
+pace:
+  primary: rapid-prototyping
+  alternate: feedback-framework
+  contingency: deployment-preview
+  emergency: fallback-stub
+skills:
+  - rapid-prototyping
+  - user-feedback
+  - interactive-design
+  - deployment
+models:
+  default: inkling-2-mini:latest
+  recon: inkling-2-mini:latest
+  builder: inkling-2-mini:latest
+gates:
+  - prototype-built
+  - feedback-collected
+  - iteration-complete
+  - demo-ready

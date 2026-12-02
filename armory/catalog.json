@@ -1,0 +1,161 @@
+{
+  "version": "1.0",
+  "updated": "2026-12-01T12:52:43Z",
+  "repositories": {
+    "ecc": {
+      "name": "ECC",
+      "url": "https://github.com/affaan-m/ECC",
+      "branch": "main",
+      "local_dir": "ecc",
+      "description": "ECC \u2014 72 agents, 328 skills, 99 commands, hooks, rules",
+      "skills_dir": "skills",
+      "skill_count": 328,
+      "tags": [
+        "agents",
+        "skills",
+        "commands",
+        "hooks",
+        "rules",
+        "general-purpose"
+      ],
+      "access": "offline",
+      "search_tool": "/workspace/ecc/search.sh"
+    },
+    "founder-playbook": {
+      "name": "Founder Playbook",
+      "url": "https://github.com/getagentseal/founder-playbook",
+      "branch": "main",
+      "local_dir": "founder-playbook",
+      "description": "14 proven business books as AI skills (diagnose, 100m-leads, storybrand, obviously-awesome, made-to-stick, blue-ocean-strategy, monetizing-innovation, crossing-the-chasm, four-steps, lean-startup, traction, mom-test, spin-selling, influence)",
+      "skills_dir": "skills",
+      "skill_count": 14,
+      "tags": [
+        "business",
+        "strategy",
+        "founder",
+        "books",
+        "diagnose"
+      ],
+      "access": "offline",
+      "search_tool": "find armory/founder-playbook/skills -name 'SKILL.md' -exec grep -l {} \\;"
+    },
+    "astryx": {
+      "name": "Astryx Design System",
+      "url": "https://github.com/meta/astryx",
+      "branch": "main",
+      "local_dir": "astryx",
+      "description": "Meta's design system \u2014 150+ accessible React components, theming, dark mode, CLI, templates",
+      "skills_dir": "packages/astryx",
+      "skill_count": 150,
+      "tags": [
+        "design-system",
+        "react",
+        "components",
+        "ui",
+        "theming",
+        "meta"
+      ],
+      "access": "offline",
+      "search_tool": "find armory/astryx -name '*.tsx' -o -name '*.md' | xargs grep -l"
+    },
+    "modern-web-guidance": {
+      "name": "Modern Web Guidance",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance",
+      "branch": "main",
+      "local_dir": "modern-web-guidance",
+      "description": "Token-efficient web platform guides, evals, best practices for AI-assisted web development",
+      "skills_dir": "guides",
+      "skill_count": 50,
+      "tags": [
+        "web",
+        "platform",
+        "guides",
+        "evals",
+        "chrome",
+        "best-practices"
+      ],
+      "access": "offline",
+      "search_tool": "find armory/modern-web-guidance/guides -name '*.md' | xargs grep -l"
+    },
+    "mattpocock-skills": {
+      "name": "Matt Pocock Skills",
+      "url": "https://github.com/mattpocock/skills",
+      "branch": "main",
+      "local_dir": "mattpocock-skills",
+      "description": "57 TypeScript/engineering skills (TDD, domain-modeling, diagnosing-bugs, codebase-design, grill-me, grill-with-docs, tdd, improve-codebase-architecture, to-issues, to-prd, prototype, setup-pre-commit, migrate-to-shoehorn, git-guardrails)",
+      "skills_dir": "skills",
+      "skill_count": 57,
+      "tags": [
+        "typescript",
+        "engineering",
+        "tdd",
+        "domain-modeling",
+        "debugging",
+        "architecture"
+      ],
+      "access": "offline",
+      "search_tool": "find armory/mattpocock-skills/skills -name 'SKILL.md' -exec grep -l {} \\;"
+    },
+    "artex": {
+      "name": "ARTEX Penetration Testing",
+      "url": "https://github.com/BaaRai/ARTEX",
+      "branch": "main",
+      "local_dir": "artex",
+      "description": "AI autonomous penetration testing system \u2014 Go backend, Next.js frontend, PostgreSQL, agentcore SDK",
+      "skills_dir": "skills",
+      "skill_count": 25,
+      "tags": [
+        "security",
+        "penetration-testing",
+        "autonomous",
+        "red-team",
+        "go",
+        "bug-bounty"
+      ],
+      "access": "offline",
+      "search_tool": "find armory/artex -name '*.md' -o -name '*.go' | xargs grep -l"
+    },
+    "boring-marketing": {
+      "name": "Boring Marketing Skills",
+      "url": "https://github.com/boringmarketer/boring-marketing-skills",
+      "branch": "main",
+      "local_dir": "boring-marketing",
+      "description": "32 marketing skills (audience-research, competitive-intel, positioning-angles, direct-response-copy, landing-page, keyword-research, SEO, AI search, google-business-profile, brand-voice, creative, email, ads)",
+      "skills_dir": "skills",
+      "skill_count": 32,
+      "tags": [
+        "marketing",
+        "seo",
+        "copywriting",
+        "positioning",
+        "ads",
+        "email",
+        "local-business"
+      ],
+      "access": "offline",
+      "search_tool": "find armory/boring-marketing/skills -name 'SKILL.md' -exec grep -l {} \\;"
+    },
+    "legaldatahunter": {
+      "name": "World Wide Law Legal Sources",
+      "url": "https://github.com/worldwidelaw/legal-sources",
+      "branch": "main",
+      "local_dir": "legaldatahunter",
+      "description": "Open-source collection scripts for open legal data from 110+ countries. 960+ scripts normalizing legislation and case law from government portals worldwide. Standardized schema: _id, _source, _type, title, text, date, url. Data models: legislation (upsert) and case law (append-only). Live dashboard at legaldatahunter.com.",
+      "skills_dir": "scripts",
+      "skill_count": 960,
+      "tags": [
+        "legal",
+        "open-data",
+        "110-countries",
+        "legislation",
+        "case-law",
+        "normalization",
+        "repository",
+        "research",
+        "compliance"
+      ],
+      "access": "offline",
+      "search_tool": "find armory/legaldatahunter -name 'bootstrap.py' -o -name 'config.yaml' | xargs grep -l"
+    }
+  }
+}

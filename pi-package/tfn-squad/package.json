@@ -1,0 +1,36 @@
+{
+  "name": "@buenatura/tfn-squad",
+  "version": "1.0.0",
+  "description": "Task Force Null - 6-operator AI squad as a Pi package. Zero-setup deployment: pi install npm:@buenatura/tfn-squad && /tfn deploy \"your mission\"",
+  "keywords": [
+    "pi-package",
+    "task-force-null",
+    "ai-agents",
+    "special-forces",
+    "multi-agent"
+  ],
+  "author": "BUENATURA",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ValoLoco/task-force-null.git"
+  },
+  "pi": {
+    "extensions": ["./extensions"],
+    "skills": ["./skills"],
+    "prompts": ["./prompts"],
+    "themes": ["./themes"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

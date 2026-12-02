@@ -1,0 +1,543 @@
+{
+  "account.starlink.com": {
+    "domain": "account.starlink.com",
+    "signin_page": {
+      "domain": "account.starlink.com",
+      "url": "https://account.starlink.com/signin",
+      "status": 6,
+      "has_csrf_token": false,
+      "csrf_token_value": null,
+      "nextauth_csrf_present": false,
+      "form_action": null,
+      "oauth_providers": [],
+      "response_size": 0
+    },
+    "callback_url_test": {
+      "domain": "account.starlink.com",
+      "callback_url": "https://evil.com/callback?redirect=https://account.starlink.com",
+      "results": [
+        {
+          "url": "https://account.starlink.com/api/auth/callback?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Faccount.starlink.com",
+          "status": 6,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://account.starlink.com/api/auth/callback?next=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Faccount.starlink.com",
+          "status": 6,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://account.starlink.com/api/auth/callback?redirect=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Faccount.starlink.com",
+          "status": 6,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://account.starlink.com/api/auth/callback/?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Faccount.starlink.com",
+          "status": 6,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        }
+      ]
+    },
+    "jwt_alg_tests": {
+      "domain": "account.starlink.com",
+      "alg_tests": [
+        {
+          "test": "key_confusion_hs256",
+          "note": "Test signing with HS256 using public key"
+        },
+        {
+          "test": "jwks_injection",
+          "note": "Test JWKS endpoint manipulation"
+        }
+      ]
+    },
+    "mfa_bypass": {
+      "domain": "account.starlink.com",
+      "mfa_tests": [
+        {
+          "test": "backup_code_bruteforce",
+          "endpoint": "https://account.starlink.com/api/auth/mfa/verify-backup",
+          "note": "Test rate limiting on backup codes"
+        },
+        {
+          "test": "totp_replay",
+          "endpoint": "https://account.starlink.com/api/auth/mfa/verify",
+          "note": "Test TOTP code reuse"
+        },
+        {
+          "test": "mfa_enrollment_bypass",
+          "endpoint": "https://account.starlink.com/api/auth/mfa/enroll",
+          "note": "Test enrolling MFA without auth"
+        }
+      ]
+    },
+    "account_recovery": {
+      "domain": "account.starlink.com",
+      "recovery_tests": [
+        {
+          "test": "password_reset_request",
+          "url": "https://account.starlink.com/api/auth/password/reset",
+          "status": 6,
+          "response_preview": "",
+          "note": "Check for email enumeration"
+        },
+        {
+          "test": "password_reset_confirm",
+          "url": "https://account.starlink.com/api/auth/password/reset/confirm",
+          "status": 6,
+          "response_preview": "",
+          "note": "Check for token validation bypass"
+        }
+      ]
+    },
+    "cvss_estimate": 2.0,
+    "timestamp": 1795996093.3330908
+  },
+  "www.starlink.com": {
+    "domain": "www.starlink.com",
+    "signin_page": {
+      "domain": "www.starlink.com",
+      "url": "https://www.starlink.com/signin",
+      "status": 0,
+      "has_csrf_token": false,
+      "csrf_token_value": null,
+      "nextauth_csrf_present": false,
+      "form_action": null,
+      "oauth_providers": [],
+      "response_size": 346
+    },
+    "callback_url_test": {
+      "domain": "www.starlink.com",
+      "callback_url": "https://evil.com/callback?redirect=https://www.starlink.com",
+      "results": [
+        {
+          "url": "https://www.starlink.com/api/auth/callback?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://www.starlink.com/api/auth/callback?next=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://www.starlink.com/api/auth/callback?redirect=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://www.starlink.com/api/auth/callback/?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        }
+      ]
+    },
+    "jwt_alg_tests": {
+      "domain": "www.starlink.com",
+      "alg_tests": [
+        {
+          "test": "key_confusion_hs256",
+          "note": "Test signing with HS256 using public key"
+        },
+        {
+          "test": "jwks_injection",
+          "note": "Test JWKS endpoint manipulation"
+        }
+      ]
+    },
+    "mfa_bypass": {
+      "domain": "www.starlink.com",
+      "mfa_tests": [
+        {
+          "test": "backup_code_bruteforce",
+          "endpoint": "https://www.starlink.com/api/auth/mfa/verify-backup",
+          "note": "Test rate limiting on backup codes"
+        },
+        {
+          "test": "totp_replay",
+          "endpoint": "https://www.starlink.com/api/auth/mfa/verify",
+          "note": "Test TOTP code reuse"
+        },
+        {
+          "test": "mfa_enrollment_bypass",
+          "endpoint": "https://www.starlink.com/api/auth/mfa/enroll",
+          "note": "Test enrolling MFA without auth"
+        }
+      ]
+    },
+    "account_recovery": {
+      "domain": "www.starlink.com",
+      "recovery_tests": [
+        {
+          "test": "password_reset_request",
+          "url": "https://www.starlink.com/api/auth/password/reset",
+          "status": 0,
+          "response_preview": "HTTP/2 404 \ncontent-type: application/json; charset=utf-8\ntrace: cef1164c046b9e53ebc73f09f37a6c4b\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:48:16 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S17959",
+          "note": "Check for email enumeration"
+        },
+        {
+          "test": "password_reset_confirm",
+          "url": "https://www.starlink.com/api/auth/password/reset/confirm",
+          "status": 0,
+          "response_preview": "HTTP/2 404 \ncontent-type: application/json; charset=utf-8\ntrace: 21fe80542d45e4444bc102cbe8537977\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:48:17 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S17959",
+          "note": "Check for token validation bypass"
+        }
+      ]
+    },
+    "cvss_estimate": 5.0,
+    "timestamp": 1795996094.8067646
+  },
+  "api.starlink.com": {
+    "domain": "api.starlink.com",
+    "signin_page": {
+      "domain": "api.starlink.com",
+      "url": "https://api.starlink.com/signin",
+      "status": 0,
+      "has_csrf_token": false,
+      "csrf_token_value": null,
+      "nextauth_csrf_present": false,
+      "form_action": null,
+      "oauth_providers": [],
+      "response_size": 350
+    },
+    "callback_url_test": {
+      "domain": "api.starlink.com",
+      "callback_url": "https://evil.com/callback?redirect=https://api.starlink.com",
+      "results": [
+        {
+          "url": "https://api.starlink.com/api/auth/callback?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://api.starlink.com/api/auth/callback?next=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://api.starlink.com/api/auth/callback?redirect=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://api.starlink.com/api/auth/callback/?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.starlink.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        }
+      ]
+    },
+    "jwt_alg_tests": {
+      "domain": "api.starlink.com",
+      "alg_tests": [
+        {
+          "test": "key_confusion_hs256",
+          "note": "Test signing with HS256 using public key"
+        },
+        {
+          "test": "jwks_injection",
+          "note": "Test JWKS endpoint manipulation"
+        }
+      ]
+    },
+    "mfa_bypass": {
+      "domain": "api.starlink.com",
+      "mfa_tests": [
+        {
+          "test": "backup_code_bruteforce",
+          "endpoint": "https://api.starlink.com/api/auth/mfa/verify-backup",
+          "note": "Test rate limiting on backup codes"
+        },
+        {
+          "test": "totp_replay",
+          "endpoint": "https://api.starlink.com/api/auth/mfa/verify",
+          "note": "Test TOTP code reuse"
+        },
+        {
+          "test": "mfa_enrollment_bypass",
+          "endpoint": "https://api.starlink.com/api/auth/mfa/enroll",
+          "note": "Test enrolling MFA without auth"
+        }
+      ]
+    },
+    "account_recovery": {
+      "domain": "api.starlink.com",
+      "recovery_tests": [
+        {
+          "test": "password_reset_request",
+          "url": "https://api.starlink.com/api/auth/password/reset",
+          "status": 0,
+          "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:48:20 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795996101.676298,VS0,VE127\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+          "note": "Check for email enumeration"
+        },
+        {
+          "test": "password_reset_confirm",
+          "url": "https://api.starlink.com/api/auth/password/reset/confirm",
+          "status": 0,
+          "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:48:21 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795996101.921753,VS0,VE133\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+          "note": "Check for token validation bypass"
+        }
+      ]
+    },
+    "cvss_estimate": 5.0,
+    "timestamp": 1795996098.1832404
+  },
+  "www.spacex.com": {
+    "domain": "www.spacex.com",
+    "signin_page": {
+      "domain": "www.spacex.com",
+      "url": "https://www.spacex.com/signin",
+      "status": 0,
+      "has_csrf_token": false,
+      "csrf_token_value": null,
+      "nextauth_csrf_present": false,
+      "form_action": null,
+      "oauth_providers": [
+        "github"
+      ],
+      "response_size": 6084
+    },
+    "callback_url_test": {
+      "domain": "www.spacex.com",
+      "callback_url": "https://evil.com/callback?redirect=https://www.spacex.com",
+      "results": [
+        {
+          "url": "https://www.spacex.com/api/auth/callback?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.spacex.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://www.spacex.com/api/auth/callback?next=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.spacex.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://www.spacex.com/api/auth/callback?redirect=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.spacex.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://www.spacex.com/api/auth/callback/?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fwww.spacex.com",
+          "status": 0,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        }
+      ]
+    },
+    "jwt_alg_tests": {
+      "domain": "www.spacex.com",
+      "alg_tests": [
+        {
+          "test": "key_confusion_hs256",
+          "note": "Test signing with HS256 using public key"
+        },
+        {
+          "test": "jwks_injection",
+          "note": "Test JWKS endpoint manipulation"
+        }
+      ]
+    },
+    "mfa_bypass": {
+      "domain": "www.spacex.com",
+      "mfa_tests": [
+        {
+          "test": "backup_code_bruteforce",
+          "endpoint": "https://www.spacex.com/api/auth/mfa/verify-backup",
+          "note": "Test rate limiting on backup codes"
+        },
+        {
+          "test": "totp_replay",
+          "endpoint": "https://www.spacex.com/api/auth/mfa/verify",
+          "note": "Test TOTP code reuse"
+        },
+        {
+          "test": "mfa_enrollment_bypass",
+          "endpoint": "https://www.spacex.com/api/auth/mfa/enroll",
+          "note": "Test enrolling MFA without auth"
+        }
+      ]
+    },
+    "account_recovery": {
+      "domain": "www.spacex.com",
+      "recovery_tests": [
+        {
+          "test": "password_reset_request",
+          "url": "https://www.spacex.com/api/auth/password/reset",
+          "status": 0,
+          "response_preview": "HTTP/2 403 \ndate: Sun, 29 Nov 2026 23:48:22 GMT\ncontent-type: text/plain\ncontent-length: 14\ncache-control: private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0\nexpires: T",
+          "note": "Check for email enumeration"
+        },
+        {
+          "test": "password_reset_confirm",
+          "url": "https://www.spacex.com/api/auth/password/reset/confirm",
+          "status": 0,
+          "response_preview": "HTTP/2 403 \ndate: Sun, 29 Nov 2026 23:48:23 GMT\ncontent-type: text/plain\ncontent-length: 14\ncache-control: private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0\nexpires: T",
+          "note": "Check for token validation bypass"
+        }
+      ]
+    },
+    "cvss_estimate": 5.0,
+    "timestamp": 1795996102.0648003
+  },
+  "api.spacex.com": {
+    "domain": "api.spacex.com",
+    "signin_page": {
+      "domain": "api.spacex.com",
+      "url": "https://api.spacex.com/signin",
+      "status": 28,
+      "has_csrf_token": false,
+      "csrf_token_value": null,
+      "nextauth_csrf_present": false,
+      "form_action": null,
+      "oauth_providers": [],
+      "response_size": 0
+    },
+    "callback_url_test": {
+      "domain": "api.spacex.com",
+      "callback_url": "https://evil.com/callback?redirect=https://api.spacex.com",
+      "results": [
+        {
+          "url": "https://api.spacex.com/api/auth/callback?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.spacex.com",
+          "status": 28,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://api.spacex.com/api/auth/callback?next=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.spacex.com",
+          "status": 28,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://api.spacex.com/api/auth/callback?redirect=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.spacex.com",
+          "status": 28,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        },
+        {
+          "url": "https://api.spacex.com/api/auth/callback/?callbackUrl=https%3A%2F%2Fevil.com%2Fcallback%3Fredirect%3Dhttps%3A%2F%2Fapi.spacex.com",
+          "status": 28,
+          "reflects_callback": false,
+          "redirect_url": null,
+          "redirect_to_evil": null
+        }
+      ]
+    },
+    "jwt_alg_tests": {
+      "domain": "api.spacex.com",
+      "alg_tests": [
+        {
+          "test": "key_confusion_hs256",
+          "note": "Test signing with HS256 using public key"
+        },
+        {
+          "test": "jwks_injection",
+          "note": "Test JWKS endpoint manipulation"
+        }
+      ]
+    },
+    "mfa_bypass": {
+      "domain": "api.spacex.com",
+      "mfa_tests": [
+        {
+          "test": "backup_code_bruteforce",
+          "endpoint": "https://api.spacex.com/api/auth/mfa/verify-backup",
+          "note": "Test rate limiting on backup codes"
+        },
+        {
+          "test": "totp_replay",
+          "endpoint": "https://api.spacex.com/api/auth/mfa/verify",
+          "note": "Test TOTP code reuse"
+        },
+        {
+          "test": "mfa_enrollment_bypass",
+          "endpoint": "https://api.spacex.com/api/auth/mfa/enroll",
+          "note": "Test enrolling MFA without auth"
+        }
+      ]
+    },
+    "account_recovery": {
+      "domain": "api.spacex.com",
+      "recovery_tests": [
+        {
+          "test": "password_reset_request",
+          "url": "https://api.spacex.com/api/auth/password/reset",
+          "status": 28,
+          "response_preview": "",
+          "note": "Check for email enumeration"
+        },
+        {
+          "test": "password_reset_confirm",
+          "url": "https://api.spacex.com/api/auth/password/reset/confirm",
+          "status": 28,
+          "response_preview": "",
+          "note": "Check for token validation bypass"
+        }
+      ]
+    },
+    "cvss_estimate": 2.0,
+    "timestamp": 1795996104.059154
+  },
+  "cross_domain_session": {
+    "domains": [
+      "account.starlink.com",
+      "www.starlink.com",
+      "api.starlink.com",
+      "www.spacex.com",
+      "api.spacex.com"
+    ],
+    "session_tests": [
+      {
+        "test": "cross_domain_session",
+        "domains_tested": [
+          "account.starlink.com",
+          "www.starlink.com",
+          "api.starlink.com",
+          "www.spacex.com",
+          "api.spacex.com"
+        ],
+        "sessions_found": {
+          "account.starlink.com": false,
+          "www.starlink.com": false,
+          "api.starlink.com": false,
+          "www.spacex.com": false,
+          "api.spacex.com": false
+        },
+        "note": "Requires authenticated session for full test"
+      }
+    ]
+  }
+}

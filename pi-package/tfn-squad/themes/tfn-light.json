@@ -1,0 +1,26 @@
+{
+  "name": "tfn-light",
+  "displayName": "Task Force Null Light",
+  "description": "Carbon Fiber light theme for TFN TOC",
+  "colors": {
+    "background": "#f4f6f8",
+    "foreground": "#1a1f26",
+    "panelBackground": "#ffffff",
+    "panelBorder": "#d8dee4",
+    "accent": "#0b6e4f",
+    "accentHover": "#095a41",
+    "muted": "#5c6773",
+    "pillOk": "#0b6e4f",
+    "pillWarn": "#b58105",
+    "pillDanger": "#c53030",
+    "statusTodo": "#5c6773",
+    "statusDoing": "#1565c0",
+    "statusDone": "#2e7d32",
+    "workloadHigh": "#c53030",
+    "workloadMed": "#b58105",
+    "workloadLow": "#166534"
+  },
+  "fontFamily": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  "fontSize": 14,
+  "borderRadius": 8
+}

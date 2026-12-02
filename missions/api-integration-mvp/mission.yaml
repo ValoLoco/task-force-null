@@ -1,0 +1,26 @@
+# TFN Mission: API Integration MVP
+objective: "Integrate external REST API with OAuth2 auth, rate limiting, retries, and structured error handling"
+pace: "sprint"
+skills:
+  - "ai-inference-provider-abstraction"
+  - "rest-api-client"
+  - "oauth2-flow"
+models:
+  - "MODEL_BIND_BUILDER"
+  - "MODEL_BIND_RECON"
+gates:
+  - "recon-complete"
+  - "build-done"
+  - "qa-pass"
+  - "deploy-ready"
+min_operators: 2
+max_operators: 4
+estimated_hours: 6
+mission_type: "api-integration"
+acceptance_criteria:
+  - "OAuth2 flow works end-to-end"
+  - "Rate limiter respects API limits"
+  - "Structured errors for all failure modes"
+  - "verify.sh passes"
+dependencies: []
+risk_level: "medium"

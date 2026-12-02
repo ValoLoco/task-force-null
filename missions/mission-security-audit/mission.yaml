@@ -1,0 +1,20 @@
+objective: Perform security assessment and hardening of TFN operations
+pace:
+  primary: security-scanning-tools
+  alternate: threat-modeling
+  contingency: compliance-checklist
+  emergency: incident-response
+skills:
+  - threat-modeling
+  - vulnerability-assessment
+  - compliance-audit
+  - hardening
+models:
+  default: inkling-2-mini:latest
+  recon: inkling-2-mini:latest
+  builder: inkling-2-mini:latest
+gates:
+  - threat-model-complete
+  - vulnerability-scans-clear
+  - compliance-verification
+  - hardening-verification

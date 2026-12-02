@@ -1,0 +1,1158 @@
+{
+  "https://api.spacex.com/graphql": {
+    "endpoint": "https://api.spacex.com/graphql",
+    "cost_analysis": {},
+    "introspection": {},
+    "mutations": {},
+    "batch_dos": {},
+    "rate_limits": {},
+    "poqs": [],
+    "cvss_estimate": "0.0",
+    "timestamp": 1795992976.8531084,
+    "error": "Endpoint unreachable: rc=28, stderr="
+  },
+  "https://api.starlink.com/graphql": {
+    "endpoint": "https://api.starlink.com/graphql",
+    "cost_analysis": {
+      "depth 1": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 2": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 3": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 4": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 5": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      }
+    },
+    "introspection": {
+      "full schema introspection": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 0
+      },
+      "root types": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 0
+      },
+      "directives": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 0
+      }
+    },
+    "mutations": {
+      "mutation { login(input: { email: \"test@test.com\", ": {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { register(input: { email: \"test@test.com": {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { requestOtp(input: { email: \"test@test.c": {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { verifyOtp(input: { email: \"test@test.co": {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateProfile(input: { email: \"new@test": {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { changePassword(input: { current: \"old\",": {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createSubscription(input: { planId: \"st": {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updatePaymentMethod(input: { paymentMet": {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { cancelSubscription(input: { subscriptio": {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { activateDish(input: { dishSerial: \"DISH": {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateDishSettings(input: { dishId: \"di": {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createServiceTicket(input: { subject: \"": {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminGetUsers(input: { limit: 10 }) { u": {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminUpdateUser(input: { userId: \"user_": {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    },
+    "batch_dos": {
+      "{\"query\": \"{ id } { id } { id } { id } { id } { id": {
+        "status": 0,
+        "errors": [],
+        "response_size": 0
+      },
+      "{\"query\": \"mutation { requestOtp(input: { email: \\": {
+        "status": 0,
+        "errors": [],
+        "response_size": 0
+      }
+    },
+    "rate_limits": {
+      "payload_14": {
+        "status": 0,
+        "response_size": 0
+      },
+      "payload_16": {
+        "status": 0,
+        "response_size": 0
+      }
+    },
+    "poqs": [
+      {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    ],
+    "cvss_estimate": 4.0,
+    "timestamp": 1795992991.8668864,
+    "accessible": true
+  },
+  "https://www.spacex.com/api/graphql": {
+    "endpoint": "https://www.spacex.com/api/graphql",
+    "cost_analysis": {
+      "depth 1": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 14
+      },
+      "depth 2": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 14
+      },
+      "depth 3": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 14
+      },
+      "depth 4": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 14
+      },
+      "depth 5": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 14
+      }
+    },
+    "introspection": {
+      "full schema introspection": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 14
+      },
+      "root types": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 14
+      },
+      "directives": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 14
+      }
+    },
+    "mutations": {
+      "mutation { login(input: { email: \"test@test.com\", ": {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { register(input: { email: \"test@test.com": {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { requestOtp(input: { email: \"test@test.c": {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { verifyOtp(input: { email: \"test@test.co": {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateProfile(input: { email: \"new@test": {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { changePassword(input: { current: \"old\",": {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createSubscription(input: { planId: \"st": {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updatePaymentMethod(input: { paymentMet": {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { cancelSubscription(input: { subscriptio": {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { activateDish(input: { dishSerial: \"DISH": {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateDishSettings(input: { dishId: \"di": {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createServiceTicket(input: { subject: \"": {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminGetUsers(input: { limit: 10 }) { u": {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminUpdateUser(input: { userId: \"user_": {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    },
+    "batch_dos": {
+      "{\"query\": \"{ id } { id } { id } { id } { id } { id": {
+        "status": 0,
+        "errors": [],
+        "response_size": 14
+      },
+      "{\"query\": \"mutation { requestOtp(input: { email: \\": {
+        "status": 0,
+        "errors": [],
+        "response_size": 14
+      }
+    },
+    "rate_limits": {
+      "payload_14": {
+        "status": 0,
+        "response_size": 14
+      },
+      "payload_16": {
+        "status": 0,
+        "response_size": 14
+      }
+    },
+    "poqs": [
+      {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    ],
+    "cvss_estimate": 4.0,
+    "timestamp": 1795993016.9363916,
+    "accessible": true
+  },
+  "https://www.starlink.com/api/graphql": {
+    "endpoint": "https://www.starlink.com/api/graphql",
+    "cost_analysis": {
+      "depth 1": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 143
+      },
+      "depth 2": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 143
+      },
+      "depth 3": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 143
+      },
+      "depth 4": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 143
+      },
+      "depth 5": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 143
+      }
+    },
+    "introspection": {
+      "full schema introspection": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 143
+      },
+      "root types": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 143
+      },
+      "directives": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 143
+      }
+    },
+    "mutations": {
+      "mutation { login(input: { email: \"test@test.com\", ": {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { register(input: { email: \"test@test.com": {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { requestOtp(input: { email: \"test@test.c": {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { verifyOtp(input: { email: \"test@test.co": {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateProfile(input: { email: \"new@test": {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { changePassword(input: { current: \"old\",": {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createSubscription(input: { planId: \"st": {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updatePaymentMethod(input: { paymentMet": {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { cancelSubscription(input: { subscriptio": {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { activateDish(input: { dishSerial: \"DISH": {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateDishSettings(input: { dishId: \"di": {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createServiceTicket(input: { subject: \"": {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminGetUsers(input: { limit: 10 }) { u": {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminUpdateUser(input: { userId: \"user_": {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    },
+    "batch_dos": {
+      "{\"query\": \"{ id } { id } { id } { id } { id } { id": {
+        "status": 0,
+        "errors": [],
+        "response_size": 143
+      },
+      "{\"query\": \"mutation { requestOtp(input: { email: \\": {
+        "status": 0,
+        "errors": [],
+        "response_size": 143
+      }
+    },
+    "rate_limits": {
+      "payload_14": {
+        "status": 0,
+        "response_size": 143
+      },
+      "payload_16": {
+        "status": 0,
+        "response_size": 143
+      }
+    },
+    "poqs": [
+      {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    ],
+    "cvss_estimate": 4.0,
+    "timestamp": 1795993036.3412669,
+    "accessible": true
+  },
+  "https://account.starlink.com/graphql": {
+    "endpoint": "https://account.starlink.com/graphql",
+    "cost_analysis": {},
+    "introspection": {},
+    "mutations": {},
+    "batch_dos": {},
+    "rate_limits": {},
+    "poqs": [],
+    "cvss_estimate": "0.0",
+    "timestamp": 1795993057.13338,
+    "error": "Endpoint unreachable: rc=6, stderr="
+  },
+  "https://api.spacex.com/api/graphql": {
+    "endpoint": "https://api.spacex.com/api/graphql",
+    "cost_analysis": {},
+    "introspection": {},
+    "mutations": {},
+    "batch_dos": {},
+    "rate_limits": {},
+    "poqs": [],
+    "cvss_estimate": "0.0",
+    "timestamp": 1795993057.172823,
+    "error": "Endpoint unreachable: rc=28, stderr="
+  },
+  "https://api.starlink.com/api/graphql": {
+    "endpoint": "https://api.starlink.com/api/graphql",
+    "cost_analysis": {
+      "depth 1": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 2": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 3": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 4": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      },
+      "depth 5": {
+        "status": 0,
+        "errors": [],
+        "complexity_enforced": false,
+        "response_size": 0
+      }
+    },
+    "introspection": {
+      "full schema introspection": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 0
+      },
+      "root types": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 0
+      },
+      "directives": {
+        "status": 0,
+        "errors": [],
+        "data_returned": false,
+        "response_size": 0
+      }
+    },
+    "mutations": {
+      "mutation { login(input: { email: \"test@test.com\", ": {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { register(input: { email: \"test@test.com": {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { requestOtp(input: { email: \"test@test.c": {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { verifyOtp(input: { email: \"test@test.co": {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateProfile(input: { email: \"new@test": {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { changePassword(input: { current: \"old\",": {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createSubscription(input: { planId: \"st": {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updatePaymentMethod(input: { paymentMet": {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { cancelSubscription(input: { subscriptio": {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { activateDish(input: { dishSerial: \"DISH": {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { updateDishSettings(input: { dishId: \"di": {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { createServiceTicket(input: { subject: \"": {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminGetUsers(input: { limit: 10 }) { u": {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      "mutation { adminUpdateUser(input: { userId: \"user_": {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    },
+    "batch_dos": {
+      "{\"query\": \"{ id } { id } { id } { id } { id } { id": {
+        "status": 0,
+        "errors": [],
+        "response_size": 0
+      },
+      "{\"query\": \"mutation { requestOtp(input: { email: \\": {
+        "status": 0,
+        "errors": [],
+        "response_size": 0
+      }
+    },
+    "rate_limits": {
+      "payload_14": {
+        "status": 0,
+        "response_size": 0
+      },
+      "payload_16": {
+        "status": 0,
+        "response_size": 0
+      }
+    },
+    "poqs": [
+      {
+        "type": "mutation",
+        "query": "mutation { login(input: { email: \"test@test.com\", password: \"test\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { register(input: { email: \"test@test.com\", password: \"test123\" }) { token user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { requestOtp(input: { email: \"test@test.com\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { verifyOtp(input: { email: \"test@test.com\", code: \"123456\" }) { token errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateProfile(input: { email: \"new@test.com\" }) { user { id email } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { changePassword(input: { current: \"old\", new: \"new123\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createSubscription(input: { planId: \"starlink-residential\", paymentMethodId: \"pm_fake\" }) { subscription { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updatePaymentMethod(input: { paymentMethodId: \"pm_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { cancelSubscription(input: { subscriptionId: \"sub_fake\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { activateDish(input: { dishSerial: \"DISH_FAKE\", kitSerial: \"KIT_FAKE\" }) { success dish { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { updateDishSettings(input: { dishId: \"dish_fake\", settings: { wifi: { ssid: \"test\" } } }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { createServiceTicket(input: { subject: \"Test\", description: \"Test ticket\" }) { ticket { id status } errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminGetUsers(input: { limit: 10 }) { users { id email role } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      },
+      {
+        "type": "mutation",
+        "query": "mutation { adminUpdateUser(input: { userId: \"user_fake\", role: \"admin\" }) { success errors { message } } }",
+        "status": 0,
+        "errors": [],
+        "data_returned": false
+      }
+    ],
+    "cvss_estimate": 4.0,
+    "timestamp": 1795993072.1949077,
+    "accessible": true
+  }
+}

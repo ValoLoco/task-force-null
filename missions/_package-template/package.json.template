@@ -1,0 +1,42 @@
+{
+  "name": "@tfn/mission-<name>",
+  "version": "0.1.0",
+  "description": "TFN Mission Package: <objective>",
+  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "tfn",
+    "mission",
+    "task-force-null"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ValoLoco/task-force-null.git",
+    "directory": "missions/<name>"
+  },
+  "tfn": {
+    "mission_type": "api-integration | security-audit | data-pipeline | research-sprint | bug-bounty-recon | feature-prototype | deployment-hardening | tech-debt-paydown",
+    "pace": "sprint | marathon | rapid",
+    "min_operators": 2,
+    "max_operators": 6,
+    "skills": [],
+    "models": [],
+    "gates": [
+      "recon-complete",
+      "build-done",
+      "qa-pass",
+      "deploy-ready"
+    ],
+    "estimated_hours": 8
+  },
+  "scripts": {
+    "validate": "python ../../scripts/validate_mission_package.py ."
+  },
+  "files": [
+    "package.json",
+    "mission.yaml",
+    "intel.md",
+    "board.md",
+    "squad.env.tmpl"
+  ]
+}
