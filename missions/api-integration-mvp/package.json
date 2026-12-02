@@ -1,0 +1,51 @@
+{
+  "name": "@tfn/mission-api-integration",
+  "version": "0.1.0",
+  "description": "TFN Mission Package: Integrate external API with authentication, rate limiting, and error handling",
+  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "tfn",
+    "mission",
+    "task-force-null",
+    "api",
+    "integration"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ValoLoco/task-force-null.git",
+    "directory": "missions/api-integration-mvp"
+  },
+  "tfn": {
+    "mission_type": "api-integration",
+    "pace": "sprint",
+    "min_operators": 2,
+    "max_operators": 4,
+    "skills": [
+      "ai-inference-provider-abstraction",
+      "rest-api-client",
+      "oauth2-flow"
+    ],
+    "models": [
+      "MODEL_BIND_BUILDER",
+      "MODEL_BIND_RECON"
+    ],
+    "gates": [
+      "recon-complete",
+      "build-done",
+      "qa-pass",
+      "deploy-ready"
+    ],
+    "estimated_hours": 6
+  },
+  "scripts": {
+    "validate": "python ../../scripts/validate_mission_package.py ."
+  },
+  "files": [
+    "package.json",
+    "mission.yaml",
+    "intel.md",
+    "board.md",
+    "squad.env.tmpl"
+  ]
+}

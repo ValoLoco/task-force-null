@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Pi Coding Agent — Termux One-Line Install
+# Pi Coding Agent -- Termux One-Line Install
 # Usage: curl -fsSL https://raw.githubusercontent.com/ValoLoco/task-force-null/main/scripts/install-termux-pi.sh | sh
 
 set -eu
@@ -25,7 +25,7 @@ if [ -z "${TERMUX_VERSION:-}" ] && [ "${PREFIX:-}" != *com.termux* ]; then
   exit 1
 fi
 
-log "Pi Coding Agent — Termux Installer"
+log "Pi Coding Agent -- Termux Installer"
 
 # 1. Update packages
 step "Updating Termux packages..."

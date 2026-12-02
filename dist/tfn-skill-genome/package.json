@@ -1,0 +1,18 @@
+{
+  "name": "@buenatura/tfn-skill-genome",
+  "version": "1.0.0",
+  "description": "Task Force Null Skill Genome - promoted playbooks as Pi package",
+  "keywords": [
+    "pi-package",
+    "task-force-null",
+    "playbooks"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts"
+    ]
+  }
+}

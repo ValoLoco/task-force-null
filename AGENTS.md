@@ -69,7 +69,7 @@ Command and each operator may update `brain/models.md` and `missions/<slug>/squa
 ### Live model inventory (auto)
 
 - harness: pi
-- detected_at: 2026-12-01T17:21:18Z
+- detected_at: 2026-12-01T23:35:36Z
 - inventory_count: 6
 - models:
   - inkling-2-mini:latest (ollama) caps=code,fast_qa

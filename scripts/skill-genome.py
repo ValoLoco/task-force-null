@@ -335,7 +335,7 @@ This package contains {len(genome.get('playbooks', {}))} promoted playbooks from
 
 ## Playbooks
 
-{chr(10).join(f"- **{p['title']}** (`{p['path']}`) — confidence: {p['confidence']:.0%}" for p in genome.get('playbooks', {}).values())}
+{chr(10).join(f"- **{p['title']}** (`{p['path']}`) -- confidence: {p['confidence']:.0%}" for p in genome.get('playbooks', {}).values())}
 
 ## Usage
 
@@ -366,7 +366,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
     if candidates:
         print(f"\nRule-of-Two candidates ({len(candidates)}):")
         for c in candidates:
-            print(f"  - {c['friction_class']} (sig: {c['signature']}) — count: {c['total_count']}, missions: {', '.join(c['missions'])}, confidence: {c['confidence']:.0%}")
+            print(f"  - {c['friction_class']} (sig: {c['signature']}) -- count: {c['total_count']}, missions: {', '.join(c['missions'])}, confidence: {c['confidence']:.0%}")
     else:
         print("No Rule-of-Two candidates found.")
 
@@ -412,7 +412,7 @@ def cmd_promote(args: argparse.Namespace) -> int:
     # Interactive selection
     print("Rule-of-Two candidates:")
     for i, c in enumerate(candidates):
-        print(f"  {i+1}. {c['friction_class']} (sig: {c['signature']}) — count: {c['total_count']}, confidence: {c['confidence']:.0%}")
+        print(f"  {i+1}. {c['friction_class']} (sig: {c['signature']}) -- count: {c['total_count']}, confidence: {c['confidence']:.0%}")
 
     try:
         choice = input("\nSelect candidate to promote (number, or 'all'): ").strip()
@@ -467,14 +467,14 @@ def cmd_status(args: argparse.Namespace) -> int:
         print("\nPatterns:")
         for sig, p in genome["patterns"].items():
             status = "✓ PROMOTED" if p.get("promoted") else f"  count: {p.get('count', 0)}"
-            print(f"  {sig} — {p.get('friction_class', 'unknown')} — {status}")
+            print(f"  {sig} -- {p.get('friction_class', 'unknown')} -- {status}")
             if p.get("missions"):
                 print(f"    missions: {', '.join(p['missions'])}")
 
     if genome.get("playbooks"):
         print("\nPlaybooks:")
         for sig, p in genome["playbooks"].items():
-            print(f"  {p['title']} ({p['path']}) — confidence: {p['confidence']:.0%}")
+            print(f"  {p['title']} ({p['path']}) -- confidence: {p['confidence']:.0%}")
 
     return 0
 

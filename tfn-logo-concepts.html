@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TFN Logo Concepts -- Buenatura Brand Integration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f110d;
+  --fg: #faf8f5;
+  --card: #161915d9;
+  --primary: #92b587;
+  --signal: #fac938;
+  --signal-hover: #f9c31f;
+  --signal-fg: #0f110d;
+  --olive-light: #aac2a3;
+  --olive-dark: #4b6642;
+  --command: #191c17;
+  --command-fg: #f6f3ee;
+  --command-muted: #bfbab0;
+  --border: #323630;
+  --muted: #1e211c;
+  --muted-fg: #c0baaf;
+  --radius: 1.5rem;
+  --shadow-card: 0 1px 0 #323630, 0 20px 40px -28px #000c;
+  --shadow-lift: 0 14px 30px -14px #000000b3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', 'Montserrat', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 15% 10%, #fac93814, transparent 70%),
+    radial-gradient(50% 45% at 90% 30%, #4b66422e, transparent 70%),
+    radial-gradient(70% 50% at 50% 100%, #37503026, transparent 70%);
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 4rem 2rem; }
+
+/* Typography */
+.font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+.font-display { font-family: 'Space Grotesk', 'Montserrat', sans-serif; }
+.font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.font-body { font-family: 'DM Sans', 'Montserrat', system-ui, sans-serif; }
+
+.eyebrow { font-family: var(--font-display); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+h1 { font-family: var(--font-serif); font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+h2 { font-family: var(--font-serif); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 500; line-height: 1.15; }
+h3 { font-family: var(--font-display); font-size: clamp(1.125rem, 2vw, 1.375rem); font-weight: 600; line-height: 1.25; }
+p { font-family: var(--font-body); color: var(--muted-fg); }
+.text-signal { color: var(--signal); }
+.text-primary { color: var(--primary); }
+.text-muted { color: var(--muted-fg); }
+
+/* Header */
+header { text-align: center; margin-bottom: 4rem; padding-bottom: 3rem; border-bottom: 1px solid var(--border); }
+header .eyebrow { color: var(--signal); margin-bottom: 1rem; display: block; }
+header h1 { background: linear-gradient(135deg, var(--fg) 0%, var(--signal) 50%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+header p { max-width: 60ch; margin: 1.5rem auto 0; font-size: 1.125rem; }
+
+/* Concept Grid */
+.concepts { display: grid; gap: 3rem; }
+@media (min-width: 900px) { .concepts { grid-template-columns: repeat(3, 1fr); } }
+
+.concept-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  backdrop-filter: blur(12px);
+}
+.concept-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--signal);
+}
+.concept-card.featured { border-color: var(--signal); }
+.concept-card.featured::before {
+  content: "RECOMMENDED";
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--signal-fg);
+  background: var(--signal);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  margin-bottom: 1.5rem;
+}
+
+.concept-number { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted-fg); margin-bottom: 0.5rem; }
+.concept-title { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; }
+.concept-desc { font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.7; }
+
+/* Logo Display Area */
+.logo-showcase {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 280px;
+  margin-bottom: 1.5rem;
+}
+.logo-row { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+.logo-mark { width: 80px; height: 80px; flex-shrink: 0; }
+.logo-wordmark { height: 40px; flex-shrink: 0; }
+.logo-combo { display: flex; align-items: center; gap: 0.75rem; }
+.logo-small { width: 32px; height: 32px; }
+
+/* Token Display */
+.tokens { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+.token {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted-fg);
+}
+.token.signal { border-color: var(--signal); color: var(--signal); background: rgba(250, 201, 56, 0.1); }
+.token.primary { border-color: var(--primary); color: var(--primary); background: rgba(146, 181, 135, 0.1); }
+.token.olive { border-color: var(--olive-dark); color: var(--olive-light); background: rgba(75, 102, 66, 0.1); }
+
+/* Rationale */
+.rationale { border-top: 1px solid var(--border); padding-top: 1.5rem; }
+.rationale h4 { font-family: var(--font-display); font-size: 0.875rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--fg); }
+.rationale ul { list-style: none; display: grid; gap: 0.5rem; font-size: 0.875rem; }
+.rationale li { display: flex; align-items: flex-start; gap: 0.5rem; color: var(--muted-fg); line-height: 1.6; }
+.rationale li::before { content: "→"; color: var(--signal); flex-shrink: 0; font-weight: 600; }
+
+/* Footer */
+footer { text-align: center; margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border); color: var(--muted-fg); font-size: 0.875rem; }
+footer .signal { color: var(--signal); }
+
+/* Animations */
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes rise { 0% { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.concept-card { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.concept-card:nth-child(1) { animation-delay: 0.1s; }
+.concept-card:nth-child(2) { animation-delay: 0.2s; }
+.concept-card:nth-child(3) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<span class="eyebrow">TFN Logo Exploration</span>
+<h1>Task Force Null -- Brand Identity</h1>
+<p>Three concepts integrating <span class="text-signal">Buenatura</span> DNA -- signal amber, olive greens, editorial serif -- with TFN's special-forces precision, six-operator squad, and tactical null-point geometry.</p>
+</header>
+
+<div class="concepts">
+
+<!-- CONCEPT 1: THE NULL POINT -->
+<article class="concept-card featured">
+<div class="concept-number">01 / 03</div>
+<h2 class="concept-title">The Null Point</h2>
+<p class="concept-desc">A precise geometric mark representing the empty set (∅) -- the origin from which all operations deploy. Six facets for six operators, converging at center. The mark <em>is</em> the coordinate system.</p>
+
+<div class="logo-showcase">
+<div class="logo-row">
+<svg class="logo-mark" viewBox="0 0 80 80" aria-label="TFN Null Point mark">
+<defs>
+<linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#fac938"/>
+<stop offset="100%" stop-color="#92b587"/>
+</linearGradient>
+<filter id="glow1" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="2" result="blur"/>
+<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<!-- Six converging facets -->
+<g filter="url(#glow1)">
+<polygon points="40,8 58,22 58,58 40,72 22,58 22,22" fill="none" stroke="url(#grad1)" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="40,16 52,26 52,54 40,64 28,54 28,26" fill="none" stroke="#161915" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<!-- Center null point -->
+<circle cx="40" cy="40" r="6" fill="url(#grad1)"/>
+<circle cx="40" cy="40" r="3" fill="#0f110d"/>
+<!-- Six operator nodes -->
+<g stroke="#0f110d" stroke-width="2">
+<circle cx="40" cy="14" r="4" fill="#fac938"/><!-- Command -->
+<circle cx="58" cy="30" r="4" fill="#92b587"/><!-- Lead -->
+<circle cx="58" cy="50" r="4" fill="#4b6642"/><!-- Recon -->
+<circle cx="40" cy="66" r="4" fill="#aac2a3"/><!-- Builder -->
+<circle cx="22" cy="50" r="4" fill="#6a8462"/><!-- Medic -->
+<circle cx="22" cy="30" r="4" fill="#375030"/><!-- Comms -->
+</g>
+</svg>
+
+<svg class="logo-wordmark" viewBox="0 0 160 40" aria-label="TFN wordmark">
+<text x="80" y="28" text-anchor="middle" font-family="Space Grotesk, Montserrat, sans-serif" font-weight="700" font-size="28" fill="#faf8f5" letter-spacing="0.15em">TFN</text>
+</svg>
+</div>
+
+<div class="logo-row">
+<svg class="logo-combo" viewBox="0 0 200 50" aria-label="TFN combined lockup">
+<g transform="translate(10, 5)">
+<polygon points="25,5 36.25,15.5 36.25,40.5 25,51 13.75,40.5 13.75,15.5" fill="none" stroke="url(#grad1)" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="25" cy="28" r="4" fill="url(#grad1)"/>
+<circle cx="25" cy="28" r="2" fill="#0f110d"/>
+</g>
+<text x="55" y="33" font-family="Space Grotesk, Montserrat, sans-serif" font-weight="700" font-size="22" fill="#faf8f5" letter-spacing="0.1em">TASK FORCE NULL</text>
+</svg>
+</div>
+
+<div class="logo-row">
+<svg class="logo-small" viewBox="0 0 32 32" aria-label="TFN favicon">
+<defs><linearGradient id="grad1s" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fac938"/><stop offset="100%" stop-color="#92b587"/></linearGradient></defs>
+<polygon points="16,3 23.25,10.75 23.25,21.25 16,29 8.75,21.25 8.75,10.75" fill="none" stroke="url(#grad1s)" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="16" cy="16" r="3" fill="url(#grad1s)"/>
+<circle cx="16" cy="16" r="1.5" fill="#0f110d"/>
+</svg>
+<span class="font-mono text-xs text-signal">32×32 favicon</span>
+</div>
+</div>
+
+<div class="tokens">
+<span class="token signal">Signal #fac938</span>
+<span class="token primary">Primary #92b587</span>
+<span class="token olive">Olive Dark #4b6642</span>
+<span class="token olive">Olive Light #aac2a3</span>
+<span class="token">Space Grotesk</span>
+<span class="token">Cormorant Garamond</span>
+</div>
+
+<div class="rationale">
+<h4>Design Rationale</h4>
+<ul>
+<li>Hexagon = tactical precision, six operators, coordinate geometry</li>
+<li>Null point (∅) at center = origin, zero, deployment readiness</li>
+<li>Gradient signal→olive = Buenatura brand DNA fused into mark</li>
+<li>Six perimeter nodes = each operator role, color-coded by function</li>
+<li>Works at 16px (favicon) through 500px (hero)</li>
+<li>Wordmark in Space Grotesk matches Buenatura UI font</li>
+</ul>
+</div>
+</article>
+
+<!-- CONCEPT 2: THE COMMAND ARROW -->
+<article class="concept-card">
+<div class="concept-number">02 / 03</div>
+<h2 class="concept-title">The Command Arrow</h2>
+<p class="concept-desc">A directional mark derived from the military chevron -- simplified to its essence. Three stacked arrows for the three-tier chain of command (Human → Command → Lead → Operators), pointing to the null origin. Movement toward precision.</p>
+
+<div class="logo-showcase">
+<div class="logo-row">
+<svg class="logo-mark" viewBox="0 0 80 80" aria-label="TFN Command Arrow mark">
+<defs>
+<linearGradient id="grad2" x1="0%" y1="100%" x2="0%" y2="0%">
+<stop offset="0%" stop-color="#4b6642"/>
+<stop offset="50%" stop-color="#92b587"/>
+<stop offset="100%" stop-color="#fac938"/>
+</linearGradient>
+<filter id="glow2" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="1.5" result="blur"/>
+<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+
+<!-- Three converging chevrons -->
+<g filter="url(#glow2)" transform="translate(40, 40)">
+<!-- Outer chevron (Human/Command tier) -->
+<path d="M-24,18 L0,-18 L24,18" fill="none" stroke="url(#grad2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+<!-- Middle chevron (Lead tier) -->
+<path d="M-16,8 L0,-12 L16,8" fill="none" stroke="url(#grad2)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<!-- Inner chevron (Operators tier) -->
+<path d="M-8,0 L0,-6 L8,0" fill="url(#grad2)" stroke="#0f110d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Null target at apex -->
+<circle cx="0" cy="-20" r="5" fill="url(#grad2)"/>
+<circle cx="0" cy="-20" r="2.5" fill="#0f110d"/>
+</g>
+</svg>
+
+<svg class="logo-wordmark" viewBox="0 0 160 40" aria-label="TFN wordmark">
+<text x="80" y="28" text-anchor="middle" font-family="Space Grotesk, Montserrat, sans-serif" font-weight="700" font-size="28" fill="#faf8f5" letter-spacing="0.15em">TFN</text>
+</svg>
+</div>
+
+<div class="logo-row">
+<svg class="logo-combo" viewBox="0 0 220 50" aria-label="TFN combined lockup">
+<g transform="translate(15, 5)">
+<path d="M-18,14 L0,-14 L18,14" fill="none" stroke="url(#grad2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+<path d="M-12,6 L0,-10 L12,6" fill="none" stroke="url(#grad2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M-6,0 L0,-4 L6,0" fill="url(#grad2)" stroke="#0f110d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="0" cy="-16" r="4" fill="url(#grad2)"/>
+<circle cx="0" cy="-16" r="2" fill="#0f110d"/>
+</g>
+<text x="45" y="33" font-family="Space Grotesk, Montserrat, sans-serif" font-weight="700" font-size="22" fill="#faf8f5" letter-spacing="0.1em">TASK FORCE NULL</text>
+</svg>
+</div>
+
+<div class="logo-row">
+<svg class="logo-small" viewBox="0 0 32 32" aria-label="TFN favicon">
+<defs><linearGradient id="grad2s" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#4b6642"/><stop offset="50%" stop-color="#92b587"/><stop offset="100%" stop-color="#fac938"/></linearGradient></defs>
+<path d="M8,22 L16,6 L24,22" fill="none" stroke="url(#grad2s)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<path d="M10,17 L16,11 L22,17" fill="none" stroke="url(#grad2s)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<path d="M13,14 L16,9 L19,14" fill="url(#grad2s)" stroke="#0f110d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="16" cy="6" r="3" fill="url(#grad2s)"/>
+<circle cx="16" cy="6" r="1.5" fill="#0f110d"/>
+</svg>
+<span class="font-mono text-xs text-signal">32×32 favicon</span>
+</div>
+</div>
+
+<div class="tokens">
+<span class="token signal">Signal #fac938</span>
+<span class="token primary">Primary #92b587</span>
+<span class="token olive">Olive Dark #4b6642</span>
+<span class="token">Space Grotesk</span>
+<span class="token">Cormorant Garamond</span>
+</div>
+
+<div class="rationale">
+<h4>Design Rationale</h4>
+<ul>
+<li>Chevron = universal military symbol for rank, direction, leadership</li>
+<li>Three tiers = Human → Command/Lead → 6 Operators (chain of command)</li>
+<li>Converging to null point = all vectors point to the mission origin</li>
+<li>Gradient flows upward (olive → signal) = escalation to decision</li>
+<li>Strong directional energy = "tactical operations center" feel</li>
+<li>Minimal, works in single-color (signal only) for patches/stencils</li>
+</ul>
+</div>
+</article>
+
+<!-- CONCEPT 3: THE SQUAD GRID -->
+<article class="concept-card">
+<div class="concept-number">03 / 03</div>
+<h2 class="concept-title">The Squad Grid</h2>
+<p class="concept-desc">A 2×3 matrix representing the six operators in formation. Each cell is a distinct role, unified by a shared signal backbone. The grid is the board, the board is the mission. Clean, scalable, unmistakably operational.</p>
+
+<div class="logo-showcase">
+<div class="logo-row">
+<svg class="logo-mark" viewBox="0 0 80 80" aria-label="TFN Squad Grid mark">
+<defs>
+<linearGradient id="grad3a" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#fac938"/><stop offset="100%" stop-color="#92b587"/></linearGradient>
+<linearGradient id="grad3b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4b6642"/><stop offset="100%" stop-color="#aac2a3"/></linearGradient>
+<filter id="glow3" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="1" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+
+<g filter="url(#glow3)" transform="translate(10, 10)">
+<!-- 2×3 grid cells (6 operators) -->
+<!-- Row 1: Command, Lead, Recon -->
+<rect x="0" y="0" width="18" height="18" rx="3" fill="url(#grad3a)" opacity="0.9"/>
+<rect x="22" y="0" width="18" height="18" rx="3" fill="url(#grad3b)" opacity="0.9"/>
+<rect x="44" y="0" width="18" height="18" rx="3" fill="#4b6642" opacity="0.9"/>
+<!-- Row 2: Builder, Medic, Comms -->
+<rect x="0" y="22" width="18" height="18" rx="3" fill="#aac2a3" opacity="0.9"/>
+<rect x="22" y="22" width="18" height="18" rx="3" fill="#6a8462" opacity="0.9"/>
+<rect x="44" y="22" width="18" height="18" rx="3" fill="#375030" opacity="0.9"/>
+<!-- Signal backbone (vertical center line) -->
+<rect x="30" y="-4" width="2" height="48" rx="1" fill="url(#grad3a)"/>
+<!-- Null indicator at center -->
+<circle cx="31" cy="10" r="3" fill="#0f110d"/>
+<circle cx="31" cy="10" r="1.5" fill="url(#grad3a)"/>
+</g>
+</svg>
+
+<svg class="logo-wordmark" viewBox="0 0 160 40" aria-label="TFN wordmark">
+<text x="80" y="28" text-anchor="middle" font-family="Space Grotesk, Montserrat, sans-serif" font-weight="700" font-size="28" fill="#faf8f5" letter-spacing="0.15em">TFN</text>
+</svg>
+</div>
+
+<div class="logo-row">
+<svg class="logo-combo" viewBox="0 0 240 50" aria-label="TFN combined lockup">
+<g transform="translate(10, 5)">
+<rect x="0" y="0" width="14" height="14" rx="2" fill="url(#grad3a)" opacity="0.9"/>
+<rect x="17" y="0" width="14" height="14" rx="2" fill="url(#grad3b)" opacity="0.9"/>
+<rect x="34" y="0" width="14" height="14" rx="2" fill="#4b6642" opacity="0.9"/>
+<rect x="0" y="17" width="14" height="14" rx="2" fill="#aac2a3" opacity="0.9"/>
+<rect x="17" y="17" width="14" height="14" rx="2" fill="#6a8462" opacity="0.9"/>
+<rect x="34" y="17" width="14" height="14" rx="2" fill="#375030" opacity="0.9"/>
+<rect x="23" y="-3" width="1.5" height="34" rx="0.75" fill="url(#grad3a)"/>
+<circle cx="23.75" cy="7.5" r="2" fill="#0f110d"/>
+<circle cx="23.75" cy="7.5" r="1" fill="url(#grad3a)"/>
+</g>
+<text x="58" y="33" font-family="Space Grotesk, Montserrat, sans-serif" font-weight="700" font-size="22" fill="#faf8f5" letter-spacing="0.1em">TASK FORCE NULL</text>
+</svg>
+</div>
+
+<div class="logo-row">
+<svg class="logo-small" viewBox="0 0 32 32" aria-label="TFN favicon">
+<defs>
+<linearGradient id="grad3as" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#fac938"/><stop offset="100%" stop-color="#92b587"/></linearGradient>
+<linearGradient id="grad3bs" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4b6642"/><stop offset="100%" stop-color="#aac2a3"/></linearGradient>
+</defs>
+<rect x="4" y="4" width="7" height="7" rx="1.5" fill="url(#grad3as)" opacity="0.9"/>
+<rect x="13" y="4" width="7" height="7" rx="1.5" fill="url(#grad3bs)" opacity="0.9"/>
+<rect x="22" y="4" width="7" height="7" rx="1.5" fill="#4b6642" opacity="0.9"/>
+<rect x="4" y="13" width="7" height="7" rx="1.5" fill="#aac2a3" opacity="0.9"/>
+<rect x="13" y="13" width="7" height="7" rx="1.5" fill="#6a8462" opacity="0.9"/>
+<rect x="22" y="13" width="7" height="7" rx="1.5" fill="#375030" opacity="0.9"/>
+<rect x="17" y="1" width="1" height="20" rx="0.5" fill="url(#grad3as)"/>
+<circle cx="17.5" cy="8" r="1.5" fill="#0f110d"/>
+<circle cx="17.5" cy="8" r="0.75" fill="url(#grad3as)"/>
+</svg>
+<span class="font-mono text-xs text-signal">32×32 favicon</span>
+</div>
+</div>
+
+<div class="tokens">
+<span class="token signal">Signal #fac938</span>
+<span class="token primary">Primary #92b587</span>
+<span class="token olive">Olive Dark #4b6642</span>
+<span class="token olive">Olive Light #aac2a3</span>
+<span class="token">Space Grotesk</span>
+<span class="token">Cormorant Garamond</span>
+</div>
+
+<div class="rationale">
+<h4>Design Rationale</h4>
+<ul>
+<li>2×3 grid = exactly six operators, no ambiguity</li>
+<li>Each cell color-coded by role family (command/lead/recon vs builder/medic/comms)</li>
+<li>Signal backbone = the communication spine connecting all operators</li>
+<li>Null at center = the board's focal point, where decisions converge</li>
+<li>Directly mirrors the TOC board.md / kanban mental model</li>
+<li>Highly legible at tiny sizes; works as app icon, CLI badge, patch</li>
+<li>Extendable: cells can animate independently for live status</li>
+</ul>
+</div>
+</article>
+
+</div>
+
+<footer>
+<p>Built with <span class="signal">Buenatura</span> design tokens -- Signal <span class="font-mono">#fac938</span>, Primary <span class="font-mono">#92b587</span>, Olive <span class="font-mono">#4b6642</span> / <span class="font-mono">#aac2a3</span> · Fonts: <span class="font-display">Space Grotesk</span> (display), <span class="font-serif">Cormorant Garamond</span> (headlines), <span class="font-body">DM Sans</span> (body), <span class="font-mono">JetBrains Mono</span> (code)</p>
+<p class="mt-2">Select a concept to refine, or request variations. Approved design will be delivered as SVG/PNG assets and integrated into the website (<span class="text-signal">task-force-null.buenatura.org</span>) and repo (README, favicon, CLI banner).</p>
+</footer>
+</div>
+</body>
+</html>

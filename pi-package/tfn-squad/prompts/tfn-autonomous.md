@@ -44,9 +44,9 @@ The squad **pauses and pings Command** at these gates:
 
 ## Notification Channels
 
-- **TOC Web** — Real-time badge + toast notification
-- **Webhook** — Configurable POST to URL (Slack, Discord, etc.)
-- **Mobile** — Push via Pi mobile app (future)
+- **TOC Web** -- Real-time badge + toast notification
+- **Webhook** -- Configurable POST to URL (Slack, Discord, etc.)
+- **Mobile** -- Push via Pi mobile app (future)
 
 ## Configuration
 
