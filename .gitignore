@@ -5,4 +5,9 @@ __pycache__/
 *.pyc
 scripts/__pycache__/
 .toc-web.json
+*.key
+*.pem
+secrets/
+secrets/*
+FieldManualVault_MD_2026-11.zip
 missions/*/logs/FieldManualVault_MD_2026-11.zip

@@ -69,15 +69,12 @@ Command and each operator may update `brain/models.md` and `missions/<slug>/squa
 ### Live model inventory (auto)
 
 - harness: pi
-- detected_at: 2026-12-01T23:35:36Z
-- inventory_count: 6
+- detected_at: 2026-12-02T11:29:16Z
+- inventory_count: 3
 - models:
-  - inkling-2-mini:latest (ollama) caps=code,fast_qa
   - qwen3.5:4b (ollama) caps=code,fast_qa
-  - nemotron-mini:latest (ollama) caps=code,fast_qa
   - nemotron-3-nano:4b (ollama) caps=code,fast_qa
   - phi3:3.8b (ollama) caps=code,fast_qa
-  - codellama:7b (ollama) caps=code,fast_qa
 <!-- END:MODEL_INVENTORY -->
 
 ## Compounding Memory
