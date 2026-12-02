@@ -21,6 +21,8 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/ValoLoco/task-force-null/verify.yml?branch=main&label=verify)](https://github.com/ValoLoco/task-force-null/actions)
 [![Security Scan](https://img.shields.io/endpoint?url=https://tfn.buenatura.org/api/security-badge)](https://github.com/ValoLoco/task-force-null/actions/workflows/security-scan.yml)
 
+![TFN Logo](assets/logo-transparent.png)
+
 # Task Force Null
 
 **Lean, redeployable Special Forces AI agent team template** -- one six-operator squad (Command + Lead + Recon + Builder + Medic QA + Comms) with shared doctrine, swappable missions, and a Tactical Operations Center (TOC) for multi-squad orchestration.
