@@ -584,11 +584,29 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return 0
 
 
-# ─── Brain Sync: fork-based user-owned data sync ──────────────────────────────
+# ─── Brain Sync: universal multi-provider user data sync ──────────────────────
 
-# Brain directories that are user-owned and should sync to fork
+# Supported providers
+PROVIDERS = {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "forgejo": "Forgejo",
+    "gitea": "Gitea",
+    "ssh": "Generic SSH",
+    "http": "Generic HTTP(S)",
+    "local": "Local filesystem",
+}
+
+def _get_timestamp() -> str:
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+# Brain directories that are user-owned and should sync to remote
 BRAIN_DIRS = ["brain", "missions"]
 BRAIN_FILES = ["squad.env", "tfn.yaml"]
+
+BRAIN_CONFIG_FILE = "brain/sync-config.json"
+
 
 def _run_git(args: list[str], cwd=None) -> tuple[int, str, str]:
     """Run a git command and return exit code, stdout, stderr."""
@@ -600,60 +618,276 @@ def _run_git(args: list[str], cwd=None) -> tuple[int, str, str]:
         return 1, "", "git not found"
 
 
-def _get_fork_url(repo_root) -> str | None:
-    """Read the configured fork remote URL from tfn config or git."""
-    config_file = repo_root / "brain" / "fork-config.json"
+def _load_brain_config(repo_root) -> dict:
+    """Load brain sync configuration from brain/sync-config.json."""
+    import json
+    config_file = repo_root / BRAIN_CONFIG_FILE
     if config_file.exists():
-        import json
         try:
             with open(config_file) as f:
-                data = json.load(f)
-                return data.get("fork_url")
+                return json.load(f)
         except Exception:
             pass
-    # Fallback: check git remote
-    rc, out, _ = _run_git(["remote", "get-url", "fork"], cwd=repo_root)
-    if rc == 0:
-        return out
-    return None
+    return {"remotes": [], "default_remote": None, "auto_push": False, "encrypt": False}
 
 
-def cmd_brain_connect(args: argparse.Namespace) -> int:
-    """Connect this repo to the user's GitHub fork."""
-    repo_root = get_repo_root()
-    fork_url = args.fork_url
-
-    if not fork_url:
-        err("Please provide your fork URL: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
-        return 1
-
+def _save_brain_config(repo_root, config: dict) -> None:
+    """Save brain sync configuration."""
+    import json
     config_dir = repo_root / "brain"
     config_dir.mkdir(exist_ok=True)
-    config_file = config_dir / "fork-config.json"
-    import json
+    config_file = config_dir / "sync-config.json"
     with open(config_file, "w") as f:
-        json.dump({"fork_url": fork_url}, f, indent=2)
+        json.dump(config, f, indent=2)
 
-    # Add fork as a git remote
-    rc, out, err_msg = _run_git(["remote", "add", "fork", fork_url], cwd=repo_root)
-    if rc != 0 and "already exists" in err_msg:
-        rc, out, err_msg = _run_git(["remote", "set-url", "fork", fork_url], cwd=repo_root)
 
-    if rc != 0:
-        err(f"Failed to add fork remote: {err_msg}")
+def _get_remote_url(config: dict, name: str = None) -> str | None:
+    """Get remote URL by name, or default remote if name not specified."""
+    remotes = config.get("remotes", [])
+    if not remotes:
+        return None
+    if name:
+        for r in remotes:
+            if r.get("name") == name:
+                return r.get("url")
+        return None
+    default = config.get("default_remote")
+    if default:
+        for r in remotes:
+            if r.get("name") == default:
+                return r.get("url")
+    return remotes[0].get("url") if remotes else None
+
+
+def _normalize_provider_url(url: str) -> tuple[str, str]:
+    """Detect provider type from URL and return (provider, cleaned_url)."""
+    url = url.strip().rstrip("/")
+    lower = url.lower()
+    if "github.com" in lower:
+        return "github", url
+    if "gitlab.com" in lower:
+        return "gitlab", url
+    if "forgejo.org" in lower or "forgejo" in lower:
+        return "forgejo", url
+    if "gitea.com" in lower or "gitea" in lower:
+        return "gitea", url
+    if url.startswith("git@") or url.startswith("ssh://"):
+        return "ssh", url
+    if url.startswith("http://") or url.startswith("https://"):
+        return "http", url
+    if url.startswith("/") or url.startswith("./") or url.startswith("../"):
+        return "local", url
+    return "generic", url
+
+
+def cmd_brain_remote_add(args: argparse.Namespace) -> int:
+    """Add a brain sync remote (GitHub, GitLab, Forgejo, Gitea, SSH, HTTP, local)."""
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    name = args.name
+    url = args.url
+    provider = args.provider
+
+    if not name or not url:
+        err("Usage: tfn brain remote add <name> <url> [--provider github|gitlab|forgejo|gitea|ssh|http|local]")
         return 1
 
-    ok(f"Fork connected: {fork_url}")
-    info("Next: push your local brain to the fork: tfn brain push")
+    # Auto-detect provider if not specified
+    if not provider or provider == "auto":
+        provider, cleaned_url = _normalize_provider_url(url)
+    else:
+        cleaned_url = url
+
+    # Check for duplicate name
+    for r in config.get("remotes", []):
+        if r.get("name") == name:
+            err(f"Remote '{name}' already exists. Use 'tfn brain remote set-url {name} <url>' to change it.")
+            return 1
+
+    remote_entry = {
+        "name": name,
+        "url": cleaned_url,
+        "provider": provider,
+        "added": _get_timestamp(),
+    }
+    config.setdefault("remotes", []).append(remote_entry)
+
+    # Set as default if it's the first one
+    if not config.get("default_remote"):
+        config["default_remote"] = name
+
+    _save_brain_config(repo_root, config)
+
+    # Add as git remote
+    rc, out, err_msg = _run_git(["remote", "add", name, cleaned_url], cwd=repo_root)
+    if rc != 0:
+        if "already exists" in err_msg:
+            _run_git(["remote", "set-url", name, cleaned_url], cwd=repo_root)
+        else:
+            err(f"Git warning: {err_msg}")
+
+    ok(f"Brain remote '{name}' added ({provider}): {cleaned_url}")
+    info(f"Set as default: {config['default_remote'] == name}")
+    info("Next: tfn brain push")
     return 0
 
 
-def cmd_brain_push(args: argparse.Namespace) -> int:
-    """Push local brain (brain/, missions/, etc.) to user's fork."""
+def cmd_brain_remote_list(args: argparse.Namespace) -> int:
+    """List configured brain sync remotes."""
     repo_root = get_repo_root()
-    fork_url = _get_fork_url(repo_root)
-    if not fork_url:
-        err("No fork connected. Run: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+    config = _load_brain_config(repo_root)
+    remotes = config.get("remotes", [])
+    default = config.get("default_remote")
+
+    if not remotes:
+        print("No brain remotes configured.")
+        print("Add one: tfn brain remote add myfork https://github.com/YOURUSER/task-force-null.git")
+        return 0
+
+    print("\n🧠 Brain Sync Remotes\n")
+    print(f"{'Name':<20} {'Provider':<15} {'URL':<50} {'Default':<8}")
+    print("-" * 95)
+    for r in remotes:
+        name = r.get("name", "")
+        provider = r.get("provider", "unknown")
+        url = r.get("url", "")
+        is_default = "✓" if name == default else ""
+        print(f"{name:<20} {provider:<15} {url:<50} {is_default:<8}")
+    print()
+    return 0
+
+
+def cmd_brain_remote_set_url(args: argparse.Namespace) -> int:
+    """Change the URL of an existing brain remote."""
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    name = args.name
+    url = args.url
+
+    if not name or not url:
+        err("Usage: tfn brain remote set-url <name> <url>")
+        return 1
+
+    provider, cleaned_url = _normalize_provider_url(url)
+    found = False
+    for r in config.get("remotes", []):
+        if r.get("name") == name:
+            r["url"] = cleaned_url
+            r["provider"] = provider
+            r["updated"] = _get_timestamp()
+            found = True
+            break
+
+    if not found:
+        err(f"Remote '{name}' not found.")
+        return 1
+
+    _save_brain_config(repo_root, config)
+
+    # Update git remote
+    rc, out, err_msg = _run_git(["remote", "set-url", name, cleaned_url], cwd=repo_root)
+    if rc != 0:
+        err(f"Git warning: {err_msg}")
+
+    ok(f"Remote '{name}' updated: {cleaned_url}")
+    return 0
+
+
+def cmd_brain_remote_remove(args: argparse.Namespace) -> int:
+    """Remove a brain sync remote."""
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    name = args.name
+    if not name:
+        err("Usage: tfn brain remote remove <name>")
+        return 1
+
+    remotes = config.get("remotes", [])
+    config["remotes"] = [r for r in remotes if r.get("name") != name]
+    if config.get("default_remote") == name:
+        config["default_remote"] = config["remotes"][0]["name"] if config["remotes"] else None
+
+    _save_brain_config(repo_root, config)
+
+    # Remove git remote
+    _run_git(["remote", "remove", name], cwd=repo_root)
+
+    ok(f"Remote '{name}' removed")
+    return 0
+
+
+def cmd_brain_remote_default(args: argparse.Namespace) -> int:
+    """Set the default brain sync remote."""
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    name = args.name
+    if not name:
+        err("Usage: tfn brain remote default <name>")
+        return 1
+
+    remotes = config.get("remotes", [])
+    if not any(r.get("name") == name for r in remotes):
+        err(f"Remote '{name}' not found.")
+        return 1
+
+    config["default_remote"] = name
+    _save_brain_config(repo_root, config)
+    ok(f"Default remote set to: {name}")
+    return 0
+
+
+def cmd_brain_config(args: argparse.Namespace) -> int:
+    """Configure brain sync options (auto-push, encrypt, etc.)."""
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    key = args.key
+    value = args.value
+
+    if not key:
+        # Show current config
+        print("\n🧠 Brain Sync Config\n")
+        for k, v in config.items():
+            if k == "remotes":
+                print(f"  remotes: {len(v)} configured")
+            else:
+                print(f"  {k}: {v}")
+        print()
+        return 0
+
+    if key == "auto-push":
+        config["auto_push"] = str(value).lower() in ("true", "1", "yes", "on")
+    elif key == "encrypt":
+        config["encrypt"] = str(value).lower() in ("true", "1", "yes", "on")
+    else:
+        err(f"Unknown config key: {key}")
+        info("Available keys: auto-push, encrypt")
+        return 1
+
+    _save_brain_config(repo_root, config)
+    ok(f"Config updated: {key} = {config[key]}")
+    return 0
+
+
+def _get_git_remote_name(config: dict, name: str = None) -> str:
+    """Resolve a remote name to use with git commands."""
+    if name:
+        return name
+    return config.get("default_remote", "origin")
+
+
+def cmd_brain_push(args: argparse.Namespace) -> int:
+    """Push local brain (brain/, missions/, etc.) to configured remote."""
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    remote_name = args.remote or _get_git_remote_name(config)
+    if not remote_name:
+        err("No remote configured. Add one: tfn brain remote add <name> <url>")
         return 1
 
     # Check git status
@@ -678,41 +912,48 @@ def cmd_brain_push(args: argparse.Namespace) -> int:
     commit_msg = f"chore(brain): sync {_get_timestamp()}"
     _run_git(["commit", "-m", commit_msg], cwd=repo_root)
 
-    # Push to fork
-    rc, out, err_msg = _run_git(["push", "fork", "HEAD:main"], cwd=repo_root)
+    # Push to remote
+    rc, out, err_msg = _run_git(["push", remote_name, "HEAD:main"], cwd=repo_root)
     if rc != 0:
-        err(f"Failed to push to fork: {err_msg}")
-        info("Try: git pull --rebase fork main first to merge remote changes")
+        err(f"Failed to push to remote '{remote_name}': {err_msg}")
+        info(f"Try: tfn brain pull --remote {remote_name} first to merge remote changes")
         return 1
 
-    ok(f"Brain pushed to fork: {fork_url}")
+    remote_url = _get_remote_url(config, remote_name)
+    ok(f"Brain pushed to '{remote_name}': {remote_url}")
     return 0
 
 
 def cmd_brain_pull(args: argparse.Namespace) -> int:
-    """Pull latest from user's fork into local brain."""
+    """Pull latest from remote brain into local."""
     repo_root = get_repo_root()
-    fork_url = _get_fork_url(repo_root)
-    if not fork_url:
-        err("No fork connected. Run: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+    config = _load_brain_config(repo_root)
+
+    remote_name = args.remote or _get_git_remote_name(config)
+    if not remote_name:
+        err("No remote configured. Add one: tfn brain remote add <name> <url>")
         return 1
 
-    rc, out, err_msg = _run_git(["pull", "--rebase", "fork", "main"], cwd=repo_root)
+    rc, out, err_msg = _run_git(["pull", "--rebase", remote_name, "main"], cwd=repo_root)
     if rc != 0:
-        err(f"Failed to pull from fork: {err_msg}")
+        err(f"Failed to pull from remote '{remote_name}': {err_msg}")
         return 1
 
-    ok("Brain pulled from fork")
+    ok(f"Brain pulled from '{remote_name}'")
     return 0
 
 
 def cmd_brain_status(args: argparse.Namespace) -> int:
-    """Show sync status between local, fork, and upstream."""
+    """Show sync status between local, remote, and upstream."""
     repo_root = get_repo_root()
-    fork_url = _get_fork_url(repo_root)
+    config = _load_brain_config(repo_root)
+    remotes = config.get("remotes", [])
+    default = config.get("default_remote")
 
     print("\n🧠 Brain Sync Status\n")
     print("  Local repo:", repo_root)
+    print(f"  Auto-push: {'enabled' if config.get('auto_push') else 'disabled'}")
+    print(f"  Encrypt:   {'enabled' if config.get('encrypt') else 'disabled'}")
 
     # Check git status
     rc, out, _ = _run_git(["status", "--porcelain"], cwd=repo_root)
@@ -725,28 +966,29 @@ def cmd_brain_status(args: argparse.Namespace) -> int:
     else:
         print("  Local changes: none (clean)")
 
-    # Fork status
-    if fork_url:
-        print(f"  Fork remote: {fork_url}")
-        rc, out, err_msg = _run_git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root)
-        branch = out.strip() if rc == 0 else "unknown"
-        rc2, ahead_behind, _ = _run_git(["rev-list", "--count", "--left-right", f"{branch}...fork/main"], cwd=repo_root)
-        if rc2 == 0:
-            left, right = ahead_behind.split("\t")
-            print(f"  Ahead of fork: {left} commit(s)")
-            print(f"  Behind fork:   {right} commit(s)")
-        else:
-            print("  Fork status: unable to compare")
-    else:
-        print("  Fork remote: not connected")
-        info("  Run: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+    print(f"\n  Remotes ({len(remotes)}):")
+    for r in remotes:
+        name = r.get("name", "")
+        provider = r.get("provider", "unknown")
+        url = r.get("url", "")
+        is_default = " (default)" if name == default else ""
+        print(f"    {name} [{provider}]: {url}{is_default}")
+
+        # Try to compare with remote
+        rc_branch, branch, _ = _run_git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root)
+        if rc_branch == 0:
+            rc_ahead, ahead_behind, _ = _run_git(
+                ["rev-list", "--count", "--left-right", f"{branch.strip()}...{name}/main"], cwd=repo_root
+            )
+            if rc_ahead == 0:
+                left, right = ahead_behind.split("\t")
+                print(f"        Ahead: {left} | Behind: {right}")
 
     # Upstream status
     try:
-        import subprocess
         result = subprocess.run(["git", "remote", "get-url", "upstream"], capture_output=True, text=True, cwd=repo_root)
         if result.returncode == 0:
-            print(f"  Upstream remote: {result.stdout.strip()}")
+            print(f"\n  Upstream: {result.stdout.strip()}")
     except Exception:
         pass
 
@@ -754,9 +996,86 @@ def cmd_brain_status(args: argparse.Namespace) -> int:
     return 0
 
 
-def _get_timestamp() -> str:
-    from datetime import datetime, timezone
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+def cmd_brain_wizard(args: argparse.Namespace) -> int:
+    """Interactive wizard to set up brain sync."""
+    import subprocess
+
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    print("\n🧠 Brain Sync Setup Wizard\n")
+    print("This will help you connect your local TFN brain to a remote Git host.")
+    print("Your brain (brain/, missions/, squad.env) stays yours — it syncs to")
+    print("a remote of your choice: GitHub, GitLab, Forgejo, Gitea, SSH, HTTP, or local.\n")
+
+    print("Available providers:")
+    for key, label in PROVIDERS.items():
+        print(f"  {key:<10} {label}")
+    print()
+
+    # Get remote name
+    name = input("Remote name (e.g., myfork, origin, backup): ").strip()
+    if not name:
+        err("Remote name is required")
+        return 1
+
+    # Check duplicate
+    for r in config.get("remotes", []):
+        if r.get("name") == name:
+            err(f"Remote '{name}' already exists.")
+            return 1
+
+    # Get provider
+    provider_input = input("Provider [auto-detect]: ").strip() or "auto"
+
+    # Get URL
+    url = input("Remote URL (e.g. https://github.com/YOURUSER/task-force-null.git): ").strip()
+    if not url:
+        err("Remote URL is required")
+        return 1
+
+    # Auto-detect provider
+    if provider_input == "auto":
+        provider, cleaned_url = _normalize_provider_url(url)
+    else:
+        provider = provider_input
+        cleaned_url = url
+
+    print(f"\nDetected provider: {provider}")
+    print(f"URL: {cleaned_url}")
+    print(f"Will be set as default: yes")
+
+    confirm = input("\nConfirm? [y/N]: ").strip().lower()
+    if confirm != "y":
+        err("Cancelled")
+        return 1
+
+    # Add remote
+    remote_entry = {
+        "name": name,
+        "url": cleaned_url,
+        "provider": provider,
+        "added": _get_timestamp(),
+    }
+    config.setdefault("remotes", []).append(remote_entry)
+    config["default_remote"] = name
+    config.setdefault("auto_push", False)
+    config.setdefault("encrypt", False)
+
+    _save_brain_config(repo_root, config)
+
+    # Add git remote
+    rc, out, err_msg = _run_git(["remote", "add", name, cleaned_url], cwd=repo_root)
+    if rc != 0 and "already exists" in err_msg:
+        _run_git(["remote", "set-url", name, cleaned_url], cwd=repo_root)
+
+    ok(f"Brain remote '{name}' configured ({provider})")
+    info("Next steps:")
+    print("  1. tfn brain push     - push your brain to the remote")
+    print("  2. tfn brain pull     - pull remote changes to local")
+    print("  3. tfn brain status   - check sync status")
+    print()
+    return 0
 
 
 def cmd_brain(args: argparse.Namespace) -> int:
@@ -770,9 +1089,72 @@ def cmd_brain(args: argparse.Namespace) -> int:
         return cmd_brain_pull(args)
     elif subcmd == "status":
         return cmd_brain_status(args)
+    elif subcmd == "remote":
+        return cmd_brain_remote(args)
+    elif subcmd == "config":
+        return cmd_brain_config(args)
+    elif subcmd == "wizard":
+        return cmd_brain_wizard(args)
     else:
         err(f"Unknown brain subcommand: {subcmd}")
         return 1
+
+
+def cmd_brain_remote(args: argparse.Namespace) -> int:
+    """Handle brain remote subcommands."""
+    subcmd = args.remote_subcmd
+    if subcmd == "add":
+        return cmd_brain_remote_add(args)
+    elif subcmd == "list":
+        return cmd_brain_remote_list(args)
+    elif subcmd == "set-url":
+        return cmd_brain_remote_set_url(args)
+    elif subcmd == "remove":
+        return cmd_brain_remote_remove(args)
+    elif subcmd == "default":
+        return cmd_brain_remote_default(args)
+    else:
+        err(f"Unknown remote subcommand: {subcmd}")
+        return 1
+
+
+def cmd_brain_connect(args: argparse.Namespace) -> int:
+    """Connect this repo to a remote (legacy single-remote, kept for compatibility)."""
+    repo_root = get_repo_root()
+    config = _load_brain_config(repo_root)
+
+    fork_url = args.fork_url
+    if not fork_url:
+        err("Please provide a remote URL: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+        return 1
+
+    # Use wizard logic but non-interactive
+    name = args.name or "origin"
+    provider, cleaned_url = _normalize_provider_url(fork_url)
+
+    for r in config.get("remotes", []):
+        if r.get("name") == name:
+            err(f"Remote '{name}' already exists.")
+            return 1
+
+    remote_entry = {
+        "name": name,
+        "url": cleaned_url,
+        "provider": provider,
+        "added": _get_timestamp(),
+    }
+    config.setdefault("remotes", []).append(remote_entry)
+    if not config.get("default_remote"):
+        config["default_remote"] = name
+    _save_brain_config(repo_root, config)
+
+    rc, out, err_msg = _run_git(["remote", "add", name, cleaned_url], cwd=repo_root)
+    if rc != 0 and "already exists" in err_msg:
+        _run_git(["remote", "set-url", name, cleaned_url], cwd=repo_root)
+
+    ok(f"Remote '{name}' added ({provider}): {cleaned_url}")
+    info("Next: tfn brain push")
+    return 0
 
 
 def cmd_models(args: argparse.Namespace) -> int:
@@ -1441,13 +1823,47 @@ def build_parser() -> argparse.ArgumentParser:
     p_config_sub.add_parser("validate", help="Validate the tfn.yaml config file")
 
     # brain
-    p_brain = subparsers.add_parser("brain", help="Brain sync to user's GitHub fork (user-owned data)")
+    p_brain = subparsers.add_parser("brain", help="Brain sync to user's remote (GitHub, GitLab, Forgejo, Gitea, SSH, HTTP, local)")
     p_brain_sub = p_brain.add_subparsers(dest="brain_subcmd", required=True)
-    p_brain_connect = p_brain_sub.add_parser("connect", help="Connect to your GitHub fork")
-    p_brain_connect.add_argument("fork_url", help="Your fork URL (e.g. https://github.com/YOURUSER/task-force-null.git)")
-    p_brain_sub.add_parser("push", help="Push local brain to fork")
-    p_brain_sub.add_parser("pull", help="Pull latest from fork to local")
-    p_brain_sub.add_parser("status", help="Show sync status vs fork and upstream")
+
+    # brain connect
+    p_brain_connect = p_brain_sub.add_parser("connect", help="Connect to a remote (legacy)")
+    p_brain_connect.add_argument("fork_url", help="Remote URL (e.g. https://github.com/YOURUSER/task-force-null.git)")
+    p_brain_connect.add_argument("--name", "-n", default="origin", help="Remote name (default: origin)")
+
+    # brain remote
+    p_brain_remote = p_brain_sub.add_parser("remote", help="Manage brain sync remotes")
+    p_brain_remote_sub = p_brain_remote.add_subparsers(dest="remote_subcmd", required=True)
+
+    p_brain_remote_add = p_brain_remote_sub.add_parser("add", help="Add a brain sync remote")
+    p_brain_remote_add.add_argument("name", help="Remote name (e.g. myfork, backup)")
+    p_brain_remote_add.add_argument("url", help="Remote URL")
+    p_brain_remote_add.add_argument("--provider", "-p", default="auto", choices=["auto", "github", "gitlab", "forgejo", "gitea", "ssh", "http", "local"], help="Provider type (default: auto-detect)")
+
+    p_brain_remote_sub.add_parser("list", help="List configured brain remotes")
+
+    p_brain_remote_set_url = p_brain_remote_sub.add_parser("set-url", help="Change remote URL")
+    p_brain_remote_set_url.add_argument("name", help="Remote name")
+    p_brain_remote_set_url.add_argument("url", help="New remote URL")
+
+    p_brain_remote_sub.add_parser("remove", help="Remove a brain remote").add_argument("name", help="Remote name")
+
+    p_brain_remote_sub.add_parser("default", help="Set default remote").add_argument("name", help="Remote name")
+
+    # brain config
+    p_brain_config = p_brain_sub.add_parser("config", help="Configure brain sync options")
+    p_brain_config.add_argument("key", nargs="?", help="Config key (auto-push, encrypt)")
+    p_brain_config.add_argument("value", nargs="?", help="Config value")
+
+    # brain subcommands
+    p_brain_sub.add_parser("push", help="Push local brain to remote").add_argument("--remote", "-r", help="Remote name (uses default if not specified)")
+
+    p_brain_sub.add_parser("pull", help="Pull latest from remote").add_argument("--remote", "-r", help="Remote name (uses default if not specified)")
+
+    p_brain_sub.add_parser("status", help="Show sync status vs remote and upstream").add_argument("--remote", "-r", help="Remote name (uses default if not specified)")
+
+    p_brain_sub.add_parser("wizard", help="Interactive setup wizard")
+
 
     # skill
     p_skill = subparsers.add_parser("skill", help="Skill plugin management (build, load)")

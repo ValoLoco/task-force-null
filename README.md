@@ -182,6 +182,66 @@ Mobile-first, real-time Tactical Operations Center with:
 
 ---
 
+## Brain Sync — Fork-Based State Sync
+
+Brain sync keeps your TFN squad state (`brain/`, `missions/`, `squad.env`, `tfn.yaml`) in a remote Git repository you control. It is fork-based: you push your local brain to your own fork, and pull from it on other machines. Nothing leaves your environment unless you push it.
+
+### Quick Start
+
+```bash
+# 1. Add a remote (your fork of task-force-null, or any Git host)
+./scripts/tfn brain remote add myfork https://github.com/YOURUSER/task-force-null.git --provider github
+
+# 2. Push your local brain to the remote
+./scripts/tfn brain push
+
+# 3. Pull latest brain from remote on another machine
+./scripts/tfn brain pull
+
+# 4. Check sync status
+./scripts/tfn brain status
+```
+
+### Provider Examples
+
+| Provider | Command |
+|----------|---------|
+| GitHub | `./scripts/tfn brain remote add gh https://github.com/YOURUSER/task-force-null.git --provider github` |
+| GitLab | `./scripts/tfn brain remote add gl https://gitlab.com/YOURUSER/task-force-null.git --provider gitlab` |
+| Forgejo | `./scripts/tfn brain remote add fj https://forgejo.org/YOURUSER/task-force-null.git --provider forgejo` |
+| Gitea | `./scripts/tfn brain remote add gt https://gitea.com/YOURUSER/task-force-null.git --provider gitea` |
+| SSH | `./scripts/tfn brain remote add ssh git@git.example.com:USER/repo.git --provider ssh` |
+| HTTP(S) | `./scripts/tfn brain remote add http https://git.example.com/USER/repo.git --provider http` |
+| Local | `./scripts/tfn brain remote add local /path/to/backup.git --provider local` |
+
+Or use the interactive wizard:
+
+```bash
+./scripts/tfn brain wizard
+```
+
+### Security Model: What is Synced vs Local-Only
+
+**Synced (pushed to remote):** `brain/` (doctrine, AARs, playbooks, models.md), `missions/` (board.md, intel.md), `squad.env`, `tfn.yaml`.
+
+**Local-only (never synced):** `.env` (API keys and secrets), `armory/ecc/` (vendored ECC read-only reference), `build/`, `dist/`, `node_modules/`, `.git/`.
+
+Enable encryption at rest with `./scripts/tfn brain config encrypt true`. The remote host never sees plaintext.
+
+### Cloud Trial vs Self-Hosted
+
+| Option | Where it runs | Cost | Best for |
+|--------|--------------|------|----------|
+| Managed Mission Control | `task-force-null.buenatura.org` | Free trial, paid tiers | Multi-squad, team collaboration |
+| Self-hosted TOC | Your machine, `tfn toc --web` | Free | Full control, offline-capable |
+| Air-gapped local | Local filesystem remote | Free | Highly sensitive environments |
+
+### Full Reference
+
+See `missions/brain-sync/README.md` for the complete provider setup guide, security model details, and troubleshooting.
+
+---
+
 ## Skill Genome / Auto-Promotion Engine
 Automates the **Rule-of-Two**: when Medic QA logs the same fix pattern twice across missions, auto-generates a playbook draft under `brain/playbooks/` with title, friction signature, fix, and confidence score. Command reviews/approves via TOC.
 
