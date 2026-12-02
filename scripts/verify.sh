@@ -230,6 +230,7 @@ run_check "setup.sh --dry-run smoke" check_setup_dry_run
 run_check "profiles (6 files, <=25 lines)" check_profiles
 run_check "LICENSE and README branding" check_license_readme
 run_check "PACE playbook and mission template" check_pace_artifacts
+run_check "test_source_sync.sh" "${REPO_ROOT}/scripts/test_source_sync.sh"
 run_check "no em dashes in owned files" check_no_em_dashes
 run_check "prose rules (citations, profiles, template, toc keys, skills)" "${REPO_ROOT}/scripts/test_prose_rules.sh"
 
