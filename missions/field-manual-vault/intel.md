@@ -78,14 +78,15 @@ Ingest and index the T-REX Arms Field Manual Vault (Markdown-only distribution, 
 | MD-only (not PDF/EPUB) | Smallest viable (787 MB vs 108 GB); text searchable | done |
 | Mission folder in `missions/field-manual-vault/` | Consistent with other missions; not in armory/brain | done |
 | Use index.csv as primary catalog | 4.8 MB, 6,472 rows, full metadata | done |
-| No bulk download yet | Select topics per operator need | pending |
+| No bulk download yet | Select topics per operator need | done - downloaded via BitTorrent |
+| Local MD corpus at `missions/field-manual-vault/md/` | 6,472 files extracted, 2.4 GB | done |
 
 ## Open Questions
-- Which topics should be downloaded first for current mission needs?
-- Should we build a local search index (SQLite/FTS) over the markdown corpus?
+- Should we build a SQLite FTS search index over the extracted MD corpus?
 - Do operators need a `tfn armory search` extension for this corpus?
+- Which topics should be prioritized for current mission needs?
 
 ## Next Actions
-1. Create `board.md` with topic-specific tasks for each operator role
-2. Build a lightweight search script over `index.csv`
-3. Download priority topics on demand (e.g., Comms & Signal, Medical, Engineering)
+1. Build SQLite FTS search over extracted MD files (`tfn vault search <query>`)
+2. Download priority topics on demand (already done - full MD corpus present)
+3. Integrate into TOC dashboard as reference source

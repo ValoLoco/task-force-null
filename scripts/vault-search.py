@@ -70,10 +70,17 @@ def main():
         branch=args.branch,
         pub_type=args.pub_type,
         family=args.family,
-        title=args.keyword,
-        designation=args.keyword,
         id=args.id,
     )
+    # Keyword search across title and designation
+    if args.keyword:
+        kw = args.keyword.lower()
+        results = [
+            p for p in results
+            if kw in p.get('title', '').lower()
+            or kw in p.get('designation', '').lower()
+            or kw in p.get('id', '').lower()
+        ]
 
     if not results:
         print("No matching publications.")
