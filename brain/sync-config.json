@@ -1,0 +1,13 @@
+{
+  "remotes": [
+    {
+      "name": "test-local",
+      "url": "/tmp/tfn-brain-test",
+      "provider": "local",
+      "added": "2026-12-02 11:21 UTC"
+    }
+  ],
+  "default_remote": "test-local",
+  "auto_push": false,
+  "encrypt": false
+}
