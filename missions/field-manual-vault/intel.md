@@ -55,14 +55,12 @@ Ingest and index the T-REX Arms Field Manual Vault (Markdown-only distribution, 
 | NAVEDTRA | 114 | Navy training |
 | TOP | 236 | Test operating procedures |
 
-## Access Strategy (MD-only, 787 MB via BitTorrent)
-1. **Download via BitTorrent** (required - no direct HTTP):
-   - Torrent: `FieldManualVault_2026-11.torrent` (~108 GB full, includes MD/ folder)
-   - Or: `field-manual-vault_eng_2026-11.zim.torrent` (21.8 GB Kiwix/ZIM)
-   - Magnet links on: https://www.trex-arms.com/field-manual-vault/download
-2. **Selective extraction**: In your torrent client, uncheck PDF/ and EPUB/ folders, keep only MD/
-3. **Point to local path**: Set `VAULT_MD_DIR` in `squad.env` to extracted MD folder
-4. **Search locally**: Use `scripts/vault-search.py` (searches index.csv) + grep on extracted MD files
+## Access Strategy (MD-only, 787 MB via direct download)
+1. **Run install script**: `./scripts/vault-install.sh` — downloads MD zip from T-REX Arms source, extracts to `md/`
+2. **Source**: https://files.trex-arms.com/vault/2026-11/FieldManualVault_MD_2026-11.zip (~787 MB)
+3. **Verify**: `sha256sum -c SHA256SUMS --ignore-missing` after extraction
+4. **Search**: `scripts/vault-search.py` (index.csv) + `grep` on extracted MD files
+5. **Skip download**: Place `FieldManualVault_MD_2026-11.zip` in mission folder before running install
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
@@ -78,7 +76,7 @@ Ingest and index the T-REX Arms Field Manual Vault (Markdown-only distribution, 
 | MD-only (not PDF/EPUB) | Smallest viable (787 MB vs 108 GB); text searchable | done |
 | Mission folder in `missions/field-manual-vault/` | Consistent with other missions; not in armory/brain | done |
 | Use index.csv as primary catalog | 4.8 MB, 6,472 rows, full metadata | done |
-| No bulk download yet | Select topics per operator need | done - downloaded via BitTorrent |
+| Zip downloaded on install (not in git) | 786 MB zip too large for git; direct download works | done |
 | Local MD corpus at `missions/field-manual-vault/md/` | 6,472 files extracted, 2.4 GB | done |
 
 ## Open Questions
@@ -88,5 +86,5 @@ Ingest and index the T-REX Arms Field Manual Vault (Markdown-only distribution, 
 
 ## Next Actions
 1. Build SQLite FTS search over extracted MD files (`tfn vault search <query>`)
-2. Download priority topics on demand (already done - full MD corpus present)
-3. Integrate into TOC dashboard as reference source
+2. Integrate into TOC dashboard as reference source
+3. Operator-specific subtasks: download priority topics on demand
