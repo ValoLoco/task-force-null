@@ -59,6 +59,16 @@ function activate(context) {
             return { stdout: error.stdout || '', stderr: error.stderr || error.message };
         }
     }
+    // Refresh the status bar with the current tfn mission version
+    async function refreshStatusBar() {
+        const { stdout } = await runTfn(['version']);
+        const match = stdout.match(/tfn version:\s*(\S+)/);
+        const version = match ? match[1] : '?';
+        statusBarItem.text = `$(rocket) TFN v${version}`;
+        statusBarItem.tooltip = `TFN CLI v${version} — click to open mission`;
+        statusBarItem.show();
+        outputChannel.appendLine(`TFN status bar refreshed: v${version}`);
+    }
     // TFN: Open Mission
     const openMission = vscode.commands.registerCommand('tfn.mission.open', async () => {
         outputChannel.appendLine('TFN: opening mission...');
@@ -75,6 +85,7 @@ function activate(context) {
             const doc = await vscode.workspace.openTextDocument(`${missionPath}/mission.yaml`);
             await vscode.window.showTextDocument(doc);
         }
+        void refreshStatusBar();
     });
     // TFN: Add Mission Package
     const addMission = vscode.commands.registerCommand('tfn.mission.add', async () => {
@@ -97,6 +108,7 @@ function activate(context) {
             else {
                 vscode.window.showInformationMessage(`Mission added: ${pkgName}`);
             }
+            void refreshStatusBar();
         });
     });
     // TFN: Upgrade Mission Package
@@ -123,6 +135,7 @@ function activate(context) {
             else {
                 vscode.window.showInformationMessage(`Mission upgraded: ${pick}`);
             }
+            void refreshStatusBar();
         });
     });
     // TFN: List Missions (Outdated)
@@ -135,17 +148,22 @@ function activate(context) {
         else {
             vscode.window.showInformationMessage('All missions up to date.');
         }
+        void refreshStatusBar();
     });
     // TFN: Configure Mission Settings
     const configMission = vscode.commands.registerCommand('tfn.mission.config', async () => {
+        const cfg = vscode.workspace.getConfiguration('tfn-mission');
+        const bindings = cfg.get('modelBindings') || {};
+        outputChannel.appendLine(`TFN model bindings: ${JSON.stringify(bindings, null, 2)}`);
         await vscode.commands.executeCommand('workbench.action.openSettings', 'tfn-mission');
     });
-    // Status bar item
+    // Status bar item — shows current TFN mission version
     const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
     statusBarItem.command = 'tfn.mission.open';
-    statusBarItem.tooltip = 'Click to open TFN mission';
+    statusBarItem.tooltip = 'TFN mission version — click to open mission';
     statusBarItem.text = '$(rocket) TFN';
     statusBarItem.show();
+    void refreshStatusBar();
     context.subscriptions.push(openMission, addMission, upgradeMission, listMissions, configMission, statusBarItem);
 }
 function deactivate() { }

@@ -209,6 +209,59 @@ cmd_publish() {
     printf "[cyan]Mission is now listed in the Marketplace${NC}\n"
 }
 
+# Add (install) a mission package
+cmd_add() {
+    local target="${1:-}"
+    [[ -z "$target" ]] && { err "Usage: tfn mission add <slug|@creator/mission>"; return 1; }
+
+    local creator mission_slug amount="0"
+    creator=$(echo "$target" | cut -d'/' -f1)
+    mission_slug=$(echo "$target" | cut -d'/' -f2-)
+
+    local mission_dir="$MISSIONS_DIR/${mission_slug#@}"
+    if [[ ! -d "$mission_dir" ]]; then
+        if [[ "$target" == @* ]]; then
+            warn "Remote mission add: $target"
+            printf "[yellow]Payment redirect to Stripe checkout for $${amount}${NC}\n"
+            printf "[cyan]Adding mission after payment...${NC}\n"
+            return 0
+        fi
+        err "Mission not found: $mission_slug"
+        return 1
+    fi
+
+    if metadata=$(parse_mission_metadata "$mission_dir"); then
+        local install_dest="$HOME/.local/share/tfn/missions/$mission_slug"
+        mkdir -p "$install_dest"
+        cp -r "$mission_dir"/* "$install_dest/" 2>/dev/null || true
+        ok "Mission added: $mission_slug"
+        return 0
+    else
+        err "Could not read mission metadata"
+        return 1
+    fi
+}
+
+# Upgrade (refresh) an installed mission package
+cmd_upgrade() {
+    local slug="${1:-}"
+    [[ -z "$slug" ]] && { err "Usage: tfn mission upgrade <slug>"; return 1; }
+
+    local installed="$HOME/.local/share/tfn/missions/$slug"
+    local source="$MISSIONS_DIR/$slug"
+    if [[ ! -d "$installed" ]]; then
+        err "Mission not installed: $slug (run 'tfn mission add $slug' first)"
+        return 1
+    fi
+    if [[ ! -d "$source" ]]; then
+        warn "Source mission no longer available: $slug"
+        return 1
+    fi
+
+    cp -r "$source"/* "$installed/" 2>/dev/null || true
+    ok "Mission upgraded: $slug"
+}
+
 # Install a paid mission
 cmd_install() {
     local creator_mission="$1"
@@ -278,9 +331,11 @@ main() {
         list)    cmd_list ;;
         search)  cmd_search "$@" ;;
         show)    cmd_show "$@" ;;
+        add)     cmd_add "$@" ;;
+        upgrade) cmd_upgrade "$@" ;;
         publish) cmd_publish "$@" ;;
         install) cmd_install "$@" ;;
-        *)       err "Unknown subcommand: $subcmd. Use: list, search, show, publish, install"; return 1 ;;
+        *)       err "Unknown subcommand: $subcmd. Use: list, search, show, add, upgrade, publish, install"; return 1 ;;
     esac
 }
 

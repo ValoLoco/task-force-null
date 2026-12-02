@@ -1,0 +1,42 @@
+{
+  "name": "@valoloco/tfn-mcp-server",
+  "version": "0.3.0",
+  "description": "TFN MCP Server for Claude Desktop - Exposes TFN tools via Model Context Protocol",
+  "main": "tfn_mcp_server.py",
+  "bin": {
+    "tfn-mcp-server": "tfn_mcp_server.py"
+  },
+  "scripts": {
+    "start": "python tfn_mcp_server.py",
+    "test": "python -m pytest test_mcp.py -v"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "task-force-null",
+    "ai-agents",
+    "multi-agent"
+  ],
+  "author": "ValoLoco",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ValoLoco/task-force-null"
+  },
+  "dependencies": {
+    "mcp": "^1.0.0"
+  },
+  "python": {
+    "version": ">=3.10"
+  },
+  "classifiers": [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12"
+  ]
+}
