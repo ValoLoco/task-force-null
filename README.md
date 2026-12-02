@@ -462,6 +462,9 @@ systemd/               # User unit template
 
 Fresh clones start with **`missions/setup-mission/`** (bootstrap checklist). See `missions/example-mission/` for a sample follow-on mission, or `./scripts/tfn mission install api-integration-mvp` from the registry.
 
+**Reference missions available:**
+- `missions/field-manual-vault/` — T-REX Arms Field Manual Vault (6,472 US military publications, MD-only 787 MB). Search with `python3 scripts/vault-search.py --branch army --type FM`.
+
 ---
 
 ## License
