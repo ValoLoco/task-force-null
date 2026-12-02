@@ -1,4 +1,4 @@
-# Task Force Null <img src="assets/logo-transparent.png" width="32" height="32" alt="TFN Logo" style="vertical-align: middle;" /> 
+<img src="assets/logo-transparent.png" width="32" height="32" alt="TFN Logo" style="vertical-align: middle;" /> # Task Force Null 
 
 **Lean, redeployable Special Forces AI agent team template.** One six-operator squad (Command + Lead + Recon + Builder + Medic QA + Comms) with shared doctrine, swappable missions, and a Tactical Operations Center (TOC) for multi-squad orchestration.
 
