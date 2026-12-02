@@ -81,6 +81,9 @@ class Colors:
 def log(msg: str) -> None:
     print(f"{Colors.BLUE}[tfn]{Colors.NC} {msg}", file=sys.stderr)
 
+def info(msg: str) -> None:
+    print(f"{Colors.CYAN}[tfn]{Colors.NC} {msg}", file=sys.stderr)
+
 def warn(msg: str) -> None:
     print(f"{Colors.YELLOW}[tfn]{Colors.NC} {msg}", file=sys.stderr)
 
@@ -580,6 +583,198 @@ def cmd_sync(args: argparse.Namespace) -> int:
     ok("Armory sync complete")
     return 0
 
+
+# ─── Brain Sync: fork-based user-owned data sync ──────────────────────────────
+
+# Brain directories that are user-owned and should sync to fork
+BRAIN_DIRS = ["brain", "missions"]
+BRAIN_FILES = ["squad.env", "tfn.yaml"]
+
+def _run_git(args: list[str], cwd=None) -> tuple[int, str, str]:
+    """Run a git command and return exit code, stdout, stderr."""
+    import subprocess
+    try:
+        result = subprocess.run(["git"] + args, capture_output=True, text=True, cwd=cwd)
+        return result.returncode, result.stdout.strip(), result.stderr.strip()
+    except FileNotFoundError:
+        return 1, "", "git not found"
+
+
+def _get_fork_url(repo_root) -> str | None:
+    """Read the configured fork remote URL from tfn config or git."""
+    config_file = repo_root / "brain" / "fork-config.json"
+    if config_file.exists():
+        import json
+        try:
+            with open(config_file) as f:
+                data = json.load(f)
+                return data.get("fork_url")
+        except Exception:
+            pass
+    # Fallback: check git remote
+    rc, out, _ = _run_git(["remote", "get-url", "fork"], cwd=repo_root)
+    if rc == 0:
+        return out
+    return None
+
+
+def cmd_brain_connect(args: argparse.Namespace) -> int:
+    """Connect this repo to the user's GitHub fork."""
+    repo_root = get_repo_root()
+    fork_url = args.fork_url
+
+    if not fork_url:
+        err("Please provide your fork URL: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+        return 1
+
+    config_dir = repo_root / "brain"
+    config_dir.mkdir(exist_ok=True)
+    config_file = config_dir / "fork-config.json"
+    import json
+    with open(config_file, "w") as f:
+        json.dump({"fork_url": fork_url}, f, indent=2)
+
+    # Add fork as a git remote
+    rc, out, err_msg = _run_git(["remote", "add", "fork", fork_url], cwd=repo_root)
+    if rc != 0 and "already exists" in err_msg:
+        rc, out, err_msg = _run_git(["remote", "set-url", "fork", fork_url], cwd=repo_root)
+
+    if rc != 0:
+        err(f"Failed to add fork remote: {err_msg}")
+        return 1
+
+    ok(f"Fork connected: {fork_url}")
+    info("Next: push your local brain to the fork: tfn brain push")
+    return 0
+
+
+def cmd_brain_push(args: argparse.Namespace) -> int:
+    """Push local brain (brain/, missions/, etc.) to user's fork."""
+    repo_root = get_repo_root()
+    fork_url = _get_fork_url(repo_root)
+    if not fork_url:
+        err("No fork connected. Run: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+        return 1
+
+    # Check git status
+    rc, out, _ = _run_git(["status", "--porcelain"], cwd=repo_root)
+    if rc != 0:
+        err("Not a git repository or git error")
+        return 1
+
+    if not out.strip():
+        info("Nothing to commit - brain is clean")
+        return 0
+
+    # Stage only user-owned directories
+    for d in BRAIN_DIRS:
+        if (repo_root / d).exists():
+            _run_git(["add", d], cwd=repo_root)
+    for f in BRAIN_FILES:
+        if (repo_root / f).exists():
+            _run_git(["add", f], cwd=repo_root)
+
+    # Commit
+    commit_msg = f"chore(brain): sync {_get_timestamp()}"
+    _run_git(["commit", "-m", commit_msg], cwd=repo_root)
+
+    # Push to fork
+    rc, out, err_msg = _run_git(["push", "fork", "HEAD:main"], cwd=repo_root)
+    if rc != 0:
+        err(f"Failed to push to fork: {err_msg}")
+        info("Try: git pull --rebase fork main first to merge remote changes")
+        return 1
+
+    ok(f"Brain pushed to fork: {fork_url}")
+    return 0
+
+
+def cmd_brain_pull(args: argparse.Namespace) -> int:
+    """Pull latest from user's fork into local brain."""
+    repo_root = get_repo_root()
+    fork_url = _get_fork_url(repo_root)
+    if not fork_url:
+        err("No fork connected. Run: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+        return 1
+
+    rc, out, err_msg = _run_git(["pull", "--rebase", "fork", "main"], cwd=repo_root)
+    if rc != 0:
+        err(f"Failed to pull from fork: {err_msg}")
+        return 1
+
+    ok("Brain pulled from fork")
+    return 0
+
+
+def cmd_brain_status(args: argparse.Namespace) -> int:
+    """Show sync status between local, fork, and upstream."""
+    repo_root = get_repo_root()
+    fork_url = _get_fork_url(repo_root)
+
+    print("\n🧠 Brain Sync Status\n")
+    print("  Local repo:", repo_root)
+
+    # Check git status
+    rc, out, _ = _run_git(["status", "--porcelain"], cwd=repo_root)
+    if rc != 0:
+        print("  Git: not initialized")
+        return 1
+    if out.strip():
+        changed = len([l for l in out.splitlines() if l.strip()])
+        print(f"  Local changes: {changed} uncommitted file(s)")
+    else:
+        print("  Local changes: none (clean)")
+
+    # Fork status
+    if fork_url:
+        print(f"  Fork remote: {fork_url}")
+        rc, out, err_msg = _run_git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root)
+        branch = out.strip() if rc == 0 else "unknown"
+        rc2, ahead_behind, _ = _run_git(["rev-list", "--count", "--left-right", f"{branch}...fork/main"], cwd=repo_root)
+        if rc2 == 0:
+            left, right = ahead_behind.split("\t")
+            print(f"  Ahead of fork: {left} commit(s)")
+            print(f"  Behind fork:   {right} commit(s)")
+        else:
+            print("  Fork status: unable to compare")
+    else:
+        print("  Fork remote: not connected")
+        info("  Run: tfn brain connect https://github.com/YOURUSER/task-force-null.git")
+
+    # Upstream status
+    try:
+        import subprocess
+        result = subprocess.run(["git", "remote", "get-url", "upstream"], capture_output=True, text=True, cwd=repo_root)
+        if result.returncode == 0:
+            print(f"  Upstream remote: {result.stdout.strip()}")
+    except Exception:
+        pass
+
+    print()
+    return 0
+
+
+def _get_timestamp() -> str:
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def cmd_brain(args: argparse.Namespace) -> int:
+    """Handle brain subcommands."""
+    subcmd = args.brain_subcmd
+    if subcmd == "connect":
+        return cmd_brain_connect(args)
+    elif subcmd == "push":
+        return cmd_brain_push(args)
+    elif subcmd == "pull":
+        return cmd_brain_pull(args)
+    elif subcmd == "status":
+        return cmd_brain_status(args)
+    else:
+        err(f"Unknown brain subcommand: {subcmd}")
+        return 1
+
+
 def cmd_models(args: argparse.Namespace) -> int:
     repo_root = get_repo_root()
     detect_script = repo_root / "scripts" / "detect-models.sh"
@@ -603,9 +798,48 @@ def cmd_deploy(args: argparse.Namespace) -> int:
     repo_root = get_repo_root()
     deploy_script = repo_root / "scripts" / "deploy-squad.sh"
     if deploy_script.exists():
-        return run_cmd(["bash", str(deploy_script)] + sys.argv[2:], cwd=repo_root).returncode
+        ret = run_cmd(["bash", str(deploy_script)] + sys.argv[2:], cwd=repo_root).returncode
+        if ret == 0:
+            # Auto-commit mission changes to fork after successful deploy
+            _brain_auto_commit(repo_root, f"deploy: {args.mission}")
+        return ret
     err("deploy-squad.sh not found")
     return 1
+
+
+def _brain_auto_commit(repo_root, message: str) -> None:
+    """Auto-commit mission changes to local repo and push to fork if configured."""
+    import subprocess
+    
+    # Check if there are changes to commit
+    result = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, cwd=repo_root)
+    if rc := result.returncode:
+        return  # Not a git repo
+    
+    changed = [l for l in result.stdout.splitlines() if l.strip()]
+    if not changed:
+        return  # Nothing to commit
+    
+    # Stage brain/ and missions/ directories
+    for d in BRAIN_DIRS:
+        if (repo_root / d).exists():
+            subprocess.run(["git", "add", d], capture_output=True, cwd=repo_root)
+    for f in BRAIN_FILES:
+        if (repo_root / f).exists():
+            subprocess.run(["git", "add", f], capture_output=True, cwd=repo_root)
+    
+    # Commit
+    subprocess.run(["git", "commit", "-m", message], capture_output=True, cwd=repo_root)
+    
+    # Push to fork if configured
+    fork_url = _get_fork_url(repo_root)
+    if fork_url:
+        result = subprocess.run(["git", "push", "fork", "HEAD:main"], capture_output=True, text=True, cwd=repo_root)
+        if result.returncode == 0:
+            ok(f"Mission deployed and pushed to fork")
+        else:
+            warn(f"Deploy committed locally but push to fork failed: {result.stderr.strip()}")
+            info("Run: tfn brain push to sync manually")
 
 # ─── Marketplace Constants ─────────────────────────────────────────────────
 MARKETPLACE_API_BASE = "https://tfn.buenatura.org/api/v1/marketplace"
@@ -1206,6 +1440,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_config_sub.add_parser("edit", help="Edit the tfn.yaml config file")
     p_config_sub.add_parser("validate", help="Validate the tfn.yaml config file")
 
+    # brain
+    p_brain = subparsers.add_parser("brain", help="Brain sync to user's GitHub fork (user-owned data)")
+    p_brain_sub = p_brain.add_subparsers(dest="brain_subcmd", required=True)
+    p_brain_connect = p_brain_sub.add_parser("connect", help="Connect to your GitHub fork")
+    p_brain_connect.add_argument("fork_url", help="Your fork URL (e.g. https://github.com/YOURUSER/task-force-null.git)")
+    p_brain_sub.add_parser("push", help="Push local brain to fork")
+    p_brain_sub.add_parser("pull", help="Pull latest from fork to local")
+    p_brain_sub.add_parser("status", help="Show sync status vs fork and upstream")
+
     # skill
     p_skill = subparsers.add_parser("skill", help="Skill plugin management (build, load)")
     p_skill_sub = p_skill.add_subparsers(dest="skill_subcmd", required=True)
@@ -1347,6 +1590,7 @@ def main() -> int:
         "cloud": cmd_cloud,
         "skill": cmd_skill,
         "config": cmd_config,
+        "brain": cmd_brain,
     }
 
     handler = cmd_map.get(args.command)
