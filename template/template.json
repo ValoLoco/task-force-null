@@ -8,7 +8,7 @@
     "recon": "assets/operators/recon.png"
   },
   "description": "Lean six-operator AI squad template with TOC, doctrine, and armory catalog.",
-  "git_head": "9996b7a3ae48",
+  "git_head": "c1e1a85f4652",
   "repo": "https://github.com/ValoLoco/task-force-null",
   "skills": [
     "task-force-null-getting-started"
