@@ -133,7 +133,11 @@ Runs the full Termux flow: `pkg update && pkg upgrade`, installs Node.js + Git, 
 
 ## Operator avatars and source sync
 
-Operator portraits use `assets/operators/<slug>.png` for slugs `command`, `lead`, `recon`, `builder`, `medic-qa`, and `comms`. See `assets/operators/README.md` for rank and role symbols. Paths are in `template/template.json` and the manifest `avatars` surface; they ship with the repo when you provision.
+Operator badges live at `assets/operators/<slug>.png` (1254x1254 gold shields) for slugs `command`, `lead`, `recon`, `builder`, `medic-qa`, and `comms`. See `assets/operators/README.md` for motifs. Paths are in `template/template.json` and the manifest `avatars` surface; they ship with the repo when you provision.
+
+| Command | Lead | Recon | Builder | Medic QA | Comms |
+|---------|------|-------|---------|----------|-------|
+| ![Command](assets/operators/command.png) | ![Lead](assets/operators/lead.png) | ![Recon](assets/operators/recon.png) | ![Builder](assets/operators/builder.png) | ![Medic QA](assets/operators/medic-qa.png) | ![Comms](assets/operators/comms.png) |
 
 ```bash
 # New or existing checkout (aligns with template/manifest.json on main)

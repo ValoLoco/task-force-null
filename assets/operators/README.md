@@ -1,9 +1,9 @@
 # Operator avatars
 
-Convention: one transparent PNG per operator at `assets/operators/<slug>.png`.
+Convention: one PNG badge per operator at `assets/operators/<slug>.png` (1254x1254, gold shield artwork). Five slugs use RGBA; `recon.png` is RGB.
 
-| Slug | Operator | Rank / role symbols (intended artwork) |
-|------|----------|------------------------------------------|
+| Slug | Operator | Badge motif |
+|------|----------|-------------|
 | `command` | Command | Star and three chevrons |
 | `lead` | Lead | Arrow and two chevrons |
 | `recon` | Recon | Crosshair and eye |
