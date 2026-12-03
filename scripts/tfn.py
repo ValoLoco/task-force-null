@@ -394,6 +394,34 @@ def cmd_cloud_notify(args: argparse.Namespace) -> int:
         err(f"Unknown notify subcommand: {subcmd}")
         return 1
 
+# ─── Cron job management ────────────────────────────────────────────────
+def cron_status(repo_root: Path) -> int:
+    """Show cron job status for autonomous missions."""
+    import subprocess
+    crontab_path = repo_root / "brain" / "crontab.txt"
+    if crontab_path.is_file():
+        print("[tfn] Autonomous cron jobs:")
+        lines = crontab_path.read_text(encoding="utf-8").splitlines()
+        active = [l for l in lines if l.strip() and not l.strip().startswith("#")]
+        if active:
+            for line in active:
+                print(f"  {line}")
+        else:
+            print("  (no active cron jobs)")
+    else:
+        print("[tfn] No crontab.txt found - no autonomous cron jobs configured")
+    # Check system crontab
+    try:
+        result = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+        if result.returncode == 0 and result.stdout.strip():
+            print("[tfn] System crontab entries:")
+            for line in result.stdout.splitlines():
+                if "tfn" in line.lower() or "autonomous" in line.lower():
+                    print(f"  {line}")
+    except Exception:
+        pass
+    return 0
+
     # Check cloud mode
     if not is_cloud_mode():
         err("Cloud mode not enabled. Run 'tfn cloud login' first.")
@@ -776,12 +804,219 @@ def cmd_brain(args: argparse.Namespace) -> int:
 
 
 def cmd_models(args: argparse.Namespace) -> int:
+    """Model detection + routing management."""
+    subcmd = args.model_subcmd
+    if subcmd == "list":
+        return cmd_models_list(args)
+    elif subcmd == "route":
+        return cmd_models_route(args)
+    elif subcmd == "bind":
+        return cmd_models_bind(args)
+    else:
+        # Default: run detect-models.sh
+        repo_root = get_repo_root()
+        detect_script = repo_root / "scripts" / "detect-models.sh"
+        if detect_script.exists():
+            return run_cmd(["bash", str(detect_script)] + sys.argv[2:], cwd=repo_root).returncode
+        err("detect-models.sh not found")
+        return 1
+
+MODEL_CAPABILITIES = {
+    "code": ["builder", "lead", "recon", "command"],
+    "fast_qa": ["comms", "recon", "medic-qa"],
+    "reasoning": ["command", "lead", "medic-qa"],
+    "planning": ["command", "lead"],
+    "long_context": ["command", "lead"],
+    "tool_use": ["builder", "recon", "command"],
+}
+
+OPERATOR_CAPABILITY_MAP = {
+    "command": ["reasoning", "long_context", "tool_use", "planning"],
+    "lead": ["reasoning", "tool_use", "planning", "long_context"],
+    "recon": ["fast_qa", "tool_use"],
+    "builder": ["code", "tool_use"],
+    "medic-qa": ["fast_qa", "reasoning"],
+    "comms": ["fast_qa"],
+}
+
+MODEL_BIND_ENV = {
+    "command": "MODEL_BIND_COMMAND",
+    "lead": "MODEL_BIND_LEAD",
+    "recon": "MODEL_BIND_RECON",
+    "builder": "MODEL_BIND_BUILDER",
+    "medic-qa": "MODEL_BIND_MEDIC_QA",
+    "comms": "MODEL_BIND_COMMS",
+}
+
+def _load_models_inventory(repo_root: Path) -> list[dict]:
+    """Parse models.md inventory table."""
+    models_md = repo_root / "brain" / "models.md"
+    if not models_md.exists():
+        return []
+    inventory = []
+    content = models_md.read_text()
+    # Parse inventory table rows
+    for line in content.splitlines():
+        line = line.strip()
+        if line.startswith("|") and not line.startswith("| model_id"):
+            # Skip separator rows (all dashes)
+            if set(line.replace("|", "").replace("-", "").replace(" ", "")) == set():
+                continue
+            parts = [p.strip() for p in line.strip("|").split("|")]
+            if len(parts) >= 7:
+                inventory.append({
+                    "model_id": parts[0],
+                    "provider": parts[1],
+                    "capabilities": parts[2],
+                    "context_tokens": parts[3],
+                    "cost_tier": parts[4],
+                    "latency_note": parts[5],
+                    "reliability_note": parts[6],
+                })
+    return inventory
+
+def _get_operator_bindings(repo_root: Path) -> dict[str, str]:
+    """Read MODEL_BIND_* env vars and model.md profile defaults."""
+    bindings = {}
+    for operator, env_var in MODEL_BIND_ENV.items():
+        val = os.environ.get(env_var)
+        if val:
+            bindings[operator] = val
+    return bindings
+
+def _select_model(operator: str, task_type: str, repo_root: Path, inventory: list[dict] | None = None) -> dict | None:
+    """Best-fit-first model selection for an operator + task type."""
+    if inventory is None:
+        inventory = _load_models_inventory(repo_root)
+    if not inventory:
+        return None
+
+    # 1. Check explicit operator binding
+    bindings = _get_operator_bindings(repo_root)
+    if operator in bindings:
+        bound_model = bindings[operator]
+        for m in inventory:
+            if m["model_id"] == bound_model:
+                return {**m, "selection_reason": f"operator binding ({MODEL_BIND_ENV[operator]}={bound_model})"}
+
+    # 2. Required capabilities for operator
+    required_caps = OPERATOR_CAPABILITY_MAP.get(operator, [])
+
+    # 3. Task type capability filter
+    task_caps = MODEL_CAPABILITIES.get(task_type, [])
+
+    # 4. Score each model: count matching capabilities (operator caps + task caps)
+    def score(m: dict) -> int:
+        caps = m["capabilities"]
+        score = 0
+        for cap in required_caps:
+            if cap in caps:
+                score += 2
+        for cap in task_caps:
+            if cap in caps:
+                score += 1
+        # Prefer lower cost tier (cheaper = better tiebreaker)
+        try:
+            score += (5 - int(m["cost_tier"]))
+        except Exception:
+            pass
+        return score
+
+    scored = [(score(m), m) for m in inventory]
+    scored.sort(key=lambda x: -x[0])
+
+    if scored and scored[0][0] > 0:
+        return {**scored[0][1], "selection_reason": f"best-fit for {operator} ({task_type})"}
+
+    return None
+
+def cmd_models_list(args: argparse.Namespace) -> int:
+    """List all available models with capabilities and operator bindings."""
     repo_root = get_repo_root()
-    detect_script = repo_root / "scripts" / "detect-models.sh"
-    if detect_script.exists():
-        return run_cmd(["bash", str(detect_script)] + sys.argv[2:], cwd=repo_root).returncode
-    err("detect-models.sh not found")
-    return 1
+    inventory = _load_models_inventory(repo_root)
+    if not inventory:
+        print("[tfn] No models detected. Run: tfn models")
+        return 1
+
+    bindings = _get_operator_bindings(repo_root)
+    print("[tfn] Available Models")
+    print("=" * 70)
+    for m in inventory:
+        bound_by = [op for op, mid in bindings.items() if mid == m["model_id"]]
+        bound_str = ", ".join(bound_by) if bound_by else "(none)"
+        print(f"  {m['model_id']}")
+        print(f"    Provider: {m['provider']} | Caps: {m['capabilities']}")
+        print(f"    Context: {m['context_tokens']} | Cost Tier: {m['cost_tier']} ({'cheaper' if m['cost_tier'] == '1' else 'standard'})")
+        print(f"    Bound to operators: {bound_str}")
+        print()
+    return 0
+
+def cmd_models_route(args: argparse.Namespace) -> int:
+    """Show which model would be selected for an operator + task type."""
+    operator = args.operator
+    task_type = args.task_type
+    repo_root = get_repo_root()
+    inventory = _load_models_inventory(repo_root)
+    if not inventory:
+        print("[tfn] No models detected.")
+        return 1
+
+    selection = _select_model(operator, task_type, repo_root, inventory)
+    if not selection:
+        print(f"[tfn] No suitable model for operator={operator}, task_type={task_type}")
+        return 1
+
+    print(f"[tfn] Model Route: {operator} / {task_type}")
+    print(f"  Selected: {selection['model_id']}")
+    print(f"  Provider: {selection['provider']}")
+    print(f"  Capabilities: {selection['capabilities']}")
+    print(f"  Context: {selection['context_tokens']}")
+    print(f"  Reason: {selection['selection_reason']}")
+    return 0
+
+def cmd_models_bind(args: argparse.Namespace) -> int:
+    """Bind an operator to a specific model (sets MODEL_BIND_* env var example)."""
+    operator = args.operator
+    model_id = args.model_id
+    repo_root = get_repo_root()
+    inventory = _load_models_inventory(repo_root)
+
+    # Validate operator
+    if operator not in MODEL_BIND_ENV:
+        print(f"[tfn] Unknown operator: {operator}. Valid: {', '.join(MODEL_BIND_ENV.keys())}")
+        return 1
+
+    # Validate model exists
+    model_exists = any(m["model_id"] == model_id for m in inventory)
+    if not model_exists:
+        print(f"[tfn] Model not found: {model_id}")
+        print("  Run 'tfn model list' to see available models")
+        return 1
+
+    env_var = MODEL_BIND_ENV[operator]
+    print(f"[tfn] Model Bind: {operator} → {model_id}")
+    print(f"  Add to your squad.env or shell env:")
+    print(f"    export {env_var}={model_id}")
+    print(f"  Or edit missions/<slug>/squad.env and add: {env_var}={model_id}")
+    return 0
+
+def cmd_models(args: argparse.Namespace) -> int:
+    """Model detection + routing management."""
+    subcmd = args.model_subcmd
+    if subcmd == "list":
+        return cmd_models_list(args)
+    elif subcmd == "route":
+        return cmd_models_route(args)
+    elif subcmd == "bind":
+        return cmd_models_bind(args)
+    else:
+        # Default: run detect-models.sh
+        repo_root = get_repo_root()
+        detect_script = repo_root / "scripts" / "detect-models.sh"
+        if detect_script.exists():
+            return run_cmd(["bash", str(detect_script)] + sys.argv[2:], cwd=repo_root).returncode
+        err("detect-models.sh not found")
+        return 1
 
 def cmd_deploy(args: argparse.Namespace) -> int:
     """Deploy a new mission squad."""
@@ -850,6 +1085,137 @@ STRIPE_FEE_FIXED = 0.30    # $0.30 Stripe fixed fee
 VALID_CATEGORIES = ["security", "api", "data", "research", "prototype", "engineering"]
 VALID_LICENSES = ["MIT", "commercial", "custom"]
 
+# ─── GitHub Packages / npm Registry ───────────────────────────────────────
+NPM_REGISTRY = "https://npm.pkg.github.com"
+
+def _npm_cmd(cmd_args: list[str], capture: bool = True) -> subprocess.CompletedProcess:
+    """Run an npm command with the GitHub Packages registry."""
+    full_cmd = ["npm"] + cmd_args + ["--registry", NPM_REGISTRY]
+    log(f"run: {' '.join(full_cmd)}")
+    return subprocess.run(full_cmd, capture_output=capture, text=True, check=False)
+
+def cmd_mission_search(args) -> int:
+    """Search GitHub Packages for @tfn/mission-* packages."""
+    query = getattr(args, "query", None) or ""
+
+    log("Searching GitHub Packages for @tfn/mission-* packages...")
+
+    # Try npm search first
+    result = _npm_cmd(["search", query, "@tfn/mission-*"], capture=True)
+
+    if result.returncode != 0:
+        warn(f"npm search failed: {result.stderr.strip()}")
+        return _search_registry_api(query)
+
+    if result.stdout:
+        print(result.stdout)
+    else:
+        print("[tfn] No packages found.")
+
+    return 0
+
+def _search_registry_api(query: str) -> int:
+    """Fallback: query npm registry API directly for @tfn scope packages."""
+    import urllib.request
+    import urllib.parse
+
+    url = "https://api.npmjs.org/search?scope=@tfn"
+    if query:
+        url += f"&text={urllib.parse.quote(query)}"
+
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "tfn-cli"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode())
+    except Exception as e:
+        err(f"Registry search failed: {e}")
+        return 1
+
+    packages = data.get("objects", [])
+    if not packages:
+        print("[tfn] No packages found.")
+        return 0
+
+    print("[tfn] Available @tfn/mission-* packages:")
+    for obj in packages:
+        pkg = obj.get("package", {})
+        name = pkg.get("name", "unknown")
+        version = pkg.get("version", "0.0.0")
+        desc = pkg.get("description", "")
+        print(f"  {name}@{version} — {desc}")
+
+    return 0
+
+def cmd_mission_install(args) -> int:
+    """Install a mission package from GitHub Packages npm registry."""
+    package_spec = getattr(args, "package", None)
+    if not package_spec:
+        print("[tfn] Usage: tfn mission install @tfn/mission-name[@version]")
+        return 1
+
+    # Parse package spec: @tfn/mission-api-integration@1.2.0 or @tfn/mission-api-integration
+    match = re.match(r'^@tfn/([^/]+)(?:@([\d.]+))?$', package_spec)
+    if not match:
+        print(f"[tfn] Invalid package spec: {package_spec}")
+        print("Usage: tfn mission install @tfn/mission-name[@version]")
+        return 1
+
+    pkg_name = "@tfn/" + match.group(1)
+    version_spec = match.group(2) or ""
+    full_spec = f"{pkg_name}@{version_spec}" if version_spec else pkg_name
+
+    repo_root = get_repo_root()
+    installed = get_installed_missions(repo_root)
+    mission_slug = match.group(1)
+
+    # Check if already installed
+    if mission_slug in installed:
+        installed_version = installed[mission_slug]["version"]
+        if not version_spec:
+            print(f"[tfn] {pkg_name} is already installed at version {installed_version}")
+            print(f"  Run 'tfn mission upgrade {pkg_name}' to update")
+            return 0
+
+    # Install via npm from GitHub Packages
+    log(f"Installing {full_spec} from GitHub Packages...")
+
+    result = _npm_cmd(["install", full_spec], capture=True)
+
+    if result.returncode != 0:
+        err(f"npm install failed: {result.stderr.strip()}")
+        print("[tfn] Make sure you're authenticated with GitHub Packages:")
+        print("  echo '//npm.pkg.github.com/:_authToken=YOUR_TOKEN' > ~/.npmrc")
+        print("  npm login --registry=https://npm.pkg.github.com")
+        return 1
+
+    ok(f"Installed {full_spec}")
+
+    # Copy mission files from npm package to missions directory
+    node_modules = repo_root / "node_modules"
+    if node_modules.exists():
+        pkg_dir = node_modules / match.group(1)
+        if pkg_dir.exists():
+            missions_dir = repo_root / "missions"
+            missions_dir.mkdir(exist_ok=True)
+            mission_dir = missions_dir / mission_slug
+
+            if mission_dir.exists():
+                shutil.rmtree(mission_dir)
+            mission_dir.mkdir(parents=True)
+
+            for fname in ["mission.yaml", "intel.md", "board.md", "squad.env.tmpl", "package.json"]:
+                src = pkg_dir / fname
+                if src.exists():
+                    shutil.copy2(str(src), str(mission_dir / fname))
+
+            squad_env_tmp = pkg_dir / "squad.env.tmpl"
+            if squad_env_tmp.exists():
+                content = squad_env_tmp.read_text().replace("@tfn/mission-XXX", pkg_name)
+                (mission_dir / "squad.env").write_text(content)
+
+            print(f"[tfn] Mission directory: {mission_dir}")
+
+    return 0
 
 def get_installed_missions(repo_root: Path) -> dict:
     """Get currently installed missions from repo missions directory."""
@@ -1190,8 +1556,80 @@ def cmd_cloud(args: argparse.Namespace) -> int:
         return cmd_cloud_notify(args)
     err(f"Unknown cloud subcommand: {command}")
     return 1
-
-
+def cmd_autonomous(args: argparse.Namespace) -> int:
+    """Autonomous mode management (start/stop/status)."""
+    command = args.subcmd
+    repo_root = get_repo_root()
+    if command == "start":
+        # Enable autonomous mode
+        toc_config_path = repo_root / "brain" / "toc-config.md"
+        if toc_config_path.is_file():
+            content = toc_config_path.read_text(encoding="utf-8")
+            content = content.replace("AUTONOMOUS_MODE=false", "AUTONOMOUS_MODE=true")
+            toc_config_path.write_text(content, encoding="utf-8")
+        # Also update squad.env files
+        import subprocess
+        result = subprocess.run(
+            ["bash", str(repo_root / "scripts" / "toc.sh"), "--set-autonomous", "true"],
+            cwd=repo_root, capture_output=True, text=True,
+        )
+        ok("Autonomous mode started")
+        print("[tfn] Autonomous mode enabled. Standing cron jobs will run routine missions.")
+        return 0
+    elif command == "stop":
+        # Disable autonomous mode
+        toc_config_path = repo_root / "brain" / "toc-config.md"
+        if toc_config_path.is_file():
+            content = toc_config_path.read_text(encoding="utf-8")
+            content = content.replace("AUTONOMOUS_MODE=true", "AUTONOMOUS_MODE=false")
+            toc_config_path.write_text(content, encoding="utf-8")
+        # Also update squad.env files
+        result = subprocess.run(
+            ["bash", str(repo_root / "scripts" / "toc.sh"), "--set-autonomous", "false"],
+            cwd=repo_root, capture_output=True, text=True,
+        )
+        ok("Autonomous mode stopped")
+        print("[tfn] Autonomous mode disabled. Command will only act on explicit user missions.")
+        return 0
+    elif command == "status":
+        # Check current status
+        toc_config_path = repo_root / "brain" / "toc-config.md"
+        if toc_config_path.is_file():
+            content = toc_config_path.read_text(encoding="utf-8")
+            if "AUTONOMOUS_MODE=true" in content:
+                ok("Autonomous mode: ENABLED")
+                print("[tfn] AUTONOMOUS_MODE=true in toc-config.md")
+            else:
+                warn("Autonomous mode: DISABLED")
+                print("[tfn] AUTONOMOUS_MODE=false in toc-config.md")
+        # Check squad.env
+        import subprocess
+        result = subprocess.run(
+            ["bash", str(repo_root / "scripts" / "toc.sh"), "status"],
+            cwd=repo_root, capture_output=True, text=True,
+        )
+        print(result.stdout)
+        # Check for running autonomous loop
+        pid_file = repo_root / "brain" / "autonomous-loop.pid"
+        if pid_file.is_file():
+            pid = pid_file.read_text().strip()
+            import os
+            if os.path.exists(f"/proc/{pid}"):
+                ok("Autonomous loop: RUNNING (PID {pid})")
+                print(f"[tfn] Autonomous loop running as PID {pid}")
+            else:
+                warn("Autonomous loop: NOT RUNNING (stale PID)")
+                print("[tfn] Stale PID file found, but process not running")
+        else:
+            ok("Autonomous loop: STOPPED")
+            print("[tfn] No autonomous loop process running")
+        # Show cron status
+        cron_status(repo_root)
+        return 0
+    else:
+        err(f"Unknown autonomous subcommand: {command}")
+        print("Usage: tfn autonomous start|stop|status")
+        return 1
 def cmd_config(args: argparse.Namespace) -> int:
     """Configuration management (init/show/edit/validate)."""
     import subprocess  # nosec
@@ -1377,7 +1815,15 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("sync", help="Sync armory from GitHub")
 
     # models
-    subparsers.add_parser("models", help="Detect and list available models")
+    p_models = subparsers.add_parser("models", help="Detect and list available models")
+    p_models_sub = p_models.add_subparsers(dest="model_subcmd")
+    p_models_list = p_models_sub.add_parser("list", help="List all models with capabilities and bindings")
+    p_models_route = p_models_sub.add_parser("route", help="Route operator+task to best-fit model")
+    p_models_route.add_argument("operator", help="Operator role (command, lead, recon, builder, medic-qa, comms)")
+    p_models_route.add_argument("task_type", help="Task type (code, fast_qa, reasoning, planning, long_context, tool_use)")
+    p_models_bind = p_models_sub.add_parser("bind", help="Bind operator to a model (shows env var to set)")
+    p_models_bind.add_argument("operator", help="Operator role")
+    p_models_bind.add_argument("model_id", help="Model ID to bind")
 
     # deploy
     p_deploy = subparsers.add_parser("deploy", help="Deploy a new mission squad")
@@ -1430,6 +1876,10 @@ def build_parser() -> argparse.ArgumentParser:
     # cloud
     p_cloud = subparsers.add_parser("cloud", help="Cloud mode management (OAuth, status, logout, notify)")
     p_cloud.add_argument("subcmd", choices=["login", "status", "logout", "notify"], help="Cloud subcommand")
+
+    # autonomous
+    p_autonomous = subparsers.add_parser("autonomous", help="Autonomous mode management (start/stop/status)")
+    p_autonomous.add_argument("subcmd", choices=["start", "stop", "status"], help="Autonomous subcommand")
 
     # config
     p_config = subparsers.add_parser("config", help="Configuration management (init/show/edit/validate)")

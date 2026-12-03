@@ -1,3 +1,11 @@
+squad: prototype
+duration: 5h
+description: Rapidly prototype new features for TFN
+tags:
+  - prototype
+  - frontend
+  - iteration
+  - demo
 objective: Rapidly prototype new features for TFN
 pace:
   primary: rapid-prototyping

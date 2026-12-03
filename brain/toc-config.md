@@ -4,7 +4,7 @@ Machine-readable toggles for the Tactical Operations Center. Defaults keep the h
 
 DELEGATE_BLOCKERS=false
 DELEGATE_EXTERNAL=false
-AUTONOMOUS_MODE=false
+AUTONOMOUS_MODE=true
 
 MIN_AARS_FOR_DELEGATION=5
 MIN_COMPLETED_MISSIONS_FOR_DELEGATION=3

@@ -1,3 +1,11 @@
+squad: security
+duration: 7h
+description: Perform security assessment and hardening of TFN operations
+tags:
+  - security
+  - audit
+  - hardening
+  - compliance
 objective: Perform security assessment and hardening of TFN operations
 pace:
   primary: security-scanning-tools

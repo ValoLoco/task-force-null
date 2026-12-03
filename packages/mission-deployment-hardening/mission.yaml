@@ -1,3 +1,11 @@
+squad: deployment
+duration: 6h
+description: Optimize TFN deployment for reliability and performance
+tags:
+  - deployment
+  - ci-cd
+  - monitoring
+  - rollback
 objective: Optimize TFN deployment for reliability and performance
 pace:
   primary: ci-cd-pipeline

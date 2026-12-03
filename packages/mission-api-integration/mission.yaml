@@ -1,3 +1,11 @@
+squad: engineering
+duration: 8h
+description: Deliver a working API integration MVP with contract tests, retry logic, and observability
+tags:
+  - api
+  - integration
+  - mvp
+  - backend
 objective: Deliver a working API integration MVP with contract tests, retry logic, and observability
 pace: 
   primary: http-client-library

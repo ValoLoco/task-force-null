@@ -1,3 +1,11 @@
+squad: data
+duration: 7h
+description: Build data extraction, transformation, and loading pipelines
+tags:
+  - data
+  - pipeline
+  - etl
+  - analytics
 objective: Build data extraction, transformation, and loading pipelines
 pace:
   primary: etl-framework

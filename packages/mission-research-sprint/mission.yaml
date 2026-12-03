@@ -1,3 +1,11 @@
+squad: research
+duration: 6h
+description: Conduct focused research and analysis operations
+tags:
+  - research
+  - analysis
+  - synthesis
+  - reporting
 objective: Conduct focused research and analysis operations
 pace:
   primary: research-tools

@@ -1,3 +1,11 @@
+squad: quality
+duration: 5h
+description: Refactor and improve TFN codebase quality
+tags:
+  - quality
+  - refactoring
+  - testing
+  - documentation
 objective: Refactor and improve TFN codebase quality
 pace:
   primary: refactoring-tools

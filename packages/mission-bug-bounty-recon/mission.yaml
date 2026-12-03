@@ -1,3 +1,11 @@
+squad: recon
+duration: 6h
+description: Perform reconnaissance for bug bounty hunting
+tags:
+  - recon
+  - security
+  - bug-bounty
+  - osint
 objective: Perform reconnaissance for bug bounty hunting
 pace:
   primary: recon-tools
