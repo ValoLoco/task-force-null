@@ -31,6 +31,8 @@
 
 **Self-hosted TOC:** Run locally with `tfn toc --web` -- same dashboard, your infrastructure.
 
+**Grok Bot:** Import the published [Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) on x.ai. Generated skill text lives under `template/` and tracks `template/manifest.json`.
+
 ---
 
 ## Quick Install (One Line)
@@ -77,7 +79,7 @@ Runs the full Termux flow: `pkg update && pkg upgrade`, installs Node.js + Git, 
 > ./scripts/detect-models.sh --slug setup-mission
 > ./scripts/start.sh
 > ```
-> Inference: `pkg install llama-cpp` + small 1B–4B Q4_K_M model on `:8080`, or SSH/Tailscale tunnel a remote `llama-server` to `127.0.0.1:8080`.
+> Inference: `pkg install llama-cpp` + small 1B to 4B Q4_K_M model on `:8080`, or SSH/Tailscale tunnel a remote `llama-server` to `127.0.0.1:8080`.
 
 ---
 
@@ -97,6 +99,8 @@ Runs the full Termux flow: `pkg update && pkg upgrade`, installs Node.js + Git, 
 ./scripts/tfn start
 ./scripts/tfn toc --web
 ./scripts/tfn verify
+./scripts/tfn poll [--pull]
+./scripts/tfn provision <name> [--repo-dir DIR] [--dry-run]
 ```
 
 | Command | Description |
@@ -110,8 +114,38 @@ Runs the full Termux flow: `pkg update && pkg upgrade`, installs Node.js + Git, 
 | `tfn mission {list,search,show,install}` | Mission registry operations |
 | `tfn start [slug]` | Start squad for mission |
 | `tfn toc [flags]` | Tactical Operations Center dashboard |
-| `tfn armory {list,search,info,sync}` | Armory catalog (7 repos, 656 skills) |
+| `tfn poll [--pull]` | Compare remote manifest hash to `.tfn-synced-hash`; optional fast-forward |
+| `tfn provision <name>` | Clone or align checkout with manifest (`provision-taskforce.sh`) |
+| `tfn armory {list,search,info,sync}` | Armory catalog (8 repos; 328 ECC skills vendored in-tree) |
 | `tfn verify` | Run verification suite |
+
+---
+
+## Tactical Operations Center (three surfaces)
+
+| Surface | Command | Notes |
+|---------|---------|-------|
+| Terminal TUI (default) | `./scripts/toc.sh` or `tfn toc` | Bash + Python stdlib; delegation and autonomous toggles |
+| Localhost web TOC | `./scripts/toc.sh --web` or `tfn toc --web` | `scripts/toc-web.py`; `--port`, `--no-open`, env `TFN_TOC_PORT` |
+| Native GPUI desktop | `./scripts/toc.sh --gpui` or `--native` | Optional Rust/Cargo; see `toc-gpui/README.md` |
+
+---
+
+## Operator avatars and source sync
+
+Operator portraits use `assets/operators/<slug>.png` for slugs `command`, `lead`, `recon`, `builder`, `medic-qa`, and `comms`. See `assets/operators/README.md` for rank and role symbols. Paths are in `template/template.json` and the manifest `avatars` surface; they ship with the repo when you provision.
+
+```bash
+# New or existing checkout (aligns with template/manifest.json on main)
+./scripts/provision-taskforce.sh <taskforce-name>
+./scripts/provision-taskforce.sh <taskforce-name> --repo-dir .
+
+# Poll manifest hash; pull only when it changes
+./scripts/tfn-poll.sh
+./scripts/tfn-poll.sh --pull
+```
+
+`scripts/test_source_sync.sh` covers manifest generation, poll, and provision dry-run.
 
 ---
 
@@ -253,7 +287,7 @@ python3 scripts/gate-resolve.py deny <mission> <task_id>
 ---
 
 ## Grok Bot Template
-Import the [published Task Force Null Command template](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I) in Grok Bot -- onboarding spawns the 6-bot TOC group, installs Pi Coding Agent, wires standing routines, and prompts for optional extra inference keys.
+See **Grok Bot** at the top of this README for the published template URL. Onboarding spawns the six-operator TOC group, installs Pi Coding Agent, wires standing routines, and prompts for optional extra inference keys.
 
 ---
 
@@ -349,20 +383,17 @@ Unified index of all vendored skill repositories -- **on-demand access, never pr
 | ARTEX Pen Testing | 25 | security, red-team, autonomous, go | offline |
 | Boring Marketing | 32 | seo, copywriting, positioning, ads, email | offline |
 
-```## Security Scan
+## Security Scan
 
-**2026-12-01** — Automated security review complete.
+**2026-12-01:** Automated security review complete.
 
-- **Overall Status:** SECURE — Zero critical/high vulnerabilities
+- **Overall Status:** SECURE. Zero critical or high vulnerabilities.
 - **Findings:** 12 total (2 Medium, 4 Low, 6 Informational)
 - **All vendored repos** tracked for vulnerabilities via `armory/catalog.json`
-- **PENTEST_REPORT.md** — Full report in repo root
-- **Next scan:** On next release/PR merge (automated via `tfn doctor --security`)
+- **PENTEST_REPORT.md:** Full report in repo root
+- **Next scan:** On next release or PR merge (automated via `tfn doctor --security`)
 
-_Cyclic security scanning is a core guarantee: every release includes a pen test and security scan, ensuring the armory never accumulates vulnerabilities unnoticed._
-```
-
-**Doctrine:** Search catalog → load ONE skill → use → discard. Never load all 656 skills at once.
+**Doctrine:** Search catalog, load ONE skill, use, discard. The in-tree ECC mirror holds **328 vendored skills** from a larger catalog; never preload the full catalog at once.
 
 ---
 
@@ -425,7 +456,7 @@ loginctl enable-linger "$USER"
 AGENTS.md              # Unit persona, chain of command, ECC rule
 armory/
   ecc/                 # Vendored affaan-m/ECC (offline read-only)
-  catalog.json         # 7-repo skill catalog index
+  catalog.json         # Multi-repo skill catalog index
   founder-playbook/    # 14 business book skills
   astryx/              # 150 React components
   modern-web-guidance/ # 50 web platform guides
@@ -463,8 +494,8 @@ systemd/               # User unit template
 Fresh clones start with **`missions/setup-mission/`** (bootstrap checklist). See `missions/example-mission/` for a sample follow-on mission, or `./scripts/tfn mission install api-integration-mvp` from the registry.
 
 **Reference missions available:**
-- `missions/field-manual-vault/` — T-REX Arms Field Manual Vault (6,472 US military publications, MD-only 787 MB). Search with `python3 scripts/vault-search.py --branch army --type FM`.
-- `missions/brain-sync/` — Brain Sync multi-provider CLI (`tfn brain remote add/push/pull/status/config/wizard`). Supports GitHub, GitLab, Forgejo, Gitea, SSH, HTTP(S), local. Secrets stay local only. Full guide: `missions/brain-sync/README.md`.
+- `missions/field-manual-vault/`: T-REX Arms Field Manual Vault (6,472 US military publications, MD-only 787 MB). Search with `python3 scripts/vault-search.py --branch army --type FM`.
+- `missions/brain-sync/`: Brain Sync multi-provider CLI (`tfn brain remote add/push/pull/status/config/wizard`). Supports GitHub, GitLab, Forgejo, Gitea, SSH, HTTP(S), and local remotes. Secrets stay local only. Full guide: `missions/brain-sync/README.md`.
 
 ---
 

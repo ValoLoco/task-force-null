@@ -32,6 +32,20 @@ SKIP_PATH_PARTS = {
     ("missions", "field-manual-vault", "md"),
 }
 
+OPERATOR_SLUGS: tuple[str, ...] = (
+    "command",
+    "lead",
+    "recon",
+    "builder",
+    "medic-qa",
+    "comms",
+)
+
+
+def operator_avatar_relpaths() -> list[str]:
+    return [f"assets/operators/{slug}.png" for slug in OPERATOR_SLUGS]
+
+
 SURFACE_ROOTS: dict[str, list[str]] = {
     "profiles": ["profiles"],
     "playbooks": ["brain/playbooks"],
@@ -52,6 +66,7 @@ SURFACE_ROOTS: dict[str, list[str]] = {
         "brain/toc-config.md",
     ],
     "docs": ["harnesses", "AGENTS.md", "README.md", "VERSION"],
+    "avatars": ["assets/operators"],
 }
 
 
