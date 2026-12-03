@@ -1476,17 +1476,17 @@ def cmd_mission_list(repo_root: Path, outdated: bool = False) -> int:
     """List mission commands."""
     if outdated:
         return cmd_mission_list_outdated(repo_root)
-    
+
     installed = get_installed_missions(repo_root)
     available = get_available_packages(repo_root)
-    
+
     print("[tfn] Installed missions:")
     if installed:
         for name in sorted(installed.keys()):
             print(f"  {name}@{installed[name]['version']}")
     else:
         print("  (none)")
-    
+
     print()
     print("[tfn] Available packages:")
     if available:
@@ -1494,7 +1494,114 @@ def cmd_mission_list(repo_root: Path, outdated: bool = False) -> int:
             print(f"  {name}@{available[name]['version']}")
     else:
         print("  (none)")
-    
+
+    return 0
+
+
+def cmd_mission_publish(slug: str | None, price: str | None, category: str | None, repo_root: Path) -> int:
+    """Publish a mission package to GitHub Packages npm registry."""
+    if not slug:
+        print("[tfn] Usage: tfn mission publish <slug> --price <USD> --category <cat>")
+        return 1
+
+    mission_dir = repo_root / "missions" / slug
+    if not mission_dir.exists():
+        err(f"Mission not found: {slug}")
+        print(f"  Available: {', '.join(sorted(d.name for d in (repo_root / 'missions').iterdir() if d.is_dir() and (d / 'package.json').exists()))}")
+        return 1
+
+    pkg_file = mission_dir / "package.json"
+    if not pkg_file.exists():
+        err(f"No package.json in {mission_dir}")
+        return 1
+
+    import json
+    with open(pkg_file) as f:
+        pkg = json.load(f)
+
+    pkg_name = pkg.get("name", f"@tfn/mission-{slug}")
+    pkg_version = pkg.get("version", "1.0.0")
+
+    print(f"[tfn] Publishing {pkg_name}@{pkg_version} to GitHub Packages...")
+    print(f"  Category: {category or '(none)'}")
+    print(f"  Price: ${price or '(free)'}")
+
+    # Check npm auth
+    result = _npm_cmd(["whoami"], capture=True)
+    if result.returncode != 0:
+        err("Not authenticated with GitHub Packages. Run:")
+        print("  npm login --registry=https://npm.pkg.github.com")
+        print("  # Use your GitHub username and personal access token")
+        return 1
+
+    # Publish (run from mission dir so npm finds package.json)
+    env = os.environ.copy()
+    result = subprocess.run(
+        ["npm", "publish", "--access", "public", "--registry", NPM_REGISTRY],
+        capture_output=True, text=True, check=False, cwd=str(mission_dir), env=env
+    )
+    if result.returncode != 0:
+        err(f"npm publish failed: {result.stderr.strip()}")
+        return 1
+
+    ok(f"Published {pkg_name}@{pkg_version}")
+    print(f"  Registry: https://npm.pkg.github.com/{pkg_name}")
+    return 0
+
+
+def cmd_mission_show(slug: str | None, repo_root: Path) -> int:
+    """Show mission details from mission.yaml."""
+    if not slug:
+        print("[tfn] Usage: tfn mission show <slug>")
+        return 1
+
+    mission_dir = repo_root / "missions" / slug
+    if not mission_dir.exists():
+        err(f"Mission not found: {slug}")
+        return 1
+
+    mission_file = mission_dir / "mission.yaml"
+    pkg_file = mission_dir / "package.json"
+    board_file = mission_dir / "board.md"
+    intel_file = mission_dir / "intel.md"
+
+    print(f"[tfn] Mission: {slug}")
+    print("=" * 50)
+
+    if mission_file.exists():
+        import yaml
+        with open(mission_file) as f:
+            my = yaml.safe_load(f)
+        print(f"  Objective: {my.get('objective', '(none)')}")
+        skills = my.get("skills", [])
+        if skills:
+            print(f"  Skills: {', '.join(skills)}")
+        models = my.get("models", {})
+        if models:
+            print(f"  Default model: {models.get('default', '(none)')}")
+        gates = my.get("gates", [])
+        if gates:
+            print(f"  Gates: {', '.join(gates)}")
+
+    if pkg_file.exists():
+        import json
+        with open(pkg_file) as f:
+            pkg = json.load(f)
+        print(f"  Package: {pkg.get('name', '(none)')}@{pkg.get('version', '(none)')}")
+        tfn_meta = pkg.get("tfn", {})
+        if tfn_meta:
+            print(f"  Estimated hours: {tfn_meta.get('estimated_hours', '(none)')}")
+            tags = tfn_meta.get("tags", [])
+            if tags:
+                print(f"  Tags: {', '.join(tags)}")
+
+    if board_file.exists():
+        print(f"  Board: {board_file}")
+
+    if intel_file.exists():
+        print(f"  Intel: {intel_file}")
+
+    print(f"  Install: tfn mission install @tfn/mission-{slug}")
     return 0
 
 
@@ -1520,11 +1627,26 @@ def cmd_mission(args: argparse.Namespace) -> int:
     elif subcmd == "list":
         outdated = bool(getattr(args, "outdated", False))
         return cmd_mission_list(repo_root, outdated)
+    elif subcmd == "search":
+        return cmd_mission_search(args)
+    elif subcmd == "install":
+        return cmd_mission_install(args)
+    elif subcmd == "publish":
+        slug = getattr(args, "slug", None)
+        price = getattr(args, "price", None)
+        category = getattr(args, "category", None)
+        return cmd_mission_publish(slug, price, category, repo_root)
+    elif subcmd == "show":
+        slug = getattr(args, "slug", None)
+        return cmd_mission_show(slug, repo_root)
     else:
-        print("[tfn] Usage: tfn mission [add|upgrade|list] ...")
-        print("  tfn mission add @tfn/mission-api-integration[@1.2.0]")
+        print("[tfn] Usage: tfn mission [add|install|upgrade|list|search|show|publish] ...")
+        print("  tfn mission install @tfn/mission-api-integration[@1.2.0]")
         print("  tfn mission upgrade")
         print("  tfn mission list [--outdated]")
+        print("  tfn mission search <query>")
+        print("  tfn mission show <slug>")
+        print("  tfn mission publish <slug> --price <USD> --category <cat>")
         return 1
 
 def cmd_toc(args: argparse.Namespace) -> int:
