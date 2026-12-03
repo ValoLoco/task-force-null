@@ -1,0 +1,10 @@
+# Task Force Null Autonomous Mission Cron
+# Run every 30 minutes during waking hours (08:00-22:00 CET)
+# Install with: ./scripts/tfn autonomous cron-install
+# Remove with: ./scripts/tfn autonomous cron-remove
+
+# Standalone cycle run
+*/30 * * * * cd /home/chato/chato-desk/second-brain/task-force-null && python3 scripts/autonomous-loop.py --once >> brain/autonomous-loop.log 2>&1
+
+# Status heartbeat every hour
+0 * * * * cd /home/chato/chato-desk/second-brain/task-force-null && ./scripts/toc.sh --status >> brain/autonomous-loop.log 2>&1

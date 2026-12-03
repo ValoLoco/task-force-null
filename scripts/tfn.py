@@ -394,6 +394,21 @@ def cmd_cloud_notify(args: argparse.Namespace) -> int:
         err(f"Unknown notify subcommand: {subcmd}")
         return 1
 
+# ─── Autonomous logging ─────────────────────────────────────────────────
+def autonomous_log(repo_root: Path, mission: str, task: str, outcome: str) -> None:
+    """Append an entry to brain/autonomous-log.jsonl with mission, task, outcome, timestamp."""
+    from datetime import datetime, timezone
+    log_path = repo_root / "brain" / "autonomous-log.jsonl"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "mission": mission,
+        "task": task,
+        "outcome": outcome,
+    }
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")
+
 # ─── Cron job management ────────────────────────────────────────────────
 def cron_status(repo_root: Path) -> int:
     """Show cron job status for autonomous missions."""
@@ -779,6 +794,102 @@ def cmd_brain_status(args: argparse.Namespace) -> int:
         pass
 
     print()
+    return 0
+
+
+def cmd_index(args) -> int:
+    """Handle the brain index command."""
+    import subprocess
+    import sys
+
+    repo_root = get_repo_root()
+    force = getattr(args, "force", False)
+
+    if args.incremental:
+        print("Running incremental brain indexing...")
+        result = subprocess.run(
+            [sys.executable, "scripts/brain-index.py", "index", "--incremental"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+        )
+    elif force:
+        print("Running full brain indexing (force re-index)...")
+        result = subprocess.run(
+            [sys.executable, "scripts/brain-index.py", "index", "--force"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+        )
+    else:
+        print("Running full brain indexing...")
+        result = subprocess.run(
+            [sys.executable, "scripts/brain-index.py", "index"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+        )
+
+    if result.returncode != 0:
+        err(f"Indexing failed: {result.stderr}")
+        return 1
+
+    print(result.stdout)
+    return 0
+
+def cmd_search(args: argparse.Namespace) -> int:
+    """Handle brain search command.
+
+    Usage: tfn brain search <query> [--top-k N]
+    """
+    query = args.query
+
+    if not query:
+        err("Error: Query is required.")
+        print("Usage: tfn brain search <query> [--top-k N]")
+        return 1
+
+    top_k = getattr(args, "top_k", 5)
+
+    print(f"Searching: {query}")
+
+    # Run the brain index search
+    search_cmd = [
+        sys.executable, "scripts/brain-index.py", "search", query
+    ]
+    if top_k:
+        search_cmd.extend(["--top-k", str(top_k)])
+
+    result = subprocess.run(
+        search_cmd,
+        cwd=get_repo_root(),
+        capture_output=True,
+        text=True,
+    )
+
+    if result.returncode != 0:
+        err(f"Search failed: {result.stderr}")
+        return 1
+
+    # Parse and display results
+    try:
+        import json
+        search_results = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        print("Search completed but no parseable results returned.")
+        print(result.stdout)
+        return 0
+
+    if not search_results:
+        print("No results found.")
+        return 0
+
+    print(f"\nTop {len(search_results)} results:")
+    for i, r in enumerate(search_results, 1):
+        path = r["rel_path"]
+        score = r["score"]
+        print(f"  {i}. {path} (score: {score:.4f})")
+
     return 0
 
 
@@ -1696,6 +1807,7 @@ def cmd_autonomous(args: argparse.Namespace) -> int:
             cwd=repo_root, capture_output=True, text=True,
         )
         ok("Autonomous mode started")
+        autonomous_log(repo_root, "system", "autonomous_start", "autonomous mode enabled")
         print("[tfn] Autonomous mode enabled. Standing cron jobs will run routine missions.")
         return 0
     elif command == "stop":
@@ -2001,7 +2113,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # autonomous
     p_autonomous = subparsers.add_parser("autonomous", help="Autonomous mode management (start/stop/status)")
-    p_autonomous.add_argument("subcmd", choices=["start", "stop", "status"], help="Autonomous subcommand")
+    p_autonomous.add_argument("subcmd", choices=["start", "stop", "status", "cron-add", "cron-remove", "cron-list"], help="Autonomous subcommand")
 
     # config
     p_config = subparsers.add_parser("config", help="Configuration management (init/show/edit/validate)")
@@ -2017,9 +2129,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_brain_sub = p_brain.add_subparsers(dest="brain_subcmd", required=True)
     p_brain_connect = p_brain_sub.add_parser("connect", help="Connect to your GitHub fork")
     p_brain_connect.add_argument("fork_url", help="Your fork URL (e.g. https://github.com/YOURUSER/task-force-null.git)")
-    p_brain_sub.add_parser("push", help="Push local brain to fork")
-    p_brain_sub.add_parser("pull", help="Pull latest from fork to local")
-    p_brain_sub.add_parser("status", help="Show sync status vs fork and upstream")
+    p_brain_sub.add_parser("index", help="Index brain files for search")
+    p_brain_sub.add_parser("search", help="Search indexed brain content")
 
     # skill
     p_skill = subparsers.add_parser("skill", help="Skill plugin management (build, load)")
@@ -2160,6 +2271,7 @@ def main() -> int:
         "toc": cmd_toc,
         "armory": cmd_armory,
         "cloud": cmd_cloud,
+        "autonomous": cmd_autonomous,
         "skill": cmd_skill,
         "config": cmd_config,
         "brain": cmd_brain,
