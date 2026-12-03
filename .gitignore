@@ -11,3 +11,4 @@ secrets/
 secrets/*
 FieldManualVault_MD_2026-11.zip
 missions/*/logs/FieldManualVault_MD_2026-11.zip
+vendor/

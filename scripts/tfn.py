@@ -804,8 +804,9 @@ def cmd_index(args) -> int:
 
     repo_root = get_repo_root()
     force = getattr(args, "force", False)
+    incremental = getattr(args, "incremental", False)
 
-    if args.incremental:
+    if incremental:
         print("Running incremental brain indexing...")
         result = subprocess.run(
             [sys.executable, "scripts/brain-index.py", "index", "--incremental"],
@@ -909,6 +910,10 @@ def cmd_brain(args: argparse.Namespace) -> int:
         return cmd_brain_pull(args)
     elif subcmd == "status":
         return cmd_brain_status(args)
+    elif subcmd == "index":
+        return cmd_index(args)
+    elif subcmd == "search":
+        return cmd_search(args)
     else:
         err(f"Unknown brain subcommand: {subcmd}")
         return 1
@@ -1793,6 +1798,7 @@ def cmd_autonomous(args: argparse.Namespace) -> int:
     """Autonomous mode management (start/stop/status)."""
     command = args.subcmd
     repo_root = get_repo_root()
+    import subprocess  # nosec
     if command == "start":
         # Enable autonomous mode
         toc_config_path = repo_root / "brain" / "toc-config.md"
@@ -1860,9 +1866,71 @@ def cmd_autonomous(args: argparse.Namespace) -> int:
         # Show cron status
         cron_status(repo_root)
         return 0
+    elif command == "cron-list":
+        cron_status(repo_root)
+        return 0
+    elif command == "cron-add":
+        # Install standing cron jobs for autonomous missions
+        crontab_src = repo_root / "brain" / "crontab.txt"
+        if not crontab_src.is_file():
+            err("brain/crontab.txt not found — cannot install cron jobs")
+            return 1
+        try:
+            result = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+            existing = result.stdout if result.returncode == 0 else ""
+        except Exception:
+            existing = ""
+        new_entries = crontab_src.read_text(encoding="utf-8")
+        active_new = [l.strip() for l in new_entries.splitlines() if l.strip() and not l.strip().startswith("#")]
+        active_existing = [l.strip() for l in existing.splitlines() if l.strip() and not l.strip().startswith("#")]
+        to_add = [l for l in active_new if l not in active_existing]
+        if to_add:
+            combined = existing.rstrip() + "\n" + "\n".join(to_add) + "\n"
+            proc = subprocess.run(["crontab", "-"], input=combined, capture_output=True, text=True)
+            if proc.returncode == 0:
+                ok("Cron jobs installed for autonomous missions")
+                autonomous_log(repo_root, "system", "cron_add", "installed standing cron jobs for autonomous missions")
+                print("[tfn] Installed standing cron jobs from brain/crontab.txt")
+                return 0
+            else:
+                err(f"Failed to install cron jobs: {proc.stderr.strip()}")
+                return 1
+        else:
+            print("[tfn] Cron jobs already installed")
+            return 0
+    elif command == "cron-remove":
+        # Remove TFN cron jobs from system crontab
+        try:
+            result = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+            if result.returncode != 0:
+                warn("No system crontab — nothing to remove")
+                return 0
+        except Exception:
+            warn("crontab not available")
+            return 0
+        crontab_src = repo_root / "brain" / "crontab.txt"
+        if crontab_src.is_file():
+            lines_to_remove = [l.strip() for l in crontab_src.read_text(encoding="utf-8").splitlines() if l.strip() and not l.strip().startswith("#")]
+        else:
+            lines_to_remove = []
+        existing_lines = result.stdout.splitlines()
+        filtered = [l for l in existing_lines if not any(t and t in l for t in lines_to_remove)]
+        if len(filtered) == len(existing_lines):
+            print("[tfn] No TFN cron jobs found in system crontab")
+            return 0
+        if not filtered:
+            subprocess.run(["crontab", "-r"], capture_output=True)
+            ok("Cron jobs removed (crontab cleared)")
+        else:
+            combined = "\n".join(filtered) + "\n"
+            subprocess.run(["crontab", "-"], input=combined, capture_output=True)
+            ok("Cron jobs removed from system crontab")
+        autonomous_log(repo_root, "system", "cron_remove", "removed TFN cron jobs")
+        print("[tfn] Removed TFN cron jobs")
+        return 0
     else:
         err(f"Unknown autonomous subcommand: {command}")
-        print("Usage: tfn autonomous start|stop|status")
+        print("Usage: tfn autonomous start|stop|status|cron-add|cron-remove|cron-list")
         return 1
 def cmd_config(args: argparse.Namespace) -> int:
     """Configuration management (init/show/edit/validate)."""
@@ -2094,9 +2162,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_mission_publish.add_argument("--category", help="Category (security, api, data, research, prototype)")
 
     # install subcommand
-    p_mission_install = p_mission_sub.add_parser("install", help="Install a mission")
-    p_mission_install.add_argument("reference", help="Creator/mission reference (e.g. @creator/mission or slug)")
-    p_mission_install.add_argument("--pay", required=True, help="Amount to pay in USD")
+    p_mission_install = p_mission_sub.add_parser("install", help="Install a mission package")
+    p_mission_install.add_argument("package", help="Package spec: @tfn/mission-name[@version]")
 
     # toc
     p_toc = subparsers.add_parser("toc", help="Tactical Operations Center dashboard")
@@ -2129,8 +2196,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_brain_sub = p_brain.add_subparsers(dest="brain_subcmd", required=True)
     p_brain_connect = p_brain_sub.add_parser("connect", help="Connect to your GitHub fork")
     p_brain_connect.add_argument("fork_url", help="Your fork URL (e.g. https://github.com/YOURUSER/task-force-null.git)")
-    p_brain_sub.add_parser("index", help="Index brain files for search")
-    p_brain_sub.add_parser("search", help="Search indexed brain content")
+    p_brain_index = p_brain_sub.add_parser("index", help="Index brain files for search")
+    p_brain_index.add_argument("--force", action="store_true", help="Force re-index all files")
+    p_brain_index.add_argument("--incremental", action="store_true", help="Only index changed files")
+    p_brain_index.add_argument("--generate-index-md", action="store_true", help="Also update brain/index.md")
+    p_brain_search = p_brain_sub.add_parser("search", help="Search indexed brain content")
+    p_brain_search.add_argument("query", help="Search query")
+    p_brain_search.add_argument("--top-k", type=int, default=5, help="Number of results (default: 5)")
 
     # skill
     p_skill = subparsers.add_parser("skill", help="Skill plugin management (build, load)")
