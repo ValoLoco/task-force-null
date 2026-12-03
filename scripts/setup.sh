@@ -4,9 +4,10 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=inkling_detect.sh
+source "$(dirname "$0")/inkling_detect.sh"
 LOCAL_LLM_DIR="${LOCAL_LLM_DIR:-/workspace/local-llm}"
-WEIGHTS_FILE="${LOCAL_LLM_DIR}/weights/Inkling-2-Mini-AD-IQ1_S.gguf"
-ENSURE_SCRIPT="${LOCAL_LLM_DIR}/ensure-running.sh"
+WEIGHTS_FILE=""
 MISSION_SLUG="${SETUP_MISSION_SLUG:-}"
 DRY_RUN=0
 NON_INTERACTIVE=0
@@ -31,12 +32,14 @@ Options:
   --install-llm          Accept Inkling 2 Mini download (required with --non-interactive)
   --skip-keys            Skip API key prompts
   --skip-deploy          Skip sync/detect/deploy bootstrap
-  --harness NAME         hermes|pi|claude|grok|cursor|generic
+  --harness NAME         hermes|pi|claude|grok-bot|cursor|generic (grok aliases to grok-bot)
   --mission-slug SLUG    Mission folder name for deploy-squad.sh
   --install-harness NAME Install hermes or pi if missing (non-interactive)
 
-Env: SETUP_MISSION_SLUG, SETUP_HARNESS, SETUP_BASH_ONLY=1, LOCAL_LLM_DIR, INKLING_MODEL_URL,
-     TFN_LLM_PROBE_URL, TFN_LLM_PROBE_HOST, TFN_LLM_PROBE_PORT, TFN_HARNESS
+Env: SETUP_MISSION_SLUG, SETUP_HARNESS, SETUP_BASH_ONLY=1, LOCAL_LLM_DIR, INKLING_MODEL_URL, INKLING_QUANT,
+     TFN_DETECT_RAM_GB, TFN_DETECT_VRAM_GB, TFN_DETECT_DISK_GB,
+     TFN_LLM_PROBE_URL, TFN_LLM_PROBE_HOST, TFN_LLM_PROBE_PORT, TFN_HARNESS,
+     TFN_LLM_MODEL_SCAN=0 (skip on-disk model scan), TFN_LLM_SEARCH_DIRS (colon-separated roots)
 Windows Git Bash: prefers delegation to scripts/setup.ps1 (set SETUP_BASH_ONLY=1 to stay in bash).
 EOF
   exit 1
@@ -60,6 +63,16 @@ done
 
 [[ -n "${SETUP_HARNESS:-}" && -z "$CHOSEN_HARNESS" ]] && CHOSEN_HARNESS="$SETUP_HARNESS"
 [[ -n "${TFN_HARNESS:-}" && -z "$CHOSEN_HARNESS" ]] && CHOSEN_HARNESS="$TFN_HARNESS"
+
+normalize_harness_token() {
+  case "${1:-}" in
+    grok) printf 'grok-bot' ;;
+    "") printf '' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+[[ -n "$CHOSEN_HARNESS" ]] && CHOSEN_HARNESS="$(normalize_harness_token "$CHOSEN_HARNESS")"
 
 tfn_llm_probe_host() {
   printf '%s' "${TFN_LLM_PROBE_HOST:-127.0.0.1}"
@@ -195,7 +208,7 @@ detect_harness_list() {
     found+=("claude")
   fi
   if [[ -n "${GROK_BOT:-}" || -n "${XAI_API_KEY:-}" ]]; then
-    found+=("grok")
+    found+=("grok-bot")
   fi
   if [[ -n "${CURSOR_AGENT:-}" || -n "${CURSOR_TRACE_ID:-}" ]] || [[ -d "/cursor/stores" ]]; then
     found+=("cursor")
@@ -212,6 +225,7 @@ detect_harness_list() {
 
 choose_harness() {
   if [[ -n "$CHOSEN_HARNESS" ]]; then
+    CHOSEN_HARNESS="$(normalize_harness_token "$CHOSEN_HARNESS")"
     log "using harness: $CHOSEN_HARNESS"
     return 0
   fi
@@ -235,14 +249,14 @@ choose_harness() {
     return 0
   fi
   if [[ ${#detected[@]} -eq 1 ]]; then
-    CHOSEN_HARNESS="${detected[0]}"
+    CHOSEN_HARNESS="$(normalize_harness_token "${detected[0]}")"
     if ! prompt_yes_no "Use harness '${CHOSEN_HARNESS}'?" y; then
       CHOSEN_HARNESS="generic"
     fi
     return 0
   fi
   if [[ "$NON_INTERACTIVE" -eq 1 ]]; then
-    CHOSEN_HARNESS="${detected[0]}"
+    CHOSEN_HARNESS="$(normalize_harness_token "${detected[0]}")"
     return 0
   fi
   local i=1
@@ -252,7 +266,7 @@ choose_harness() {
   done
   read -r -p "Select harness [1]: " sel || true
   sel="${sel:-1}"
-  CHOSEN_HARNESS="${detected[$((sel - 1))]:-${detected[0]}}"
+  CHOSEN_HARNESS="$(normalize_harness_token "${detected[$((sel - 1))]:-${detected[0]}}")"
   log "selected: $CHOSEN_HARNESS"
 }
 
@@ -380,7 +394,25 @@ detect_running_server() {
 }
 
 detect_installed_model() {
-  local root hit
+  local root hit dir scan_ollama=1
+  if [[ "${TFN_LLM_MODEL_SCAN:-1}" == "0" ]]; then
+    return 1
+  fi
+  if [[ -n "${TFN_LLM_SEARCH_DIRS+x}" ]]; then
+    scan_ollama=0
+    if [[ -z "${TFN_LLM_SEARCH_DIRS}" ]]; then
+      return 1
+    fi
+    local IFS=':'
+    for dir in ${TFN_LLM_SEARCH_DIRS}; do
+      [[ -n "$dir" ]] || continue
+      if hit="$(first_gguf "$dir")"; then
+        printf '%s\n' "$hit"
+        return 0
+      fi
+    done
+    return 1
+  fi
   for root in \
     "$LOCAL_LLM_DIR" \
     "/workspace/local-llm" \
@@ -396,7 +428,7 @@ detect_installed_model() {
       return 0
     fi
   done
-  if [[ -d "${HOME}/.ollama/models/manifests" ]]; then
+  if [[ "$scan_ollama" -eq 1 ]] && [[ -d "${HOME}/.ollama/models/manifests" ]]; then
     hit="$(find "${HOME}/.ollama/models/manifests" -maxdepth 5 -type f 2>/dev/null | head -n 1 || true)"
     if [[ -n "$hit" ]]; then
       printf '%s\n' "$hit"
@@ -406,15 +438,71 @@ detect_installed_model() {
   return 1
 }
 
+inkling_skip_reason_message() {
+  local weights_dir="${LOCAL_LLM_DIR}/weights"
+  local sel
+  sel="$(tfn_inkling_select_quant "$weights_dir")" || true
+  case "$sel" in
+    skip_low_memory)
+      log "local Inkling not recommended: effective RAM/VRAM below 12 GB after OS headroom"
+      log "use host or cloud inference (API keys in .env) or set INKLING_QUANT / INKLING_MODEL_URL to override"
+      ;;
+    skip_low_disk)
+      log "local Inkling not recommended: insufficient free disk under ${weights_dir}"
+      log "use host or cloud inference or free disk space, then re-run setup"
+      ;;
+    *)
+      log "local Inkling not recommended for this hardware profile"
+      log "use host or cloud inference or set INKLING_QUANT / INKLING_MODEL_URL to override"
+      ;;
+  esac
+}
+
+resolve_inkling_download() {
+  local weights_dir="${LOCAL_LLM_DIR}/weights"
+  local sel quant url file
+  sel="$(tfn_inkling_select_quant "$weights_dir")" || {
+    log "INKLING_QUANT is invalid; use UD-IQ1_S, UD-Q2_K_XL, UD-Q3_K_XL, UD-Q4_K_M, or UD-Q8_K_XL"
+    return 1
+  }
+  case "$sel" in
+    skip_low_memory|skip_low_disk)
+      inkling_skip_reason_message
+      return 1
+    ;;
+    explicit_url)
+      url="${INKLING_MODEL_URL}"
+      file="$(basename "$url")"
+      ;;
+    *)
+      quant="$sel"
+      url="$(tfn_inkling_model_url "$quant")"
+      file="$(tfn_inkling_weights_filename "$quant")"
+      log "selected Inkling quant ${quant} (${file}) for RAM/VRAM/disk profile"
+      ;;
+  esac
+  WEIGHTS_FILE="${weights_dir}/${file}"
+  printf '%s\n' "$url"
+}
+
 accept_llm_install() {
-  local ans
+  local ans weights_dir="${LOCAL_LLM_DIR}/weights" plan
   if [[ "$INSTALL_LLM" -eq 1 ]]; then
     return 0
   fi
   if [[ "$NON_INTERACTIVE" -eq 1 ]]; then
     return 1
   fi
-  printf '%s' "Install Inkling 2 Mini (6.5 GB AD IQ1_S quant) on 127.0.0.1:8080? [y/N]: " >&2
+  plan="$(tfn_inkling_plan "$weights_dir")"
+  if echo "$plan" | grep -q '^action=skip'; then
+    inkling_skip_reason_message
+    return 1
+  fi
+  local hint="Inkling 2 Mini (auto quant from unsloth/Inkling-2-Mini-GGUF)"
+  if echo "$plan" | grep -q '^quant='; then
+    hint="$(echo "$plan" | awk -F= '/^quant=/ {print "Inkling 2 Mini quant "$2}')"
+  fi
+  printf '%s' "Install ${hint} on 127.0.0.1:8080? [y/N]: " >&2
   read -r ans || true
   [[ "${ans:-N}" =~ ^[Yy]([Ee][Ss])?$ ]]
 }
@@ -439,12 +527,19 @@ setup_local_llm() {
     note_llm_skipped
     return 0
   fi
-  local url="${INKLING_MODEL_URL:-https://huggingface.co/FUN-GAL/Inkling-2-Mini-gguf/resolve/main/Inkling-2-Mini-AD-IQ1_S.gguf}"
   run_cmd mkdir -p "${LOCAL_LLM_DIR}/weights"
-  if [[ ! -f "$WEIGHTS_FILE" ]]; then
+  local url
+  url="$(resolve_inkling_download)" || {
+    note_llm_skipped
+    return 0
+  }
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    log "[dry-run] would download Inkling weights to ${WEIGHTS_FILE}"
+    log "[dry-run] url: ${url}"
+  elif [[ ! -f "$WEIGHTS_FILE" ]]; then
     run_cmd curl -fL --progress-bar -o "$WEIGHTS_FILE" "$url"
   else
-    log "weights already present"
+    log "weights already present at ${WEIGHTS_FILE}"
   fi
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "[dry-run] would start llama-server on :8080"
@@ -494,7 +589,7 @@ set_env_val() {
 
 prompt_api_keys() {
   [[ "$SKIP_KEYS" -eq 1 ]] && { log "skip API keys"; return 0; }
-  local keys=(NVIDIA_API_KEY OPENAI_API_KEY XAI_API_KEY)
+  local keys=(NVIDIA_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY XAI_API_KEY)
   for key in "${keys[@]}"; do
     local cur=""
     cur="$(get_env_val "$key" 2>/dev/null || true)"
@@ -530,10 +625,18 @@ deploy_harness_notes() {
     hermes) log "Hermes: set workspace to ${REPO_ROOT}; see harnesses/hermes-agent.md" ;;
     pi) log "Pi: set workspace to ${REPO_ROOT}; see harnesses/pi-agent.md" ;;
     claude) log "Claude Code: open ${REPO_ROOT} as project root" ;;
-    grok) log "Grok Bot: mount repo and load AGENTS.md" ;;
+    grok-bot|grok) log "Grok Bot: mount repo and load AGENTS.md" ;;
     cursor) log "Cursor: agent workspace at ${REPO_ROOT}" ;;
     *) log "Generic: load AGENTS.md and profiles from ${REPO_ROOT}" ;;
   esac
+}
+
+print_toc_hint() {
+  local toc="${REPO_ROOT}/scripts/toc.sh"
+  log "Next: ${toc}"
+  log "      ${toc} --web"
+  log "      ${toc} --gpui"
+  log "      ${toc} --repo-root \"${REPO_ROOT}\"  (non-default clone path)"
 }
 
 bootstrap_deploy() {
@@ -579,6 +682,7 @@ main() {
   setup_local_llm
   prompt_api_keys
   bootstrap_deploy
+  print_toc_hint
   log "setup complete"
 }
 

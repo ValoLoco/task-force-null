@@ -4,7 +4,7 @@ Machine-readable toggles for the Tactical Operations Center. Defaults keep the h
 
 DELEGATE_BLOCKERS=false
 DELEGATE_EXTERNAL=false
-AUTONOMOUS_MODE=false
+AUTONOMOUS_MODE=true
 
 MIN_AARS_FOR_DELEGATION=5
 MIN_COMPLETED_MISSIONS_FOR_DELEGATION=3
@@ -29,7 +29,7 @@ A mission is completed when its `board.md` status table has at least one task an
 
 ## Autonomous mode
 
-`AUTONOMOUS_MODE=false` by default. The same key is stored on the active `missions/<slug>/squad.env`.
+`AUTONOMOUS_MODE=true` by default. The same key is stored on the active `missions/<slug>/squad.env`.
 
 When `true`, Command schedules standing cron jobs for mission tasks, operators execute them, and the idle-trigger loop in `brain/playbooks/autonomous-mode.md` runs.
 

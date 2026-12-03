@@ -1,0 +1,101 @@
+{
+  "name": "tfn-mission",
+  "displayName": "Task Force Null Mission",
+  "description": "VS Code extension for TFN mission management",
+  "version": "0.1.0",
+  "publisher": "buenatura",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ValoLoco/task-force-null.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:tfn.mission.open",
+    "onCommand:tfn.mission.add",
+    "onCommand:tfn.mission.upgrade",
+    "onCommand:tfn.mission.list",
+    "onCommand:tfn.mission.config"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tfn.mission.open",
+        "title": "TFN: Open Mission",
+        "category": "Task Force Null"
+      },
+      {
+        "command": "tfn.mission.add",
+        "title": "TFN: Add Mission Package",
+        "category": "Task Force Null"
+      },
+      {
+        "command": "tfn.mission.upgrade",
+        "title": "TFN: Upgrade Mission Package",
+        "category": "Task Force Null"
+      },
+      {
+        "command": "tfn.mission.list",
+        "title": "TFN: List Missions (Outdated)",
+        "category": "Task Force Null"
+      },
+      {
+        "command": "tfn.mission.config",
+        "title": "TFN: Configure Mission Settings",
+        "category": "Task Force Null"
+      }
+    ],
+    "configuration": {
+      "title": "Task Force Null",
+      "properties": {
+        "tfn-mission.tfnPath": {
+          "type": "string",
+          "default": "tfn",
+          "description": "Path to tfn binary"
+        },
+        "tfn-mission.missionsDir": {
+          "type": "string",
+          "default": "${workspaceFolder}/missions",
+          "description": "Directory containing mission packages"
+        },
+        "tfn-mission.modelBindings": {
+          "type": "object",
+          "default": {},
+          "description": "Model bindings keyed by mission slug (e.g. {\"mission-security-audit\": \"anthropic/claude-sonnet-4\"})",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "when": "resourceExtname == .yaml",
+          "command": "tfn.mission.open",
+          "group": "navigation@1"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^2.15.0",
+    "typescript": "^5.0.0",
+    "eslint": "^8.0.0"
+  }
+}

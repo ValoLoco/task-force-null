@@ -1,0 +1,22 @@
+{
+  "name": "Ship API",
+  "slug": "api-integration",
+  "description": "Design, build, and deploy a REST API with authentication, validation, and tests",
+  "operators": [
+    {
+      "role": "command",
+      "profile": "tfn-command",
+      "instructions": "Orchestrate the API build: break down tasks, assign to engineer, review progress"
+    },
+    {
+      "role": "engineer",
+      "profile": "tfn-engineer",
+      "instructions": "Implement the API: Express/Fastify, JWT auth, Zod validation, OpenAPI spec, unit tests"
+    },
+    {
+      "role": "security",
+      "profile": "tfn-security",
+      "instructions": "Review for OWASP Top 10: injection, broken auth, sensitive data exposure, rate limiting"
+    }
+  ]
+}

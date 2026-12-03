@@ -1,0 +1,1877 @@
+{
+  "https://account.starlink.com": {
+    "base_url": "https://account.starlink.com",
+    "idor_profile": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/profile?customer_id=cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/profile/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/profile?customer_id=cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/profile/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_pii": false,
+        "exposes_billing": false
+      }
+    ],
+    "idor_billing": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/billing?customer_id=cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_001/billing",
+        "status": 6,
+        "response_size": 0,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/billing/customer/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/billing?customer_id=cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_002/billing",
+        "status": 6,
+        "response_size": 0,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/billing/customer/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      }
+    ],
+    "idor_services": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/services?customer_id=cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_001/services",
+        "status": 6,
+        "response_size": 0,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/services?customer_id=cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_002/services",
+        "status": 6,
+        "response_size": 0,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      }
+    ],
+    "idor_dishes": [
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/dishes/dish_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_001/status",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_001/config",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/dishes/dish_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_002/status",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_002/config",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_003",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://account.starlink.com/api/v1/customer/dishes/dish_test_003",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_003/status",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_003/config",
+        "status": 6,
+        "response_size": 0,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      }
+    ],
+    "idor_tickets": [
+      {
+        "ticket_id": "ticket_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/tickets/ticket_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_001",
+        "url": "https://account.starlink.com/api/v1/tickets/ticket_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/tickets/ticket_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_002",
+        "url": "https://account.starlink.com/api/v1/tickets/ticket_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      }
+    ],
+    "payment_flow": [
+      {
+        "amount": "0.01",
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "0.01",
+        "url": "https://account.starlink.com/api/v1/customer/payments",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "0.01",
+        "url": "https://account.starlink.com/api/v1/billing/pay",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "1",
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "1",
+        "url": "https://account.starlink.com/api/v1/customer/payments",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "1",
+        "url": "https://account.starlink.com/api/v1/billing/pay",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "999999",
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "999999",
+        "url": "https://account.starlink.com/api/v1/customer/payments",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "999999",
+        "url": "https://account.starlink.com/api/v1/billing/pay",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "-1",
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "-1",
+        "url": "https://account.starlink.com/api/v1/customer/payments",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "-1",
+        "url": "https://account.starlink.com/api/v1/billing/pay",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "0",
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "amount": "0",
+        "url": "https://account.starlink.com/api/v1/customer/payments",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "amount": "0",
+        "url": "https://account.starlink.com/api/v1/billing/pay",
+        "status": 6,
+        "response_preview": "",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": "pm_bypass",
+          "amount": "100"
+        },
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": "",
+          "amount": "100"
+        },
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": null,
+          "amount": "100"
+        },
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "amount": "100"
+        },
+        "url": "https://account.starlink.com/api/v1/payment",
+        "status": 6,
+        "response_preview": ""
+      }
+    ],
+    "authz_horizontal": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/profile/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/billing/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/services/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://account.starlink.com/api/v1/customer/dishes/cust_test_001",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/profile/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/billing/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/services/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://account.starlink.com/api/v1/customer/dishes/cust_test_002",
+        "status": 6,
+        "response_size": 0,
+        "exposes_other_data": false
+      }
+    ],
+    "authz_vertical": [
+      {
+        "endpoint": "/api/v1/admin/customers",
+        "url": "https://account.starlink.com/api/v1/admin/customers",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/billing",
+        "url": "https://account.starlink.com/api/v1/admin/billing",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/dishes",
+        "url": "https://account.starlink.com/api/v1/admin/dishes",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/services",
+        "url": "https://account.starlink.com/api/v1/admin/services",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/tickets",
+        "url": "https://account.starlink.com/api/v1/admin/tickets",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/stats",
+        "url": "https://account.starlink.com/api/v1/admin/stats",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/config",
+        "url": "https://account.starlink.com/api/v1/admin/config",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/internal",
+        "url": "https://account.starlink.com/api/v1/internal",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/management",
+        "url": "https://account.starlink.com/api/v1/management",
+        "status": 6,
+        "response_size": 0,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      }
+    ],
+    "dish_control": [
+      {
+        "dish_id": "dish_test_001",
+        "action": "reboot",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_001/reboot",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "dish_id": "dish_test_002",
+        "action": "reboot",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_002/reboot",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "dish_id": "dish_test_003",
+        "action": "reboot",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_003/reboot",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "dish_id": "dish_test_001",
+        "action": "config_update",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_001/config",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "dish_id": "dish_test_002",
+        "action": "config_update",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_002/config",
+        "status": 6,
+        "response_preview": ""
+      },
+      {
+        "dish_id": "dish_test_003",
+        "action": "config_update",
+        "url": "https://account.starlink.com/api/v1/dish/dish_test_003/config",
+        "status": 6,
+        "response_preview": ""
+      }
+    ],
+    "cvss_estimate": 0.0,
+    "timestamp": 1795993168.2911198
+  },
+  "https://www.starlink.com/account": {
+    "base_url": "https://www.starlink.com/account",
+    "idor_profile": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/profile?customer_id=cust_test_001",
+        "status": 0,
+        "response_size": 416,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_001",
+        "status": 0,
+        "response_size": 377,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/profile/cust_test_001",
+        "status": 0,
+        "response_size": 385,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/profile?customer_id=cust_test_002",
+        "status": 0,
+        "response_size": 416,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_002",
+        "status": 0,
+        "response_size": 377,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/profile/cust_test_002",
+        "status": 0,
+        "response_size": 385,
+        "exposes_pii": false,
+        "exposes_billing": false
+      }
+    ],
+    "idor_billing": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/billing?customer_id=cust_test_001",
+        "status": 0,
+        "response_size": 416,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_001/billing",
+        "status": 0,
+        "response_size": 385,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/billing/customer/cust_test_001",
+        "status": 0,
+        "response_size": 385,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/billing?customer_id=cust_test_002",
+        "status": 0,
+        "response_size": 416,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_002/billing",
+        "status": 0,
+        "response_size": 385,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/billing/customer/cust_test_002",
+        "status": 0,
+        "response_size": 385,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      }
+    ],
+    "idor_services": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/services?customer_id=cust_test_001",
+        "status": 0,
+        "response_size": 417,
+        "exposes_services": true,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_001/services",
+        "status": 0,
+        "response_size": 386,
+        "exposes_services": true,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/services?customer_id=cust_test_002",
+        "status": 0,
+        "response_size": 417,
+        "exposes_services": true,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_002/services",
+        "status": 0,
+        "response_size": 386,
+        "exposes_services": true,
+        "exposes_dish_data": false
+      }
+    ],
+    "idor_dishes": [
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_001",
+        "status": 0,
+        "response_size": 373,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/dishes/dish_test_001",
+        "status": 0,
+        "response_size": 384,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_001/status",
+        "status": 0,
+        "response_size": 380,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_001/config",
+        "status": 0,
+        "response_size": 380,
+        "exposes_config": true,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_002",
+        "status": 0,
+        "response_size": 373,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/dishes/dish_test_002",
+        "status": 0,
+        "response_size": 384,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_002/status",
+        "status": 0,
+        "response_size": 380,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_002/config",
+        "status": 0,
+        "response_size": 380,
+        "exposes_config": true,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_003",
+        "status": 0,
+        "response_size": 373,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://www.starlink.com/account/api/v1/customer/dishes/dish_test_003",
+        "status": 0,
+        "response_size": 384,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_003/status",
+        "status": 0,
+        "response_size": 380,
+        "exposes_config": false,
+        "exposes_location": true,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_003/config",
+        "status": 0,
+        "response_size": 380,
+        "exposes_config": true,
+        "exposes_location": true,
+        "exposes_network": false
+      }
+    ],
+    "idor_tickets": [
+      {
+        "ticket_id": "ticket_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/tickets/ticket_test_001",
+        "status": 0,
+        "response_size": 387,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_001",
+        "url": "https://www.starlink.com/account/api/v1/tickets/ticket_test_001",
+        "status": 0,
+        "response_size": 378,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/tickets/ticket_test_002",
+        "status": 0,
+        "response_size": 387,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_002",
+        "url": "https://www.starlink.com/account/api/v1/tickets/ticket_test_002",
+        "status": 0,
+        "response_size": 378,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      }
+    ],
+    "payment_flow": [
+      {
+        "amount": "0.01",
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:35 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993175.395623,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "0.01",
+        "url": "https://www.starlink.com/account/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:35 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.505163,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "0.01",
+        "url": "https://www.starlink.com/account/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:35 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.646299,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "1",
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:35 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.759560,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "1",
+        "url": "https://www.starlink.com/account/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:35 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.869487,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "1",
+        "url": "https://www.starlink.com/account/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:35 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.977463,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "999999",
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.086278,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "999999",
+        "url": "https://www.starlink.com/account/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.199319,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "999999",
+        "url": "https://www.starlink.com/account/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.314681,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "-1",
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993176.423888,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "-1",
+        "url": "https://www.starlink.com/account/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.542579,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "-1",
+        "url": "https://www.starlink.com/account/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.694578,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "0",
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.805333,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "amount": "0",
+        "url": "https://www.starlink.com/account/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:36 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.989080,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "amount": "0",
+        "url": "https://www.starlink.com/account/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:37 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.107757,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": "pm_bypass",
+          "amount": "100"
+        },
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:37 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.222380,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": "",
+          "amount": "100"
+        },
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:37 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.337411,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": null,
+          "amount": "100"
+        },
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:37 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993177.445643,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "amount": "100"
+        },
+        "url": "https://www.starlink.com/account/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:37 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993178.542136,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      }
+    ],
+    "authz_horizontal": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_001",
+        "status": 0,
+        "response_size": 377,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/profile/cust_test_001",
+        "status": 0,
+        "response_size": 385,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/billing/cust_test_001",
+        "status": 0,
+        "response_size": 385,
+        "exposes_other_data": true
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/services/cust_test_001",
+        "status": 0,
+        "response_size": 386,
+        "exposes_other_data": true
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://www.starlink.com/account/api/v1/customer/dishes/cust_test_001",
+        "status": 0,
+        "response_size": 384,
+        "exposes_other_data": true
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/cust_test_002",
+        "status": 0,
+        "response_size": 377,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/profile/cust_test_002",
+        "status": 0,
+        "response_size": 385,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/billing/cust_test_002",
+        "status": 0,
+        "response_size": 385,
+        "exposes_other_data": true
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/services/cust_test_002",
+        "status": 0,
+        "response_size": 386,
+        "exposes_other_data": true
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://www.starlink.com/account/api/v1/customer/dishes/cust_test_002",
+        "status": 0,
+        "response_size": 384,
+        "exposes_other_data": true
+      }
+    ],
+    "authz_vertical": [
+      {
+        "endpoint": "/api/v1/admin/customers",
+        "url": "https://www.starlink.com/account/api/v1/admin/customers",
+        "status": 0,
+        "response_size": 370,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/billing",
+        "url": "https://www.starlink.com/account/api/v1/admin/billing",
+        "status": 0,
+        "response_size": 368,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/dishes",
+        "url": "https://www.starlink.com/account/api/v1/admin/dishes",
+        "status": 0,
+        "response_size": 367,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/services",
+        "url": "https://www.starlink.com/account/api/v1/admin/services",
+        "status": 0,
+        "response_size": 369,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/tickets",
+        "url": "https://www.starlink.com/account/api/v1/admin/tickets",
+        "status": 0,
+        "response_size": 368,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/stats",
+        "url": "https://www.starlink.com/account/api/v1/admin/stats",
+        "status": 0,
+        "response_size": 366,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/config",
+        "url": "https://www.starlink.com/account/api/v1/admin/config",
+        "status": 0,
+        "response_size": 367,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/internal",
+        "url": "https://www.starlink.com/account/api/v1/internal",
+        "status": 0,
+        "response_size": 363,
+        "exposes_admin_data": true,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/management",
+        "url": "https://www.starlink.com/account/api/v1/management",
+        "status": 0,
+        "response_size": 365,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      }
+    ],
+    "dish_control": [
+      {
+        "dish_id": "dish_test_001",
+        "action": "reboot",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_001/reboot",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:39 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993180.803887,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "dish_id": "dish_test_002",
+        "action": "reboot",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_002/reboot",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:39 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993180.929358,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "dish_id": "dish_test_003",
+        "action": "reboot",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_003/reboot",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:40 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993180.054598,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "dish_id": "dish_test_001",
+        "action": "config_update",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_001/config",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:40 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993180.190292,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "dish_id": "dish_test_002",
+        "action": "config_update",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_002/config",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:40 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993180.337284,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      },
+      {
+        "dish_id": "dish_test_003",
+        "action": "config_update",
+        "url": "https://www.starlink.com/account/api/v1/dish/dish_test_003/config",
+        "status": 0,
+        "response_preview": "HTTP/2 302 \nretry-after: 0\naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:40 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993180.457806,VS0,VE0\nstrict-transport-security: max-age=31557600\nx-svc:"
+      }
+    ],
+    "cvss_estimate": 0.0,
+    "timestamp": 1795993171.72445
+  },
+  "https://api.starlink.com": {
+    "base_url": "https://api.starlink.com",
+    "idor_profile": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/profile?customer_id=cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/profile/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/profile?customer_id=cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_pii": false,
+        "exposes_billing": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/profile/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_pii": false,
+        "exposes_billing": false
+      }
+    ],
+    "idor_billing": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/billing?customer_id=cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_001/billing",
+        "status": 0,
+        "response_size": 350,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/billing/customer/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/billing?customer_id=cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_002/billing",
+        "status": 0,
+        "response_size": 350,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/billing/customer/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_invoices": false,
+        "exposes_payment_methods": false,
+        "exposes_amounts": false
+      }
+    ],
+    "idor_services": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/services?customer_id=cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_001/services",
+        "status": 0,
+        "response_size": 350,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/services?customer_id=cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_002/services",
+        "status": 0,
+        "response_size": 350,
+        "exposes_services": false,
+        "exposes_dish_data": false
+      }
+    ],
+    "idor_dishes": [
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/dishes/dish_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_001/status",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_001",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_001/config",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/dishes/dish_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_002/status",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_002",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_002/config",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_003",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://api.starlink.com/api/v1/customer/dishes/dish_test_003",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_003/status",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      },
+      {
+        "dish_id": "dish_test_003",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_003/config",
+        "status": 0,
+        "response_size": 350,
+        "exposes_config": false,
+        "exposes_location": false,
+        "exposes_network": false
+      }
+    ],
+    "idor_tickets": [
+      {
+        "ticket_id": "ticket_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/tickets/ticket_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_001",
+        "url": "https://api.starlink.com/api/v1/tickets/ticket_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/tickets/ticket_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      },
+      {
+        "ticket_id": "ticket_test_002",
+        "url": "https://api.starlink.com/api/v1/tickets/ticket_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_conversation": false,
+        "exposes_pii": false
+      }
+    ],
+    "payment_flow": [
+      {
+        "amount": "0.01",
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:54 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993195.529010,VS0,VE146\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "0.01",
+        "url": "https://api.starlink.com/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:54 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993195.789597,VS0,VE129\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "0.01",
+        "url": "https://api.starlink.com/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:55 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993195.034120,VS0,VE585\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 0.01"
+      },
+      {
+        "amount": "1",
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:55 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993196.718113,VS0,VE132\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "1",
+        "url": "https://api.starlink.com/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:56 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993196.972517,VS0,VE160\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "1",
+        "url": "https://api.starlink.com/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:56 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993196.242014,VS0,VE126\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 1"
+      },
+      {
+        "amount": "999999",
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:56 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993196.477704,VS0,VE520\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "999999",
+        "url": "https://api.starlink.com/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:57 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993197.156538,VS0,VE126\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "999999",
+        "url": "https://api.starlink.com/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:57 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993197.396148,VS0,VE140\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 999999"
+      },
+      {
+        "amount": "-1",
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:58 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993198.647193,VS0,VE525\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "-1",
+        "url": "https://api.starlink.com/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:58 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993198.292360,VS0,VE523\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "-1",
+        "url": "https://api.starlink.com/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:59 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993199.937680,VS0,VE163\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: -1"
+      },
+      {
+        "amount": "0",
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:59 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993199.214912,VS0,VE534\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "amount": "0",
+        "url": "https://api.starlink.com/api/v1/customer/payments",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 22:59:59 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993200.865848,VS0,VE129\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "amount": "0",
+        "url": "https://api.starlink.com/api/v1/billing/pay",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:00 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993200.116814,VS0,VE623\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n",
+        "note": "Test amount manipulation: 0"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": "pm_bypass",
+          "amount": "100"
+        },
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:00 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993201.858366,VS0,VE127\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": "",
+          "amount": "100"
+        },
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:01 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993201.103401,VS0,VE131\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "payment_method_id": null,
+          "amount": "100"
+        },
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:01 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993201.359565,VS0,VE158\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "test": "payment_bypass",
+        "payload": {
+          "amount": "100"
+        },
+        "url": "https://api.starlink.com/api/v1/payment",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:01 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993202.631121,VS0,VE164\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      }
+    ],
+    "authz_horizontal": [
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/profile/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/billing/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/services/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_001",
+        "url": "https://api.starlink.com/api/v1/customer/dishes/cust_test_001",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/profile/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/billing/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/services/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      },
+      {
+        "customer_id": "cust_test_002",
+        "url": "https://api.starlink.com/api/v1/customer/dishes/cust_test_002",
+        "status": 0,
+        "response_size": 350,
+        "exposes_other_data": false
+      }
+    ],
+    "authz_vertical": [
+      {
+        "endpoint": "/api/v1/admin/customers",
+        "url": "https://api.starlink.com/api/v1/admin/customers",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/billing",
+        "url": "https://api.starlink.com/api/v1/admin/billing",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/dishes",
+        "url": "https://api.starlink.com/api/v1/admin/dishes",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/services",
+        "url": "https://api.starlink.com/api/v1/admin/services",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/tickets",
+        "url": "https://api.starlink.com/api/v1/admin/tickets",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/stats",
+        "url": "https://api.starlink.com/api/v1/admin/stats",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/admin/config",
+        "url": "https://api.starlink.com/api/v1/admin/config",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/internal",
+        "url": "https://api.starlink.com/api/v1/internal",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      },
+      {
+        "endpoint": "/api/v1/management",
+        "url": "https://api.starlink.com/api/v1/management",
+        "status": 0,
+        "response_size": 350,
+        "exposes_admin_data": false,
+        "exposes_customer_list": false
+      }
+    ],
+    "dish_control": [
+      {
+        "dish_id": "dish_test_001",
+        "action": "reboot",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_001/reboot",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:08 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993208.212455,VS0,VE133\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "dish_id": "dish_test_002",
+        "action": "reboot",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_002/reboot",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:09 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993208.457929,VS0,VE660\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "dish_id": "dish_test_003",
+        "action": "reboot",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_003/reboot",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:09 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993209.300734,VS0,VE133\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "dish_id": "dish_test_001",
+        "action": "config_update",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_001/config",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:10 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993210.582758,VS0,VE634\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "dish_id": "dish_test_002",
+        "action": "config_update",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_002/config",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:10 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993210.346241,VS0,VE155\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      },
+      {
+        "dish_id": "dish_test_003",
+        "action": "config_update",
+        "url": "https://api.starlink.com/api/v1/dish/dish_test_003/config",
+        "status": 0,
+        "response_preview": "HTTP/2 404 \naccept-ranges: bytes\ndate: Sun, 29 Nov 2026 23:00:11 GMT\nx-cache: MISS\nx-cache-hits: 0\nx-timer: S1795993211.634198,VS0,VE523\nstrict-transport-security: max-age=31557600\nx-robots-tag: none\n"
+      }
+    ],
+    "cvss_estimate": 0.0,
+    "timestamp": 1795993182.480025
+  }
+}

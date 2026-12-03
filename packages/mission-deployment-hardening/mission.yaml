@@ -1,0 +1,28 @@
+squad: deployment
+duration: 6h
+description: Optimize TFN deployment for reliability and performance
+tags:
+  - deployment
+  - ci-cd
+  - monitoring
+  - rollback
+objective: Optimize TFN deployment for reliability and performance
+pace:
+  primary: ci-cd-pipeline
+  alternate: monitoring-stack
+  contingency: rollback-framework
+  emergency: emergency-recovery
+skills:
+  - ci-cd-engineering
+  - monitoring-design
+  - rollback-strategy
+  - performance-optimization
+models:
+  default: inkling-2-mini:latest
+  recon: inkling-2-mini:latest
+  builder: inkling-2-mini:latest
+gates:
+  - ci-cd-passing
+  - monitoring-active
+  - health-checks-pass
+  - rollback-testable

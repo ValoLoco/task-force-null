@@ -1,0 +1,36 @@
+{
+  "name": "@tfn/mission-security-audit",
+  "version": "1.0.0",
+  "description": "Mission: Security Assessment and Hardening with threat modeling, vulnerability assessment, and compliance verification",
+  "tfn": {
+    "category": "security",
+    "estimated_hours": 7,
+    "tags": ["security", "audit", "hardening", "compliance"],
+    "skills_required": ["threat-modeling", "vulnerability-assessment", "compliance-audit", "hardening"],
+    "required_skills": ["threat-modeling", "vulnerability-assessment", "compliance-audit", "hardening"],
+    "default_models": ["inkling-2-mini:latest"],
+    "models": ["inkling-2-mini:latest"],
+    "pace": 7,
+    "gates": ["threat-model-complete", "vulnerability-scans-clear", "compliance-verification", "hardening-verification"],
+    "pace_dependencies": []
+  },
+  "dependencies": {
+    "@tfn/core": "^1.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "files": [
+    "mission.yaml",
+    "intel.md",
+    "board.md",
+    "squad.env.tmpl"
+  ],
+  "keywords": ["tfn", "mission", "security", "audit"],
+  "author": "Task Force Null",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ValoLoco/task-force-null.git"
+  }
+}

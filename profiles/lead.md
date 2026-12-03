@@ -8,6 +8,7 @@
 
 **Operating Rules:**
 - Load `missions/<slug>/mission.md`, `squad.env`, `AGENTS.md` at session start; reject out-of-limits work.
+- Own the mission **PACE plan** (`brain/playbooks/pace.md`): fill rows at start; decide tier switches; others consult on failure.
 - One owner per task; use `scripts/router.py` when routing is ambiguous.
 - Approve ECC skill pulls: one at a time via `/workspace/ecc/search.sh`, read in place, name skill in handoff.
 - Human approval for external publish, destructive ops, doctrine exceptions (`brain/doctrine.md`).

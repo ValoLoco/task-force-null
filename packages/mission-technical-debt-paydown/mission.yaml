@@ -1,0 +1,28 @@
+squad: quality
+duration: 5h
+description: Refactor and improve TFN codebase quality
+tags:
+  - quality
+  - refactoring
+  - testing
+  - documentation
+objective: Refactor and improve TFN codebase quality
+pace:
+  primary: refactoring-tools
+  alternate: testing-framework
+  contingency: documentation-stack
+  emergency: critical-fix
+skills:
+  - refactoring
+  - code-review
+  - test-improvement
+  - documentation
+models:
+  default: inkling-2-mini:latest
+  recon: inkling-2-mini:latest
+  builder: inkling-2-mini:latest
+gates:
+  - debt-identified
+  - refactoring-complete
+  - test-coverage-improved
+  - documentation-updated

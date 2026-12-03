@@ -20,3 +20,13 @@ Format per entry (also used by `scripts/aar.sh`):
 - Outcome: ADV-T5 PR 8 FAIL. A1-A3 and bun build/tsc pass at head 95253ea. A4 fails: banned funding labels remain in offer-data.ts and still render on the Partner Seat.
 - Friction: gh had no credentials, so the branch was materialized via cursor-github get_file_contents instead of git clone. No preview URL.
 - Fix: Builder should remove fundingLabel and netLabel (EN/PT/ES) and drop Partner Seat fundingRate/netAfterFunding, or stop rendering those labels, so the banned phrases do not appear anywhere in src or dist.
+
+## 2026-12-01T17:21:56Z | mission:unknown
+- Outcome: Models auto-detected on tfn doctor run; bindings written to squad.env
+- Friction: Models not auto-detected when running tfn doctor -- health check reports 0
+- Fix: Enhanced tfn doctor to auto-run scripts/detect-models.sh; tfn sync also refreshes inventory
+
+## 2026-12-02T11:29:11Z | mission:unknown
+- Outcome: All 8 security verification tasks completed; no secrets found in git history; .gitignore updated; security.md documented; push/pull round-trip verified
+- Friction: No brain sync CLI script exists as standalone; brain sync logic lives in tfn.py
+- Fix: Verified directly via git push/pull cycle against /tmp/tfn-brain-test remote

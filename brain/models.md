@@ -18,16 +18,30 @@ Last updated: 2026-11-27T10:28:49Z
 | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | local_openai_compat | code,tool_use,reasoning | 32000 | 2 | local | probe_ok |
 | provider:nvidia_nim | nvidia_nim | code,reasoning,tool_use | 128000 | 3 | api_configured | env_present |
 
-## Role Profile Defaults
+## Role Profile Defaults (with Model Bindings)
 
-| role | required_capabilities | preferred_context |
-|------|----------------------|-------------------|
-| command | reasoning,long_context | 128000 |
-| lead | reasoning,tool_use | 64000 |
-| recon | fast_qa,tool_use | 32000 |
-| builder | code,tool_use | 64000 |
-| medic-qa | fast_qa,reasoning | 32000 |
-| comms | fast_qa | 16000 |
+| role | preferred_model | fallback_model | required_capabilities | context_tokens |
+|------|----------------------|-------------------|----------------|----------------|
+| command | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | provider:nvidia_nim | reasoning,long_context | 128000 |
+| lead | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | provider:nvidia_nim | reasoning,tool_use | 64000 |
+| recon | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | provider:nvidia_nim | fast_qa,tool_use | 32000 |
+| builder | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | provider:nvidia_nim | code,tool_use | 64000 |
+| medic-qa | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | provider:nvidia_nim | fast_qa,reasoning | 32000 |
+| comms | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | provider:nvidia_nim | fast_qa | 16000 |
+
+## Model Bindings (per operator)
+
+| Operator | Env Var | Default Model | Notes |
+|----------|----------|-------------|-------|
+| Command | `MODEL_BIND_COMMAND` | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | Reasoning, long context, planning |
+| Lead | `MODEL_BIND_LEAD` | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | Reasoning, tool use |
+| Recon | `MODEL_BIND_RECON` | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | Fast QA, tool use |
+| Builder | `MODEL_BIND_BUILDER` | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | Code, tool use |
+| Medic QA | `MODEL_BIND_MEDIC_QA` | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | Fast QA, reasoning |
+| Comms | `MODEL_BIND_COMMS` | /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf | Fast QA |
+
+Set in your shell env: `export MODEL_BIND_BUILDER=provider:nvidia_nim`
+Or in `missions/<slug>/squad.env`: `MODEL_BIND_BUILDER=provider:nvidia_nim`
 
 ## Learned Overrides
 

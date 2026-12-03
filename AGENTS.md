@@ -21,7 +21,7 @@ Lead may task any operator. Operators escalate to Lead, then Command, then human
 
 **User interface:** **Command** is the only operator that speaks to the human directly. Lead, recon, builder, medic-qa, and comms work internal handoffs only; comms sends human-facing packages to Command for relay and approval routing.
 
-**TOC:** When the user asks Command `give me the dashboard` or `TOC`, Command runs `./scripts/toc.sh` and relays the output. Optional localhost web dashboard: `./scripts/toc.sh --web` (`--port`, `--no-open`, env `TFN_TOC_PORT`) at `http://127.0.0.1:<PORT>`; terminal output remains the default fallback. Toggles live in `brain/toc-config.md` (defaults keep the human in charge).
+**TOC:** When the user asks Command `give me the dashboard` or `TOC`, Command runs `./scripts/toc.sh` and relays the output. Optional localhost web dashboard: `./scripts/toc.sh --web` (`--port`, `--no-open`, env `TFN_TOC_PORT`) at `http://127.0.0.1:<PORT>`. Optional native GPUI desktop: `./scripts/toc.sh --gpui` (alias `--native`, needs Rust/Cargo; see `toc-gpui/README.md`). Terminal output remains the default fallback. Toggles live in `brain/toc-config.md` (defaults keep the human in charge). `./scripts/verify.sh` stays Rust-free by default; GPUI regression coverage is `scripts/test_toc_gpui.sh` plus `.github/workflows/toc-gpui.yml` (opt in locally with `VERIFY_RUN_GPUI=1` when `cargo` is installed).
 
 **Delegation:** `DELEGATE_BLOCKERS=true` lets Command resolve blockers from `brain/` context. `DELEGATE_EXTERNAL=true` lets Command approve external publishes and destructive actions. Both default to `false`.
 
@@ -44,7 +44,7 @@ All operators may read `AGENTS.md`, `brain/`, `profiles/`, active `missions/<slu
 | Medic QA | `profiles/medic-qa.md` | Evidence-based verify, `scripts/aar.sh` |
 | Comms | `profiles/comms.md` | Human-facing packaging, approval gates |
 
-At session start, read this file, `brain/doctrine.md`, `brain/toc-config.md`, active `mission.md`, `intel.md`, `board.md`, the operator profile for your role, and every playbook under `brain/playbooks/`: `ooda-loop.md`, `dmaic-loop.md`, `handoff-protocol.md`, `autonomous-mode.md`, `degraded-operations.md`, `mission-readiness.md`, `intel-package.md`, `comsec.md`, `preventive-verification.md`, `partner-enablement.md`, `controlled-change.md`.
+At session start, read this file, `brain/doctrine.md`, `brain/toc-config.md`, active `mission.md`, `intel.md`, `board.md`, the operator profile for your role, and every playbook under `brain/playbooks/`: `ooda-loop.md`, `dmaic-loop.md`, `handoff-protocol.md`, `autonomous-mode.md`, `degraded-operations.md`, `pace.md`, `mission-readiness.md`, `intel-package.md`, `comsec.md`, `preventive-verification.md`, `partner-enablement.md`, `controlled-change.md`.
 
 ## ECC Armory (read-only)
 
@@ -74,6 +74,7 @@ Command and each operator may update `brain/models.md` and `missions/<slug>/squa
 - models:
   - /workspace/local-llm/weights/Inkling-2-Mini-AD-IQ1_S.gguf (local_openai_compat) caps=code,tool_use,reasoning
   - provider:nvidia_nim (nvidia_nim) caps=code,reasoning,tool_use
+
 <!-- END:MODEL_INVENTORY -->
 
 ## Compounding Memory
