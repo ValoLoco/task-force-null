@@ -1211,13 +1211,13 @@ def _npm_cmd(cmd_args: list[str], capture: bool = True) -> subprocess.CompletedP
     return subprocess.run(full_cmd, capture_output=capture, text=True, check=False)
 
 def cmd_mission_search(args) -> int:
-    """Search GitHub Packages for @tfn/mission-* packages."""
+    """Search GitHub Packages for @valoloco/mission-* packages."""
     query = getattr(args, "query", None) or ""
 
-    log("Searching GitHub Packages for @tfn/mission-* packages...")
+    log("Searching GitHub Packages for @valoloco/mission-* packages...")
 
     # Try npm search first
-    result = _npm_cmd(["search", query, "@tfn/mission-*"], capture=True)
+    result = _npm_cmd(["search", query, "@valoloco/mission-*"], capture=True)
 
     if result.returncode != 0:
         warn(f"npm search failed: {result.stderr.strip()}")
@@ -1252,7 +1252,7 @@ def _search_registry_api(query: str) -> int:
         print("[tfn] No packages found.")
         return 0
 
-    print("[tfn] Available @tfn/mission-* packages:")
+    print("[tfn] Available @valoloco/mission-* packages:")
     for obj in packages:
         pkg = obj.get("package", {})
         name = pkg.get("name", "unknown")
@@ -1266,17 +1266,17 @@ def cmd_mission_install(args) -> int:
     """Install a mission package from GitHub Packages npm registry."""
     package_spec = getattr(args, "package", None)
     if not package_spec:
-        print("[tfn] Usage: tfn mission install @tfn/mission-name[@version]")
+        print("[tfn] Usage: tfn mission install @valoloco/mission-name[@version]")
         return 1
 
-    # Parse package spec: @tfn/mission-api-integration@1.2.0 or @tfn/mission-api-integration
-    match = re.match(r'^@tfn/([^/]+)(?:@([\d.]+))?$', package_spec)
+    # Parse package spec: @valoloco/mission-api-integration@1.2.0 or @valoloco/mission-api-integration
+    match = re.match(r'^@valoloco/([^/]+)(?:@([\d.]+))?$', package_spec)
     if not match:
         print(f"[tfn] Invalid package spec: {package_spec}")
-        print("Usage: tfn mission install @tfn/mission-name[@version]")
+        print("Usage: tfn mission install @valoloco/mission-name[@version]")
         return 1
 
-    pkg_name = "@tfn/" + match.group(1)
+    pkg_name = "@valoloco/" + match.group(1)
     version_spec = match.group(2) or ""
     full_spec = f"{pkg_name}@{version_spec}" if version_spec else pkg_name
 
@@ -1326,7 +1326,7 @@ def cmd_mission_install(args) -> int:
 
             squad_env_tmp = pkg_dir / "squad.env.tmpl"
             if squad_env_tmp.exists():
-                content = squad_env_tmp.read_text().replace("@tfn/mission-XXX", pkg_name)
+                content = squad_env_tmp.read_text().replace("@valoloco/mission-XXX", pkg_name)
                 (mission_dir / "squad.env").write_text(content)
 
             print(f"[tfn] Mission directory: {mission_dir}")
@@ -1385,7 +1385,7 @@ def resolve_dependency(package_name: str, installed: dict, available: dict, dept
     for dep in deps:
         if dep not in installed and dep not in [r for r in resolved]:
             # Try to find the package by name
-            pkg_key = dep.replace("@tfn/", "").replace("/", "-")
+            pkg_key = dep.replace("@valoloco/", "").replace("/", "-")
             if pkg_key in available:
                 resolved.append(f"{pkg_key}@{available[pkg_key]['version']}")
                 resolved.extend(resolve_dependency(pkg_key, installed, available, depth + 1, max_depth))
@@ -1411,19 +1411,19 @@ def version_gte(a: str, b: str) -> bool:
 def cmd_mission_add(package_spec: str, repo_root: Path) -> int:
     """Install a mission package by npm-style spec.
     
-    Usage: tfn mission add @tfn/mission-api-integration
+    Usage: tfn mission add @valoloco/mission-api-integration
     """
-    # Parse package spec: @tfn/mission-api-integration@1.2.0 or @tfn/mission-api-integration
-    match = re.match(r'^@tfn/([^/@]+)(?:@([\d.]+))?$', package_spec)
+    # Parse package spec: @valoloco/mission-api-integration@1.2.0 or @valoloco/mission-api-integration
+    match = re.match(r'^@valoloco/([^/@]+)(?:@([\d.]+))?$', package_spec)
     if not match:
         print(f"[tfn] Invalid package spec: {package_spec}")
-        print("Usage: tfn mission add @tfn/mission-name[@version]")
+        print("Usage: tfn mission add @valoloco/mission-name[@version]")
         return 1
     
-    pkg_full = "@tfn/" + match.group(1)
+    pkg_full = "@valoloco/" + match.group(1)
     requested_version = match.group(2) or None
 
-    # Mission slug used for on-disk directory (strip @tfn/ prefix)
+    # Mission slug used for on-disk directory (strip @valoloco/ prefix)
     mission_slug = match.group(1)  # e.g. "mission-api-integration"
 
     available = get_available_packages(repo_root)
@@ -1478,7 +1478,7 @@ def cmd_mission_add(package_spec: str, repo_root: Path) -> int:
     squad_env_tmp = pkg_path / "squad.env.tmpl"
     with open(squad_env_tmp) as f:
         content = f.read()
-    content = content.replace("@tfn/mission-XXX", pkg_full)
+    content = content.replace("@valoloco/mission-XXX", pkg_full)
     with open(squad_env_path, 'w') as f:
         f.write(content)
 
@@ -1491,7 +1491,7 @@ def cmd_mission_add(package_spec: str, repo_root: Path) -> int:
     if deps:
         print(f"[tfn] Resolving {len(deps)} dependency(ies) for {pkg_full}...")
         for dep in deps:
-            dep_spec = dep if dep.startswith("@tfn/") else f"@tfn/{dep}"
+            dep_spec = dep if dep.startswith("@valoloco/") else f"@valoloco/{dep}"
             # Avoid reinstalling the package we just added
             if dep_spec == pkg_full:
                 continue
@@ -1509,7 +1509,7 @@ def cmd_mission_upgrade(repo_root: Path) -> int:
 
     updated = []
     for slug in installed:
-        pkg_full = "@tfn/" + slug
+        pkg_full = "@valoloco/" + slug
         if pkg_full not in available:
             continue
         installed_ver = installed[slug]["version"]
@@ -1542,7 +1542,7 @@ def cmd_mission_upgrade(repo_root: Path) -> int:
         squad_env_tmp = pkg_path / "squad.env.tmpl"
         with open(squad_env_tmp) as f:
             content = f.read()
-        content = content.replace("@tfn/mission-XXX", pkg_full)
+        content = content.replace("@valoloco/mission-XXX", pkg_full)
         with open(squad_env_path, 'w') as f:
             f.write(content)
 
@@ -1562,7 +1562,7 @@ def cmd_mission_list_outdated(repo_root: Path) -> int:
 
     outdated = []
     for pkg_full in available:
-        slug = pkg_full.replace("@tfn/", "", 1)
+        slug = pkg_full.replace("@valoloco/", "", 1)
         if slug not in installed:
             continue
         installed_ver = installed[slug]["version"]
@@ -1579,7 +1579,7 @@ def cmd_mission_list_outdated(repo_root: Path) -> int:
         print("[tfn] All missions are up to date")
 
     # Also list missions not installed yet
-    not_installed = [pkg_full for pkg_full in available if pkg_full.replace("@tfn/", "", 1) not in installed]
+    not_installed = [pkg_full for pkg_full in available if pkg_full.replace("@valoloco/", "", 1) not in installed]
     if not_installed:
         print("[tfn] Available but not installed:")
         for name in sorted(not_installed):
@@ -1635,7 +1635,7 @@ def cmd_mission_publish(slug: str | None, price: str | None, category: str | Non
     with open(pkg_file) as f:
         pkg = json.load(f)
 
-    pkg_name = pkg.get("name", f"@tfn/mission-{slug}")
+    pkg_name = pkg.get("name", f"@valoloco/mission-{slug}")
     pkg_version = pkg.get("version", "1.0.0")
 
     print(f"[tfn] Publishing {pkg_name}@{pkg_version} to GitHub Packages...")
@@ -1717,7 +1717,7 @@ def cmd_mission_show(slug: str | None, repo_root: Path) -> int:
     if intel_file.exists():
         print(f"  Intel: {intel_file}")
 
-    print(f"  Install: tfn mission install @tfn/mission-{slug}")
+    print(f"  Install: tfn mission install @valoloco/mission-{slug}")
     return 0
 
 
@@ -1735,7 +1735,7 @@ def cmd_mission(args: argparse.Namespace) -> int:
     if subcmd == "add":
         pkg = getattr(args, "package", None)
         if not pkg:
-            print("[tfn] Usage: tfn mission add @tfn/mission-name[@version]")
+            print("[tfn] Usage: tfn mission add @valoloco/mission-name[@version]")
             return 1
         return cmd_mission_add(pkg, repo_root)
     elif subcmd == "upgrade":
@@ -1757,7 +1757,7 @@ def cmd_mission(args: argparse.Namespace) -> int:
         return cmd_mission_show(slug, repo_root)
     else:
         print("[tfn] Usage: tfn mission [add|install|upgrade|list|search|show|publish] ...")
-        print("  tfn mission install @tfn/mission-api-integration[@1.2.0]")
+        print("  tfn mission install @valoloco/mission-api-integration[@1.2.0]")
         print("  tfn mission upgrade")
         print("  tfn mission list [--outdated]")
         print("  tfn mission search <query>")
@@ -2165,7 +2165,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # add subcommand (NPM-style install)
     p_mission_add = p_mission_sub.add_parser("add", help="Add a mission package (NPM-style)")
-    p_mission_add.add_argument("package", help="Package spec: @tfn/mission-name[@version]")
+    p_mission_add.add_argument("package", help="Package spec: @valoloco/mission-name[@version]")
 
     # upgrade subcommand
     p_mission_sub.add_parser("upgrade", help="Upgrade installed missions to latest versions")
@@ -2186,7 +2186,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # install subcommand
     p_mission_install = p_mission_sub.add_parser("install", help="Install a mission package")
-    p_mission_install.add_argument("package", help="Package spec: @tfn/mission-name[@version]")
+    p_mission_install.add_argument("package", help="Package spec: @valoloco/mission-name[@version]")
 
     # toc
     p_toc = subparsers.add_parser("toc", help="Tactical Operations Center dashboard")

@@ -1,5 +1,5 @@
 {
-  "name": "@tfn/mission-feature-prototype",
+  "name": "@valoloco/mission-feature-prototype",
   "version": "1.0.0",
   "description": "Mission: Feature Prototype with rapid prototyping, user feedback, and iteration",
   "tfn": {
@@ -15,7 +15,7 @@
     "pace_dependencies": []
   },
   "dependencies": {
-    "@tfn/core": "^1.0.0"
+    "@valoloco/core": "^1.0.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"

@@ -90,7 +90,7 @@ function activate(context) {
     // TFN: Add Mission Package
     const addMission = vscode.commands.registerCommand('tfn.mission.add', async () => {
         const pkgName = await vscode.window.showInputBox({
-            placeHolder: 'Enter mission package name (e.g., @tfn/mission-api-integration)',
+            placeHolder: 'Enter mission package name (e.g., @valoloco/mission-api-integration)',
             prompt: 'Mission package to install'
         });
         if (!pkgName) {

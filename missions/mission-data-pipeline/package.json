@@ -1,5 +1,5 @@
 {
-  "name": "@tfn/mission-data-pipeline",
+  "name": "@valoloco/mission-data-pipeline",
   "version": "1.0.0",
   "description": "Mission: Data Pipeline with ETL, validation, monitoring, and quality checks",
   "tfn": {
@@ -15,7 +15,7 @@
     "pace_dependencies": ["mission-api-integration"]
   },
   "dependencies": {
-    "@tfn/core": "^1.0.0"
+    "@valoloco/core": "^1.0.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"

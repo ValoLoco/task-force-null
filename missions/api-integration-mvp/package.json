@@ -1,5 +1,5 @@
 {
-  "name": "@tfn/mission-api-integration",
+  "name": "@valoloco/mission-api-integration",
   "version": "0.1.0",
   "description": "TFN Mission Package: Integrate external API with authentication, rate limiting, and error handling",
   "private": true,

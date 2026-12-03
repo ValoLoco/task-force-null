@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-research-sprint
+# Task Board - @valoloco/mission-research-sprint
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 

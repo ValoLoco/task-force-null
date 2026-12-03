@@ -1,5 +1,5 @@
 {
-  "name": "@tfn/mission-<name>",
+  "name": "@valoloco/mission-<name>",
   "version": "0.1.0",
   "description": "TFN Mission Package: <objective>",
   "private": true,

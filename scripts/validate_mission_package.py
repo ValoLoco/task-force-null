@@ -23,8 +23,8 @@ def validate(pkg_path: Path) -> tuple[bool, list[str]]:
     # Validate package.json
     try:
         pkg = json.loads((pkg_path / "package.json").read_text())
-        if not pkg.get("name", "").startswith("@tfn/mission-"):
-            errors.append("package.json name must start with @tfn/mission-")
+        if not pkg.get("name", "").startswith("@valoloco/mission-"):
+            errors.append("package.json name must start with @valoloco/mission-")
         if "tfn" not in pkg:
             errors.append("package.json missing tfn metadata object")
         else:

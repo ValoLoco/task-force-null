@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-bug-bounty-recon
+# Task Board - @valoloco/mission-bug-bounty-recon
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 

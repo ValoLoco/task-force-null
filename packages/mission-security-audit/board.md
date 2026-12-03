@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-security-audit
+# Task Board - @valoloco/mission-security-audit
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 

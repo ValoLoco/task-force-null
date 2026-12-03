@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-feature-prototype
+# Task Board - @valoloco/mission-feature-prototype
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 

@@ -1,5 +1,5 @@
 {
-  "name": "@tfn/mission-bug-bounty-recon",
+  "name": "@valoloco/mission-bug-bounty-recon",
   "version": "1.1.0",
   "description": "Mission: Bug Bounty Reconnaissance with OSINT, web scraping, and target identification",
   "tfn": {
@@ -41,7 +41,7 @@
     ]
   },
   "dependencies": {
-    "@tfn/core": "^1.0.0"
+    "@valoloco/core": "^1.0.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"

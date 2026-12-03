@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-deployment-hardening
+# Task Board - @valoloco/mission-deployment-hardening
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 

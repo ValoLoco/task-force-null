@@ -1,22 +1,44 @@
 {
-  "name": "@tfn/mission-deployment-hardening",
+  "name": "@valoloco/mission-deployment-hardening",
   "version": "1.0.0",
   "description": "Mission: Deployment Hardening with CI/CD, monitoring, rollback, and performance optimization",
   "tfn": {
     "category": "deployment",
     "estimated_hours": 6,
-    "tags": ["deployment", "ci-cd", "monitoring", "rollback"],
-    "skills_required": ["ci-cd-engineering", "monitoring-design", "rollback-strategy", "performance-optimization"],
-    "required_skills": ["ci-cd-engineering", "monitoring-design", "rollback-strategy", "performance-optimization"],
-    "default_models": ["inkling-2-mini:latest"],
-    "models": ["inkling-2-mini:latest"],
+    "tags": [
+      "deployment",
+      "ci-cd",
+      "monitoring",
+      "rollback"
+    ],
+    "skills_required": [
+      "ci-cd-engineering",
+      "monitoring-design",
+      "rollback-strategy",
+      "performance-optimization"
+    ],
+    "required_skills": [
+      "ci-cd-engineering",
+      "monitoring-design",
+      "rollback-strategy",
+      "performance-optimization"
+    ],
+    "default_models": [
+      "inkling-2-mini:latest"
+    ],
+    "models": [
+      "inkling-2-mini:latest"
+    ],
     "pace": 6,
-    "gates": ["ci-cd-passing", "monitoring-active", "health-checks-pass", "rollback-testable"],
+    "gates": [
+      "ci-cd-passing",
+      "monitoring-active",
+      "health-checks-pass",
+      "rollback-testable"
+    ],
     "pace_dependencies": []
   },
-  "dependencies": {
-    "@tfn/core": "^1.0.0"
-  },
+  "dependencies": {},
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"
   },
@@ -26,7 +48,12 @@
     "board.md",
     "squad.env.tmpl"
   ],
-  "keywords": ["tfn", "mission", "deployment", "ci-cd"],
+  "keywords": [
+    "tfn",
+    "mission",
+    "deployment",
+    "ci-cd"
+  ],
   "author": "Task Force Null",
   "license": "MIT",
   "repository": {

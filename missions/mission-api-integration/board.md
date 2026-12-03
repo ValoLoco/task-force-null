@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-api-integration
+# Task Board - @valoloco/mission-api-integration
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 

@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-technical-debt-paydown
+# Task Board - @valoloco/mission-technical-debt-paydown
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 

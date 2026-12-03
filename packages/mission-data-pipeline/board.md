@@ -1,4 +1,4 @@
-# Task Board - @tfn/mission-data-pipeline
+# Task Board - @valoloco/mission-data-pipeline
 
 One owner per active task. Status: `todo` | `doing` | `blocked` | `done`.
 
