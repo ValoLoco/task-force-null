@@ -1781,6 +1781,29 @@ def cmd_armory(args: argparse.Namespace) -> int:
     err("armory-catalog.sh not found")
     return 1
 
+def cmd_watch(args: argparse.Namespace) -> int:
+    """Watch live squad status via Supabase Realtime (requires cloud mode)."""
+    # Check if cloud mode is enabled
+    if not is_cloud_mode():
+        print("[tfn] Watch requires cloud mode. Run: tfn cloud login")
+        return 1
+
+    # Import and run watch
+    import subprocess
+    import sys
+
+    repo_root = get_repo_root()
+    # Use the Python watch script if available, otherwise fallback
+    watch_script = repo_root / "scripts" / "watch.py"
+    if watch_script.exists():
+        return subprocess.run([sys.executable, str(watch_script)] + sys.argv[2:], cwd=repo_root).returncode
+    else:
+        # Fallback: try to run via npm if web dashboard is running
+        print("[tfn] Watch CLI not yet implemented. Use web dashboard: tfn toc --web")
+        print("  Or visit https://task-force-null.buenatura.org/watch after cloud login")
+        return 0
+
+
 def cmd_cloud(args: argparse.Namespace) -> int:
     """Cloud mode management (OAuth, status, logout, notify)."""
     command = args.subcmd
@@ -2169,6 +2192,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_toc = subparsers.add_parser("toc", help="Tactical Operations Center dashboard")
     p_toc.add_argument("args", nargs=argparse.REMAINDER, help="Arguments passed to toc.sh")
 
+    # watch
+    p_watch = subparsers.add_parser("watch", help="Watch live squad status via Supabase Realtime (cloud mode)")
+
     # armory
     p_armory = subparsers.add_parser("armory", help="Armory catalog")
     p_armory.add_argument("subcmd", help="Subcommand (list, search, info, sync)")
@@ -2333,20 +2359,21 @@ def main() -> int:
     args = parser.parse_args()
 
     cmd_map = {
-        "version": cmd_version,
-        "update": cmd_update,
-        "doctor": cmd_doctor,
-        "sync": cmd_sync,
-        "models": cmd_models,
-        "deploy": cmd_deploy,
-        "mission": cmd_mission,
-        "toc": cmd_toc,
-        "armory": cmd_armory,
-        "cloud": cmd_cloud,
-        "autonomous": cmd_autonomous,
-        "skill": cmd_skill,
-        "config": cmd_config,
-        "brain": cmd_brain,
+            "version": cmd_version,
+            "update": cmd_update,
+            "doctor": cmd_doctor,
+            "sync": cmd_sync,
+            "autonomous": cmd_autonomous,
+            "models": cmd_models,
+            "deploy": cmd_deploy,
+            "mission": cmd_mission,
+            "toc": cmd_toc,
+            "armory": cmd_armory,
+            "cloud": cmd_cloud,
+            "skill": cmd_skill,
+            "config": cmd_config,
+            "brain": cmd_brain,
+            "watch": cmd_watch,
     }
 
     handler = cmd_map.get(args.command)
