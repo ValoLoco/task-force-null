@@ -5,7 +5,7 @@ description: Onboard a Task Force Null squad from the pinned template surface.
 
 # Task Force Null getting started
 
-Pinned surface hash: `656f65a89446` (see `template/manifest.json` on main).
+Pinned surface hash: `2767ab66da67` (see `template/manifest.json` on main).
 
 Published Grok template: [https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I)
 
@@ -24,6 +24,19 @@ Or from an existing checkout:
 ```
 
 Schedule `tfn poll` on existing task forces; pull only when the manifest hash moves.
+
+Provisioning clones or fast-forwards this repo, so operator avatars ship with the same checkout (no separate download).
+
+## Operator avatars
+
+PNG paths (relative to repo root; included in the `avatars` manifest surface):
+
+- `command`: `https://raw.githubusercontent.com/ValoLoco/task-force-null/main/assets/operators/command.png`
+- `lead`: `https://raw.githubusercontent.com/ValoLoco/task-force-null/main/assets/operators/lead.png`
+- `recon`: `https://raw.githubusercontent.com/ValoLoco/task-force-null/main/assets/operators/recon.png`
+- `builder`: `https://raw.githubusercontent.com/ValoLoco/task-force-null/main/assets/operators/builder.png`
+- `medic-qa`: `https://raw.githubusercontent.com/ValoLoco/task-force-null/main/assets/operators/medic-qa.png`
+- `comms`: `https://raw.githubusercontent.com/ValoLoco/task-force-null/main/assets/operators/comms.png`
 
 ## Doctrine and operators
 
