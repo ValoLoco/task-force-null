@@ -350,7 +350,7 @@ main {
 </style>
 </head>
 <body>
-<div class="app-shell">
+<div class="app-shell" id="tfn-toc-dashboard">
 <header>
   <div class="hdr-left">
     <button type="button" class="drawer-toggle" id="drawer-toggle" aria-label="Open menu" aria-expanded="false">

@@ -26,6 +26,7 @@ Commands:
   info <repo-id>          Show detailed info for a repository
   sync [repo-id]          Sync a specific repository (or all if omitted)
   paths <repo-id>         Show local paths for a repository
+  status                  Show sync status of all repositories
 
 Repositories indexed:
   ecc                     affaan-m/ECC (72 agents, 328 skills, 99 commands)
@@ -296,15 +297,15 @@ show_paths() {
   local repo_id="${1:-}"
   [[ -n "$repo_id" ]] || { warn "Repository ID required"; exit 1; }
   [[ -f "$CATALOG_FILE" ]] || { warn "Catalog not found. Run: $0 init"; exit 1; }
-  
+
   local local_dir
   local_dir=$(jq -r --arg id "$repo_id" '.repositories[$id].local_dir' "$CATALOG_FILE")
   local skills_dir
   skills_dir=$(jq -r --arg id "$repo_id" '.repositories[$id].skills_dir' "$CATALOG_FILE")
-  
+
   local base="${ARMORY_DIR}/${local_dir}"
   local skills="${base}/${skills_dir}"
-  
+
   echo "Repository: $repo_id"
   echo "Base path:  $base"
   echo "Skills dir: $skills"
@@ -313,11 +314,44 @@ show_paths() {
   [[ -d "$skills" ]] && find "$skills" -maxdepth 2 -type f | head -30 || echo "  (not synced yet)"
 }
 
+show_status() {
+  [[ -f "$CATALOG_FILE" ]] || { warn "Catalog not found. Run: $0 init"; exit 1; }
+
+  local total_skills=0
+  local total_repos=0
+  local synced_repos=0
+
+  echo "Armory Catalog Status"
+  echo "====================="
+  echo ""
+
+  for repo in ecc founder-playbook astryx modern-web-guidance mattpocock-skills artex boring-marketing; do
+    local local_dir
+    local_dir=$(jq -r --arg id "$repo" '.repositories[$id].local_dir' "$CATALOG_FILE")
+    local skill_count
+    skill_count=$(jq -r --arg id "$repo" '.repositories[$id].skill_count' "$CATALOG_FILE")
+    local dest="${ARMORY_DIR}/${local_dir}"
+
+    total_repos=$((total_repos + 1))
+    total_skills=$((total_skills + skill_count))
+
+    if [[ -d "$dest/.git" ]]; then
+      synced_repos=$((synced_repos + 1))
+      echo "  [SYNCED]  $repo  ($skill_count skills)  -> $dest"
+    else
+      echo "  [NOT SYNCED]  $repo  ($skill_count skills)  -> $dest (not yet cloned)"
+    fi
+  done
+
+  echo ""
+  echo "Summary: $synced_repos/$total_repos synced, $total_skills total skills"
+}
+
 main() {
   local cmd="${1:-}"
   [[ -n "$cmd" ]] || usage
   shift
-  
+
   case "$cmd" in
     init) init_catalog ;;
     list) list_repos ;;
@@ -325,6 +359,7 @@ main() {
     info) repo_info "$@" ;;
     sync) sync_repo "$@" ;;
     paths) show_paths "$@" ;;
+    status) show_status ;;
     *) warn "Unknown command: $cmd"; usage ;;
   esac
 }
