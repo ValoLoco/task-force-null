@@ -61,23 +61,33 @@ get_current_version() {
 }
 
 get_latest_version() {
-  # Try to get latest tag from GitHub
+  # Fetch all tags and find latest semantic version tag (vX.Y.Z)
   local latest
+  if git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$REPO_ROOT" fetch origin --tags >/dev/null 2>&1 || true
+    latest=$(git -C "$REPO_ROOT" tag -l "v[0-9]*.[0-9]*.[0-9]*" --sort=-v:refname 2>/dev/null | head -1)
+    if [[ -n "$latest" ]]; then
+      echo "$latest"
+      return 0
+    fi
+  fi
+
+  # Fallback: GitHub API releases
   latest=$(curl -s --max-time 10 "${GITHUB_API}/releases/latest" 2>/dev/null | \
     grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
   if [[ -n "$latest" ]]; then
     echo "$latest"
     return 0
   fi
-  
-  # Fallback: get latest commit hash from main branch
+
+  # Fallback: latest commit hash from main branch
   latest=$(curl -s --max-time 10 "${GITHUB_API}/commits/main" 2>/dev/null | \
     grep -o '"sha": *"[^"]*"' | head -1 | cut -d'"' -f4)
   if [[ -n "$latest" ]]; then
     echo "${latest:0:7}"
     return 0
   fi
-  
+
   echo "unknown"
   return 1
 }
@@ -128,7 +138,7 @@ cmd_update() {
       git -C "$REPO_ROOT" log --oneline --no-merges -20 2>/dev/null
   fi
   
-  if [[ "$mode" == "--check" ]]; then
+  if [[ "$mode" == "--check" || "$mode" == "check" ]]; then
     echo ""
     warn "Run 'tfn update --apply' to update"
     return 2  # Update available
@@ -153,9 +163,10 @@ cmd_update() {
         stashed=true
       fi
       
-      # Pull latest
-      if git -C "$REPO_ROOT" pull origin main; then
-        ok "Repository updated to ${latest}"
+      # Checkout the release tag
+      if git -C "$REPO_ROOT" checkout "tags/${latest}" -b "tfn-update-${latest}" 2>/dev/null || \
+         git -C "$REPO_ROOT" checkout "tags/${latest}" 2>/dev/null; then
+        ok "Repository updated to tag ${latest}"
         
         # Update version file
         echo "${latest}" > "$VERSION_FILE"
@@ -163,7 +174,7 @@ cmd_update() {
         # Re-run setup if needed
         if [[ -x "${REPO_ROOT}/scripts/setup.sh" ]]; then
           log "Running setup to refresh dependencies..."
-          "${REPO_ROOT}/scripts/setup.sh" --skip-harness
+          "${REPO_ROOT}/scripts/setup.sh" --skip-llm
         fi
         
         # Restore stash if needed
@@ -175,7 +186,7 @@ cmd_update() {
         ok "Update complete! Run 'tfn doctor' to verify."
         return 0
       else
-        err "Git pull failed"
+        err "Git checkout of tag ${latest} failed"
         if [[ "$stashed" == "true" ]]; then
           git -C "$REPO_ROOT" stash pop || true
         fi
