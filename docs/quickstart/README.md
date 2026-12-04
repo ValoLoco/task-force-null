@@ -91,7 +91,6 @@ tfn brain status
 
 ## Next Steps
 
-- **[CLI Reference](./cli/tfn.md)** — All `tfn` commands
-- **[Missions](./missions/format.md)** — Mission format and marketplace
-- **[Brain Sync](./brain/sync.md)** — Fork-based sync across machines
-- **[File Structure](./reference/file-structure.md)** — Complete repo tree
+- [tfn CLI](../cli/tfn.md): command reference
+- [Brain Sync](../cli/brain-sync.md): remote sync commands
+- [Docs index](../README.md): docs that exist in this tree

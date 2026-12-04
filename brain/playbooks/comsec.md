@@ -20,4 +20,4 @@ Channel discipline and secrets hygiene. Command is the only operator who speaks 
 
 One approved channel per outbound package. Name the audience, the artifact, and the approval state in the handoff.
 
-Read with `ooda-loop.md` at session start.
+Load this playbook when contact, secrets, or channel discipline is in play.

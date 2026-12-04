@@ -21,4 +21,4 @@ SERE-style resilience when the armory, inference, or the network is down. Stay i
 
 No ECC installers or hooks. No secrets in the AAR. No external send while offline.
 
-Read with `ooda-loop.md` and `comsec.md` at session start.
+Load this playbook when armory, inference, or network is degraded.

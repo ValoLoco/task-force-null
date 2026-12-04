@@ -2225,7 +2225,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_brain_index = p_brain_sub.add_parser("index", help="Index brain files for search")
     p_brain_index.add_argument("--force", action="store_true", help="Force re-index all files")
     p_brain_index.add_argument("--incremental", action="store_true", help="Only index changed files")
-    p_brain_index.add_argument("--generate-index-md", action="store_true", help="Also update brain/index.md")
+    p_brain_index.add_argument("--generate-index-md", action="store_true", help="Generate brain/index.generated.md (on demand; not the committed stub)")
     p_brain_search = p_brain_sub.add_parser("search", help="Search indexed brain content")
     p_brain_search.add_argument("query", help="Search query")
     p_brain_search.add_argument("--top-k", type=int, default=5, help="Number of results (default: 5)")

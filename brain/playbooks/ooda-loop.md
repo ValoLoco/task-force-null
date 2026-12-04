@@ -18,4 +18,4 @@ Standing decision cycle for every operator. Run it each turn before and after me
 - Unexpected failures, flaky tools, or verify regressions.
 - Mid-mission pivots when scope or risk changes.
 
-Default playbook: read at session start with `dmaic-loop.md` and doctrine.
+Load this playbook when a task turn needs a decision cycle. Pair with `dmaic-loop.md` for recurring friction.

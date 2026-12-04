@@ -23,4 +23,4 @@ FID and UW style handoff. Document, train, and leave a capability the host team 
 
 Do not leave credentials in the package. Do not leave the squad as a hidden dependency for routine operations.
 
-Read with `handoff-protocol.md` at session start.
+Load this playbook when handing a capability to a host after stand-down.

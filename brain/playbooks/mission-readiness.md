@@ -18,4 +18,4 @@ All five checks pass, or the failure is logged with an owner. A failed check blo
 
 Lead copies `missions/_template` only when the user has named the next objective. `setup-mission` stays the bootstrap record.
 
-Read with `dmaic-loop.md` at session start.
+Load this playbook before starting real mission work.

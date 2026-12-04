@@ -23,4 +23,4 @@ Recon standard for every `intel.md` entry. An entry missing these fields is inco
 
 Recon sends the package to Lead: findings, risks, open questions, recon-complete yes or no.
 
-Read with `handoff-protocol.md` at session start.
+Load this playbook when writing or reviewing an `intel.md` entry.

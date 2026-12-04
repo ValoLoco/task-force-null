@@ -186,6 +186,11 @@ check_skills_mirror_profiles() {
   return 0
 }
 
+
+check_skills_generated() {
+  python3 "${REPO_ROOT}/scripts/generate-tfn-skills.py" --check
+}
+
 echo "test_prose_rules: repo=${REPO_ROOT}"
 
 check_standing_citations && pass "standing doctrine citations exist" || fail "standing doctrine citations exist"
@@ -193,6 +198,7 @@ check_profiles_domain_agnostic && pass "profiles are domain-agnostic" || fail "p
 check_mission_template_kit && pass "mission template kit is complete" || fail "mission template kit is complete"
 check_toc_config_keys && pass "toc-config required keys" || fail "toc-config required keys"
 check_skills_mirror_profiles && pass "pi-package skills mirror six profiles" || fail "pi-package skills mirror six profiles"
+check_skills_generated && pass "generated skills match profiles" || fail "generated skills match profiles"
 
 if [[ "$FAILURES" -gt 0 ]]; then
   echo "test_prose_rules: ${FAILURES} check(s) failed" >&2

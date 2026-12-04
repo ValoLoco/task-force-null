@@ -32,4 +32,4 @@ Fix: <what changed, path or command>
 
 Command promotes to `brain/playbooks/<name>.md` only after **two** AARs cite the same **Fix** for the same **Friction** class (`brain/doctrine.md` Rule-of-Two).
 
-Default playbook: read at session start with `ooda-loop.md` and doctrine.
+Load this playbook when recurring friction needs a DMAIC cycle. Pair with `ooda-loop.md` for a single task turn.

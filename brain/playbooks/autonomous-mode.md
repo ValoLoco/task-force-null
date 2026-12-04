@@ -24,4 +24,4 @@ Standing loop for Command when `AUTONOMOUS_MODE=true` in `brain/toc-config.md` a
 
 Command owns the schedule. Other operators do not install cron.
 
-Read with `ooda-loop.md` and `dmaic-loop.md` at session start.
+Load this playbook when `AUTONOMOUS_MODE=true`.

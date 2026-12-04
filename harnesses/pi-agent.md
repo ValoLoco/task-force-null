@@ -53,7 +53,7 @@ command -v pi && pi --version
 
 1. Run `./scripts/setup.sh` (or `scripts\setup.ps1` on Windows) and select **Pi** when prompted, or run `curl -fsSL https://pi.dev/install.sh | sh` (or `install.ps1`) then `pi install npm:pi-agents` manually.
 2. Point the Pi workspace or project root at this repository (`REPO_ROOT`).
-3. Load `AGENTS.md`, `brain/playbooks/`, `profiles/`, and the active `missions/<slug>/` folder.
+3. Load `AGENTS.md`, the operator profile, and the active `missions/<slug>/` folder. Load a playbook under `brain/playbooks/` only when the task needs it.
 4. ECC: read-only from `armory/ecc/`; never run ECC installers or hooks.
 
 Re-run setup to refresh armory and models without wiping saved `.env` keys.

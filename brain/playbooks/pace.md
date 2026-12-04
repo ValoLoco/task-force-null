@@ -86,4 +86,4 @@ Triggers: 2 failed completions on P; MCP inference errors; budget cap; local ser
 
 Triggers: TOC process down; web UI unreachable; chat API errors.
 
-Read at session start with `degraded-operations.md` and `mission-readiness.md`.
+Load this playbook when setting or switching a PACE plan. Pair with `degraded-operations.md` and `mission-readiness.md` as needed.

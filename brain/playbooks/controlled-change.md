@@ -21,4 +21,4 @@ Bounded edits and rollbacks. Every destructive or cross-module action states a b
 
 Read-only ECC skill names, when needed: `change-impact`, `safety-guard`. Cite the name. Do not copy the skill into this repo.
 
-Read with `ooda-loop.md` at session start.
+Load this playbook before a destructive or cross-module edit.

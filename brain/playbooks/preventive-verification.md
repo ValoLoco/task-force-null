@@ -22,4 +22,4 @@ Read-only ECC skill names, when the host armory is up: `verification-loop`, `pro
 
 Pass or fail goes on `board.md`. Meaningful failures get an AAR via `scripts/aar.sh`.
 
-Read with `dmaic-loop.md` at session start.
+Load this playbook before merge or release verification.

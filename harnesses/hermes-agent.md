@@ -27,7 +27,7 @@ command -v hermes && hermes --version
 
 1. Run `./scripts/setup.sh` from this repo root and select **Hermes** when prompted (`--install-harness hermes` in non-interactive runs).
 2. Point the Hermes workspace or project root at this repository (`REPO_ROOT`).
-3. Load `AGENTS.md`, `brain/playbooks/`, `profiles/`, and the active `missions/<slug>/` folder.
+3. Load `AGENTS.md`, the operator profile, and the active `missions/<slug>/` folder. Load a playbook under `brain/playbooks/` only when the task needs it.
 4. Do not run ECC installers from `armory/ecc/`; use vendored ECC read-only.
 
 Re-run `setup.sh` safely: it refreshes armory, models, and mission files without wiping `.env` keys.

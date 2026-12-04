@@ -393,8 +393,8 @@ def search(query: str, top_k: int = DEFAULT_TOP_K) -> list[dict]:
 
 
 def generate_index_md() -> None:
-    """Generate brain/index.md with discovered links and related frontmatter."""
-    BRAIN_INDEX = BRAIN_DIR / "index.md"
+    """Generate brain/index.generated.md with discovered links. The committed stub is brain/index.md."""
+    BRAIN_INDEX = BRAIN_DIR / "index.generated.md"
 
     # Load manifest
     manifest = load_manifest()
@@ -447,7 +447,7 @@ def generate_index_md() -> None:
         lines.append(f"| `{entry['path']}` | {entry['title']} | {' | '.join(related_links)} |")
 
     lines.append("")
-    lines.append("**Read order for new deployment:** `doctrine.md`, then `AGENTS.md`, then `toc-config.md`, then the playbooks, then active `missions/<slug>/mission.md`, `intel.md`, and `board.md`.")
+    lines.append("**Read order for a new session:** `AGENTS.md`, then `brain/doctrine.md`, then the operator profile, then the active mission files. Load a playbook only when the task needs it.")
     lines.append("")
     lines.append("**Write policy:** Operators append AARs; Lead proposes playbook drafts; Command promotes after Rule-of-Two (squad-native content only).")
     lines.append("")
@@ -461,12 +461,18 @@ def generate_index_md() -> None:
             f.write(content)
         print(f"Updated: {BRAIN_INDEX}")
     else:
-        print("brain/index.md is up to date.")
+        print("brain/index.generated.md is up to date.")
 
 
 def cmd_index(args) -> int:
     """Handle the brain index command."""
     force = getattr(args, "force", False)
+
+    generate_only = args.generate_index_md and not force and not args.incremental
+    if generate_only:
+        print("Generating brain/index.generated.md...")
+        generate_index_md()
+        return 0
 
     if args.incremental:
         print("Running incremental indexing...")
@@ -476,7 +482,7 @@ def cmd_index(args) -> int:
         result = index_files(force=force)
 
     if args.generate_index_md:
-        print("Generating brain/index.md...")
+        print("Generating brain/index.generated.md...")
         generate_index_md()
 
     return 0
@@ -523,7 +529,7 @@ def main() -> None:
     )
     index_parser.add_argument(
         "--generate-index-md", action="store_true",
-        help="Also generate/update brain/index.md"
+        help="Generate brain/index.generated.md (on demand; not the committed stub)"
     )
     index_parser.set_defaults(func=cmd_index)
 
