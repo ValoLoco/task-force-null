@@ -30,3 +30,8 @@ Format per entry (also used by `scripts/aar.sh`):
 - Outcome: All 8 security verification tasks completed; no secrets found in git history; .gitignore updated; security.md documented; push/pull round-trip verified
 - Friction: No brain sync CLI script exists as standalone; brain sync logic lives in tfn.py
 - Fix: Verified directly via git push/pull cycle against /tmp/tfn-brain-test remote
+
+## 2026-12-08T21:12:38Z | mission:operator-badge-sync
+- Outcome: Operator badges synced to README and Mission Control website; recon badge made transparent; core PR #24 and website PR #1 closed as superseded; PRs #21/#22 left open for separate rebase/review.
+- Friction: No dedicated mission slug or board card existed for this task, so Command executed the integration directly instead of dispatching Lead/Builder/Medic-QA/Comms; the first em-dash sweep missed prose headings and needed a second pass; PRs #21/#22 are stacked on an older base and would regress current scripts if merged wholesale.
+- Fix: Committed badge/README/website changes and this AAR to main; verified recon badge RGBA transparency (corner alpha 0, center alpha 255), no new tsc errors in touched website files, and em-dash scan clean on edited prose; #21/#22 need a separate rebase/review before any merge.
