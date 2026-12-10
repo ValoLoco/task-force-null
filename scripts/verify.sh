@@ -156,6 +156,13 @@ check_setup_dry_run() {
   echo "$out" | grep -q '\[dry-run\]'
 }
 
+check_workflows_yaml() {
+  if ! python3 -c "import yaml" 2>/dev/null; then
+    python3 -m pip install --quiet pyyaml
+  fi
+  python3 "${REPO_ROOT}/scripts/ci/check_workflows_yaml.py"
+}
+
 check_no_em_dashes() {
   local hits emdash
   emdash="$(printf '\\342\\200\\224')"
@@ -202,6 +209,7 @@ fi
 
 run_check "scripts/*.sh executable and bash -n" check_shell_scripts
 run_check "router.py py_compile and --test" check_router
+run_check "GitHub workflow YAML parses" check_workflows_yaml
 run_check "toc python modules py_compile" check_toc_python
 run_check "test_op_log.sh" "${REPO_ROOT}/scripts/test_op_log.sh"
 run_check "test_detect_models.sh" "${REPO_ROOT}/scripts/test_detect_models.sh"
