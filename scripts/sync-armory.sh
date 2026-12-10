@@ -8,6 +8,7 @@ PINNED_FILE="${ARMORY_DIR}/PINNED_SHA"
 UPSTREAM_URL="${ECC_UPSTREAM_URL:-https://github.com/affaan-m/ECC.git}"
 UPSTREAM_BRANCH="${ECC_UPSTREAM_BRANCH:-}"
 ALLOW_OFFLINE=0
+POPULATED_VENDORED=0
 
 usage() {
   echo "Usage: $0 [--allow-offline]"
@@ -67,6 +68,9 @@ sync_existing_git_checkout() {
 }
 
 sync_from_upstream() {
+  if [[ -d "$ARMORY_DIR" ]] && [[ -n "$(ls -A "$ARMORY_DIR" 2>/dev/null)" ]] && [[ ! -d "${ARMORY_DIR}/.git" ]]; then
+    POPULATED_VENDORED=1
+  fi
   if [[ -d "${ARMORY_DIR}/.git" ]]; then
     sync_existing_git_checkout
     return $?
@@ -103,6 +107,9 @@ if sync_from_upstream; then
 fi
 
 if [[ "$ALLOW_OFFLINE" -eq 1 ]]; then
+  if [[ "$POPULATED_VENDORED" -eq 1 ]]; then
+    echo "::warning::armory/ecc is a populated vendored tree; upstream was not reachable and content was not updated"
+  fi
   echo "sync-armory: upstream unreachable; keeping local armory/ecc (offline mode)"
   echo "sync-armory: local PINNED_SHA=$(current_pinned)"
   exit 0

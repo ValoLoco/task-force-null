@@ -15,26 +15,42 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures" / "grype-report-minimal.j
 
 class ParseCveReportCountsTests(unittest.TestCase):
     def test_fixture_counts_title_and_lower_case(self) -> None:
-        critical, high, total = parse_report(FIXTURE)
-        self.assertEqual(critical, 2)
+        critical, high, medium, total = parse_report(FIXTURE)
+        self.assertEqual(critical, 0)
         self.assertEqual(high, 2)
-        self.assertEqual(total, 6)
+        self.assertEqual(medium, 3)
+        self.assertEqual(total, 5)
 
     def test_count_severities_uppercase_variants(self) -> None:
         matches = [
             {"vulnerability": {"severity": "CRITICAL"}},
             {"vulnerability": {"severity": "HIGH"}},
         ]
-        critical, high, total = count_severities(matches)
-        self.assertEqual((critical, high, total), (1, 1, 2))
+        critical, high, medium, total = count_severities(matches)
+        self.assertEqual((critical, high, medium, total), (1, 1, 0, 2))
 
     def test_count_severities_lowercase_variants(self) -> None:
         matches = [
             {"vulnerability": {"severity": "critical"}},
             {"vulnerability": {"severity": "high"}},
         ]
-        critical, high, total = count_severities(matches)
-        self.assertEqual((critical, high, total), (1, 1, 2))
+        critical, high, medium, total = count_severities(matches)
+        self.assertEqual((critical, high, medium, total), (1, 1, 0, 2))
+
+    def test_garbage_json_raises(self) -> None:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as handle:
+            handle.write("not-json")
+            path = Path(handle.name)
+        try:
+            with self.assertRaises(ValueError):
+                parse_report(path)
+        finally:
+            path.unlink(missing_ok=True)
+
+    def test_missing_file_raises(self) -> None:
+        path = Path("/tmp/tfn-nonexistent-grype-report.json")
+        with self.assertRaises(ValueError):
+            parse_report(path)
 
     def test_round_trip_json_file(self) -> None:
         payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -42,7 +58,7 @@ class ParseCveReportCountsTests(unittest.TestCase):
             json.dump(payload, handle)
             path = Path(handle.name)
         try:
-            self.assertEqual(parse_report(path), (2, 2, 6))
+            self.assertEqual(parse_report(path), (0, 2, 3, 5))
         finally:
             path.unlink(missing_ok=True)
 

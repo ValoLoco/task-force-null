@@ -46,6 +46,7 @@ jobs:
     outputs:
       critical-count: ${{ steps.parse.outputs.critical }}
       high-count: ${{ steps.parse.outputs.high }}
+      medium-count: ${{ steps.parse.outputs.medium }}
       total-count: ${{ steps.parse.outputs.total }}
     steps:
       - name: Checkout repository
@@ -62,19 +63,7 @@ jobs:
         uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
       - name: Scan SBOM for CVEs
         id: parse
-        run: |
-          set +e
-          ${{ steps.grype.outputs.cmd }} sbom:sbom.json --fail-on medium -o json > cve-report.json
-          grype_status=$?
-          set -e
-          if [[ "$grype_status" -eq 2 ]]; then
-            echo "Grype reported medium-or-higher findings (exit 2); continuing to publish counts."
-          elif [[ "$grype_status" -ne 0 ]]; then
-            exit "$grype_status"
-          fi
-          while IFS= read -r line; do
-            echo "$line" >> "$GITHUB_OUTPUT"
-          done < <(python3 scripts/ci/parse_cve_report_counts.py cve-report.json)
+        run: bash scripts/ci/run_grype_sbom_scan.sh "${{ steps.grype.outputs.cmd }}" sbom.json cve-report.json
       - name: Upload CVE report
         uses: actions/upload-artifact@v4
         with:
@@ -92,6 +81,7 @@ jobs:
       - name: Run TruffleHog
         uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
+          version: "3.99.9"
           extra_args: --json
       - name: Run GitLeaks
         if: env.GITLEAKS_LICENSE != ''
@@ -101,7 +91,7 @@ jobs:
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
       - name: Skip GitLeaks (no license)
         if: env.GITLEAKS_LICENSE == ''
-        run: echo "Skipping GitLeaks because GITLEAKS_LICENSE is not configured."
+        run: echo "::notice::Skipping GitLeaks because GITLEAKS_LICENSE is not configured."
 
   license:
     name: License Compliance
@@ -119,7 +109,7 @@ jobs:
           run-tests: true
       - name: Skip FOSSA (no API key)
         if: env.FOSSA_API_KEY == ''
-        run: echo "Skipping FOSSA because FOSSA_API_KEY is not configured."
+        run: echo "::notice::Skipping FOSSA because FOSSA_API_KEY is not configured."
 
   armory-scan:
     name: Armory Security Scan
@@ -168,46 +158,74 @@ jobs:
           path: .
       - name: Generate Security Scan Report
         id: gen
+        env:
+          FOSSA_API_KEY: ${{ secrets.FOSSA_API_KEY }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
         run: |
           critical=${{ needs.cve.outputs.critical-count }}
           high=${{ needs.cve.outputs.high-count }}
+          medium=${{ needs.cve.outputs.medium-count }}
           total=${{ needs.cve.outputs.total-count }}
           date=$(date -u +"%Y-%m-%d")
-          status="pass"
-          if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
-            status="fail"
+          status=$(bash scripts/ci/eval_security_scan_status.sh "$critical" "$high" "$medium" "$total")
+          if [ "$status" = "error" ]; then
+            echo "::error::CVE counts from upstream job are missing or invalid"
+            exit 1
+          fi
+          if [ -z "${FOSSA_API_KEY:-}" ]; then
+            fossa_line="Skipped (FOSSA_API_KEY not configured)"
+          else
+            fossa_line="Generated via FOSSA"
+          fi
+          if [ -z "${GITLEAKS_LICENSE:-}" ]; then
+            secrets_line="TruffleHog only (GitLeaks skipped, no GITLEAKS_LICENSE)"
+          else
+            secrets_line="Generated via TruffleHog and GitLeaks"
           fi
           {
-            echo "# Security Scan Report"
-            echo ""
+            echo '# Security Scan Report'
+            echo ''
             echo "**Date:** $date"
             echo "**Status:** $status"
-            echo ""
+            echo ''
             echo "- Critical vulnerabilities: $critical"
             echo "- High vulnerabilities: $high"
-            echo ""
-            echo "## SBOM"
-            echo "Generated via Syft (full repository)"
-            echo ""
-            echo "## CVE Findings"
+            echo "- Medium vulnerabilities: $medium"
+            echo ''
+            echo '## SBOM'
+            echo 'Generated via Syft (full repository)'
+            echo ''
+            echo '## CVE Findings'
             echo "Total vulnerabilities scanned: $total"
-            echo ""
-            echo "## Secret Findings"
-            echo "Generated via TruffleHog and GitLeaks"
-            echo ""
-            echo "## License Compliance"
-            echo "Generated via FOSSA"
-            echo ""
-            echo "## Armory Scan"
-            echo "All 7 armory repositories scanned"
-            echo ""
-            echo "## Remediation"
+            echo ''
+            echo '## Secret Findings'
+            echo "$secrets_line"
+            echo ''
+            echo '## License Compliance'
+            echo "$fossa_line"
+            echo ''
+            echo '## Armory Scan'
+            echo 'All 7 armory repositories scanned'
+            echo ''
+            echo '## Remediation'
           } > SECURITY_SCAN_REPORT.md
-          if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
+          if [ "$status" = "fail" ]; then
             echo "⚠️ CRITICAL or HIGH vulnerabilities detected - remediation required" >> SECURITY_SCAN_REPORT.md
           else
             echo "✅ No CRITICAL or HIGH vulnerabilities found" >> SECURITY_SCAN_REPORT.md
           fi
+          {
+            echo "## Security scan summary"
+            echo ""
+            echo "| Metric | Value |"
+            echo "| --- | ---: |"
+            echo "| Critical | $critical |"
+            echo "| High | $high |"
+            echo "| Medium | $medium |"
+            echo "| Total matches | $total |"
+            echo "| Status | $status |"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
           echo "status=$status" >> $GITHUB_OUTPUT
           echo "critical-count=$critical" >> $GITHUB_OUTPUT
           echo "high-count=$high" >> $GITHUB_OUTPUT
@@ -251,28 +269,26 @@ jobs:
     name: Release Gate
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: report
+    needs: [cve, report]
     steps:
-      - name: Check scan status
-        run: |
-          status=${{ needs.report.outputs.status }}
-          critical=${{ needs.report.outputs.critical-count }}
-          high=${{ needs.report.outputs.high-count }}
-          echo "Status: $status, Critical: $critical, High: $high"
-          if [ "$status" = "fail" ]; then
-            echo "::error::Security scan failed - CRITICAL/HIGH vulnerabilities detected"
-            exit 1
-          fi
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Check scan status (release gate)
+        env:
+          REPORT_STATUS: ${{ needs.report.outputs.status }}
+          CRITICAL: ${{ needs.report.outputs.critical-count }}
+          HIGH: ${{ needs.report.outputs.high-count }}
+          REPORT_JOB_RESULT: ${{ needs.report.result }}
+          CVE_JOB_RESULT: ${{ needs.cve.result }}
+        run: bash scripts/ci/release_gate_check.sh
       - name: Download security report
         uses: actions/download-artifact@v4
         with:
           name: security-scan-report
           path: .
-      - name: Ensure SECURITY_SCAN_REPORT.md exists
+      - name: Require security scan report artifact
         run: |
           if [ ! -f SECURITY_SCAN_REPORT.md ]; then
-            echo "# Security Scan Report" > SECURITY_SCAN_REPORT.md
-            echo "**Date:** $(date -u +"%Y-%m-%d")" >> SECURITY_SCAN_REPORT.md
-            echo "Status: pass" >> SECURITY_SCAN_REPORT.md
-            echo "No CRITICAL/HIGH vulnerabilities found" >> SECURITY_SCAN_REPORT.md
+            echo "::error::SECURITY_SCAN_REPORT.md missing; release blocked"
+            exit 1
           fi

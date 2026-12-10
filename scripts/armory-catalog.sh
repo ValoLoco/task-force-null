@@ -287,7 +287,8 @@ sync_single() {
   if [[ -d "$dest/.git" ]]; then
     (cd "$dest" && git fetch origin && git checkout "$branch" && git pull origin "$branch")
   elif [[ -d "$dest" ]] && [[ -n "$(ls -A "$dest" 2>/dev/null)" ]]; then
-    log "Destination already populated at $dest; skipping clone"
+    echo "::warning::Destination already populated at $dest; vendored tree was not updated (skipped clone)"
+    return 0
   else
     mkdir -p "$(dirname "$dest")"
     git clone --depth 1 --branch "$branch" "$url" "$dest"
