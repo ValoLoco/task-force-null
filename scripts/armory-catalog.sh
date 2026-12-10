@@ -241,10 +241,14 @@ search_skills() {
     local skills_dir="${ARMORY_DIR}/${REPO_LOCAL_DIR[$repo]}/${REPO_SKILLS_DIR[$repo]}"
     if [[ -d "$skills_dir" ]]; then
       log "Searching local $repo skills..."
-      find "$skills_dir" -type f \( -name "*.md" -o -name "SKILL.md" -o -name "*.tsx" -o -name "*.go" \) 2>/dev/null | \
-        xargs grep -l -i "$query" 2>/dev/null | head -10 | while read -r file; do
-        echo "  [$repo] $file"
-      done
+      local hits=0
+      while IFS= read -r -d '' file; do
+        [[ "$hits" -ge 10 ]] && break
+        if grep -qi "$query" "$file" 2>/dev/null; then
+          echo "  [$repo] $file"
+          hits=$((hits + 1))
+        fi
+      done < <(find "$skills_dir" -type f \( -name "*.md" -o -name "SKILL.md" -o -name "*.tsx" -o -name "*.go" \) -print0 2>/dev/null)
     fi
   done
 }
