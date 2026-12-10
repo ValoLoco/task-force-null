@@ -166,32 +166,32 @@ jobs:
           if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
             status="fail"
           fi
-          cat > SECURITY_SCAN_REPORT.md <<EOF
-# Security Scan Report
-
-**Date:** $date
-**Status:** $status
-
-- Critical vulnerabilities: $critical
-- High vulnerabilities: $high
-
-## SBOM
-Generated via Syft (full repository)
-
-## CVE Findings
-Total vulnerabilities scanned: $total
-
-## Secret Findings
-Generated via TruffleHog and GitLeaks
-
-## License Compliance
-Generated via FOSSA
-
-## Armory Scan
-All 7 armory repositories scanned
-
-## Remediation
-EOF
+          {
+            echo "# Security Scan Report"
+            echo ""
+            echo "**Date:** $date"
+            echo "**Status:** $status"
+            echo ""
+            echo "- Critical vulnerabilities: $critical"
+            echo "- High vulnerabilities: $high"
+            echo ""
+            echo "## SBOM"
+            echo "Generated via Syft (full repository)"
+            echo ""
+            echo "## CVE Findings"
+            echo "Total vulnerabilities scanned: $total"
+            echo ""
+            echo "## Secret Findings"
+            echo "Generated via TruffleHog and GitLeaks"
+            echo ""
+            echo "## License Compliance"
+            echo "Generated via FOSSA"
+            echo ""
+            echo "## Armory Scan"
+            echo "All 7 armory repositories scanned"
+            echo ""
+            echo "## Remediation"
+          } > SECURITY_SCAN_REPORT.md
           if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
             echo "⚠️ CRITICAL or HIGH vulnerabilities detected - remediation required" >> SECURITY_SCAN_REPORT.md
           else
