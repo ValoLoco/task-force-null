@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tfn — Task Force Null unified CLI
 # Usage: tfn <command> [args]
-# Commands: deploy, mission, toc, armory, update, version, doctor, sync, models
+# Commands: deploy, mission, toc, armory, update, version, doctor, sync, models, link
 
 set -euo pipefail
 
@@ -36,6 +36,8 @@ Commands:
   armory <subcmd> [args...]    Armory catalog (list, search, info, sync)
   update [--check|--apply]     Check for updates or apply them
   version                      Show version info
+  --version, -V                Print the VERSION file
+  link [status|stop]           Hand off to tfn-link (key via TFN_LINK_KEY or stdin)
   doctor                       Health check (harness, models, armory, missions)
   sync                         Sync armory from GitHub (ECC + vendored)
   models                       Detect and list available models
@@ -365,6 +367,60 @@ cmd_armory() {
   exec "${REPO_ROOT}/scripts/armory-catalog.sh" "$@"
 }
 
+# tfn link hands off to the runner binary tfn-link.
+# Key contract, which the runner and the site must match:
+#   TFN_LINK_KEY  pairing key. Inherited by tfn-link. Never placed on argv.
+#   stdin         when TFN_LINK_KEY is empty and stdin is not a terminal, one
+#                 line is read (trailing CR and surrounding whitespace removed)
+#                 and exported as TFN_LINK_KEY. status, stop, help, and version
+#                 do not read stdin.
+#   --key / -k    refused with exit 2. Not forwarded.
+#   no tfn-link   exit 127.
+# The link action runs: tfn-link link [flags...]
+# status and stop run: tfn-link status|stop
+cmd_link() {
+  local arg sub line
+  for arg in "$@"; do
+    case "$arg" in
+      --key|-k|--key=*|-k*)
+        err "The link key must not be passed as an argument."
+        printf '%s\n' "Use TFN_LINK_KEY or stdin:" >&2
+        printf '%s\n' "  TFN_LINK_KEY=<KEY> tfn link" >&2
+        printf '%s\n' "  printf '%s' \"<KEY>\" | tfn link" >&2
+        exit 2
+        ;;
+    esac
+  done
+
+  if ! command -v tfn-link >/dev/null 2>&1; then
+    err "tfn-link is not installed (not on PATH)."
+    printf '%s\n' "Install the Task Force Null runner, then pass the pairing key with TFN_LINK_KEY or stdin:" >&2
+    printf '%s\n' "  TFN_LINK_KEY=<KEY> tfn link" >&2
+    printf '%s\n' "  printf '%s' \"<KEY>\" | tfn link" >&2
+    exit 127
+  fi
+
+  sub="${1:-}"
+  case "$sub" in
+    status|stop|link|--help|-h|--version|-V)
+      exec tfn-link "$@"
+      ;;
+  esac
+
+  if [[ -z "${TFN_LINK_KEY:-}" && ! -t 0 ]]; then
+    line=""
+    IFS= read -r line || true
+    line="${line%$'\r'}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    if [[ -n "$line" ]]; then
+      export TFN_LINK_KEY="$line"
+    fi
+  fi
+
+  exec tfn-link link "$@"
+}
+
 main() {
   local cmd="${1:-}"
   [[ -n "$cmd" ]] || usage
@@ -373,7 +429,11 @@ main() {
   case "$cmd" in
     update) cmd_update "$@" ;;
     version) cmd_version ;;
+    --version|-V)
+      printf '%s\n' "$(get_current_version)"
+      ;;
     doctor) cmd_doctor ;;
+    link) cmd_link "$@" ;;
     sync) cmd_sync ;;
     models) cmd_models "$@" ;;
     deploy) cmd_deploy "$@" ;;

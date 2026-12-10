@@ -7,10 +7,23 @@ Single command entry point: `./scripts/tfn <command> [args]`
 | Command | Description |
 |---------|-------------|
 | `tfn version` | Show version + git commit hash |
+| `tfn --version`, `tfn -V` | Print the `VERSION` file only |
 | `tfn doctor` | Health check (harness, armory, models, missions, updates) |
 | `tfn update [--check\|--apply]` | Check for / apply GitHub updates |
 | `tfn sync` | Sync armory from GitHub (ECC + vendored) |
 | `tfn verify` | Run verification suite |
+
+## Link
+
+`tfn link` hands off to `tfn-link` on `PATH`. The pairing key is the `TFN_LINK_KEY` environment variable, or one line on stdin when that variable is empty and stdin is not a terminal. `tfn` exports that line as `TFN_LINK_KEY` before it execs the runner. The key is never an argument. `--key` and `-k` exit 2. A missing `tfn-link` exits 127.
+
+| Command | Runs |
+|---------|------|
+| `tfn link` | `tfn-link link` |
+| `tfn link status` | `tfn-link status` |
+| `tfn link stop` | `tfn-link stop` |
+
+`status`, `stop`, `--help`, and `--version` do not read stdin.
 
 ## Mission Commands
 
