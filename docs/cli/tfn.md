@@ -15,15 +15,18 @@ Single command entry point: `./scripts/tfn <command> [args]`
 
 ## Link
 
-`tfn link` hands off to `tfn-link` on `PATH`. The pairing key is the `TFN_LINK_KEY` environment variable, or one line on stdin when that variable is empty and stdin is not a terminal. `tfn` exports that line as `TFN_LINK_KEY` before it execs the runner. The key is never an argument. `--key` and `-k` exit 2. A missing `tfn-link` exits 127.
+`tfn link` hands off to `tfn-link` on `PATH`. The pairing key is chosen in this order: `--key <KEY>` or `-k <KEY>` (also `--key=<KEY>` and `-k<KEY>`), then a non-empty `TFN_LINK_KEY`, then one stdin line when stdin is not a terminal. A stdin line has its trailing CR and surrounding whitespace removed. A blank line leaves the key unset.
+
+When `--key` or `-k` is present, `tfn` exports that value as `TFN_LINK_KEY` and runs `tfn-link link` with the other arguments. The key flag and the key value are not passed on argv. Stderr gets one line: `hint: set TFN_LINK_KEY instead of --key; command-line keys are visible in the process list`.
+
+`status`, `stop`, `-h`, `--help`, `-V`, and `--version` do not read stdin. A missing `tfn-link` exits 127.
 
 | Command | Runs |
 |---------|------|
 | `tfn link` | `tfn-link link` |
+| `tfn link --key <KEY>` | `tfn-link link` with `TFN_LINK_KEY` set |
 | `tfn link status` | `tfn-link status` |
 | `tfn link stop` | `tfn-link stop` |
-
-`status`, `stop`, `--help`, and `--version` do not read stdin.
 
 ## Mission Commands
 

@@ -105,16 +105,23 @@ run_ok() {
     >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
 }
 
-refuse_key() {
-  local flag="$1"
-  reset_rec
-  rc=0
-  err="$(PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link "$flag" tfn_secret </dev/null 2>&1)" || rc=$?
-  [[ "$rc" -eq 2 ]] || fail "argv key ${flag} exit ${rc}: ${err}"
-  [[ ! -e "${REC}/argv" ]] || fail "argv key ${flag} still exec'd tfn-link"
-  printf '%s\n' "$err" | grep -q "TFN_LINK_KEY" || fail "argv key ${flag} missing hint"
-  if printf '%s\n' "$err" | grep -q "tfn_secret"; then
-    fail "argv key ${flag} leaked the key into the error"
+KEY_HINT='hint: set TFN_LINK_KEY instead of --key; command-line keys are visible in the process list'
+
+assert_hint() {
+  assert_eq "$1 hint" "$(cat "${WORKDIR}/stderr")" "$KEY_HINT"
+}
+
+assert_no_hint() {
+  [[ ! -s "${WORKDIR}/stderr" ]] || fail "$1 printed stderr: $(cat "${WORKDIR}/stderr")"
+}
+
+assert_key_off_argv() {
+  local secret="$1"
+  if argv_text | grep -F -x -e '--key' -e '-k' >/dev/null; then
+    fail "key flag still on argv: $(argv_text)"
+  fi
+  if argv_text | grep -F -- "$secret" >/dev/null; then
+    fail "key value leaked onto argv: $(argv_text)"
   fi
 }
 
@@ -145,9 +152,8 @@ assert_eq "help key" "$(key_state)" "unset"
 TFN_LINK_KEY="tfn_fromenv" run_ok link --foreground --relay-url "http://127.0.0.1:9" </dev/null
 assert_eq "env argv" "$(argv_text)" $'link\n--foreground\n--relay-url\nhttp://127.0.0.1:9'
 assert_eq "env key" "$(key_value)" "tfn_fromenv"
-if argv_text | grep -q "tfn_fromenv"; then
-  fail "TFN_LINK_KEY leaked onto argv"
-fi
+assert_key_off_argv "tfn_fromenv"
+assert_no_hint "env"
 
 reset_rec
 printf 'tfn_fromstdin\n' | PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link \
@@ -155,9 +161,8 @@ printf 'tfn_fromstdin\n' | PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$T
 assert_eq "stdin argv" "$(argv_text)" "link"
 assert_eq "stdin key" "$(key_value)" "tfn_fromstdin"
 [[ ! -s "${REC}/stdin" ]] || fail "stdin key was also left for the runner"
-if argv_text | grep -q "tfn_fromstdin"; then
-  fail "stdin key leaked onto argv"
-fi
+assert_key_off_argv "tfn_fromstdin"
+assert_no_hint "stdin"
 
 reset_rec
 printf 'tfn_cr\r\n' | PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link \
@@ -190,29 +195,96 @@ printf 'tfn_fromstdin\nextra\n' | TFN_LINK_KEY="tfn_fromenv" PATH="${BIN}:${BASE
   >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
 assert_eq "env wins" "$(key_value)" "tfn_fromenv"
 assert_eq "env leaves stdin" "$(cat "${REC}/stdin")" $'tfn_fromstdin\nextra'
+assert_no_hint "env over stdin"
 
-refuse_key "--key"
 reset_rec
+printf 'tfn_fromstdin\n' | TFN_LINK_KEY="" PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link \
+  >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "empty env falls through" "$(key_value)" "tfn_fromstdin"
+
+reset_rec
+PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link --key tfn_fromflag --foreground \
+  </dev/null >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "--key argv" "$(argv_text)" $'link\n--foreground'
+assert_eq "--key value" "$(key_value)" "tfn_fromflag"
+assert_key_off_argv "tfn_fromflag"
+assert_hint "--key"
+
+reset_rec
+PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link -k tfn_fromk --relay-url "http://127.0.0.1:9" \
+  </dev/null >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "-k argv" "$(argv_text)" $'link\n--relay-url\nhttp://127.0.0.1:9'
+assert_eq "-k value" "$(key_value)" "tfn_fromk"
+assert_key_off_argv "tfn_fromk"
+assert_hint "-k"
+
+reset_rec
+PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link --key=tfn_eq \
+  </dev/null >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "--key= argv" "$(argv_text)" "link"
+assert_eq "--key= value" "$(key_value)" "tfn_eq"
+assert_key_off_argv "tfn_eq"
+assert_hint "--key="
+
+reset_rec
+PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link -ktfn_attached \
+  </dev/null >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "-kVALUE argv" "$(argv_text)" "link"
+assert_eq "-kVALUE value" "$(key_value)" "tfn_attached"
+assert_key_off_argv "tfn_attached"
+assert_hint "-kVALUE"
+
+reset_rec
+printf 'tfn_fromstdin\n' | TFN_LINK_KEY="tfn_fromenv" PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link --key tfn_fromflag \
+  >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "--key beats env and stdin" "$(key_value)" "tfn_fromflag"
+assert_eq "--key leaves stdin" "$(cat "${REC}/stdin")" "tfn_fromstdin"
+assert_eq "--key beats argv" "$(argv_text)" "link"
+assert_key_off_argv "tfn_fromflag"
+assert_key_off_argv "tfn_fromenv"
+assert_key_off_argv "tfn_fromstdin"
+assert_hint "--key over env"
+
+reset_rec
+printf 'tfn_fromstdin\n' | TFN_LINK_KEY="tfn_fromenv" PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link -k tfn_fromk \
+  >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "-k beats env and stdin" "$(key_value)" "tfn_fromk"
+assert_eq "-k leaves stdin" "$(cat "${REC}/stdin")" "tfn_fromstdin"
+assert_key_off_argv "tfn_fromk"
+assert_hint "-k over env"
+
+reset_rec
+printf 'tfn_fromstdin\n' | PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link status --key tfn_secret \
+  >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "status --key argv" "$(argv_text)" $'link\nstatus'
+assert_eq "status --key value" "$(key_value)" "tfn_secret"
+assert_eq "status --key leaves stdin" "$(cat "${REC}/stdin")" "tfn_fromstdin"
+assert_key_off_argv "tfn_secret"
+assert_hint "status --key"
+
+for flag in -h --version -V; do
+  reset_rec
+  printf 'tfn_flagstdin\n' | PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link "$flag" \
+    >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+  assert_eq "${flag} argv" "$(argv_text)" "$flag"
+  assert_eq "${flag} key" "$(key_state)" "unset"
+  assert_eq "${flag} stdin" "$(cat "${REC}/stdin")" "tfn_flagstdin"
+done
+
+reset_rec
+printf 'not-a-key\n' | PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link stop \
+  >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "stop stdin argv" "$(argv_text)" "stop"
+assert_eq "stop stdin key" "$(key_state)" "unset"
+assert_eq "stop leftover stdin" "$(cat "${REC}/stdin")" "not-a-key"
+
 rc=0
-err="$(PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link --key=tfn_secret </dev/null 2>&1)" || rc=$?
-[[ "$rc" -eq 2 ]] || fail "--key= exit ${rc}: ${err}"
-[[ ! -e "${REC}/argv" ]] || fail "--key= still exec'd"
-if printf '%s\n' "$err" | grep -q "tfn_secret"; then
-  fail "--key= leaked the key into the error"
+err="$(PATH="$BASE_PATH" "$TFN" link --key tfn_secret </dev/null 2>&1)" || rc=$?
+[[ "$rc" -eq 127 ]] || fail "missing tfn-link with --key exit ${rc}: ${err}"
+printf '%s\n' "$err" | grep -qx "$KEY_HINT" || fail "missing tfn-link with --key omitted the hint"
+if printf '%s\n' "$err" | grep -F -- "tfn_secret" >/dev/null; then
+  fail "missing tfn-link with --key leaked the key"
 fi
-
-refuse_key "-k"
-reset_rec
-rc=0
-err="$(PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link -ktfn_secret </dev/null 2>&1)" || rc=$?
-[[ "$rc" -eq 2 ]] || fail "-kVALUE exit ${rc}: ${err}"
-[[ ! -e "${REC}/argv" ]] || fail "-kVALUE still exec'd"
-
-reset_rec
-rc=0
-err="$(PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link status --key tfn_secret </dev/null 2>&1)" || rc=$?
-[[ "$rc" -eq 2 ]] || fail "status --key exit ${rc}"
-[[ ! -e "${REC}/argv" ]] || fail "status --key still exec'd"
 
 # A terminal stdin must not block waiting for a key.
 python3 - "$ROOT" "$BIN" "$REC" <<'PY'

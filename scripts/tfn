@@ -37,7 +37,7 @@ Commands:
   update [--check|--apply]     Check for updates or apply them
   version                      Show version info
   --version, -V                Print the VERSION file
-  link [status|stop]           Hand off to tfn-link (key via TFN_LINK_KEY or stdin)
+  link [status|stop]           Hand off to tfn-link (--key, TFN_LINK_KEY, or stdin)
   doctor                       Health check (harness, models, armory, missions)
   sync                         Sync armory from GitHub (ECC + vendored)
   models                       Detect and list available models
@@ -368,42 +368,94 @@ cmd_armory() {
 }
 
 # tfn link hands off to the runner binary tfn-link.
-# Key contract, which the runner and the site must match:
-#   TFN_LINK_KEY  pairing key. Inherited by tfn-link. Never placed on argv.
-#   stdin         when TFN_LINK_KEY is empty and stdin is not a terminal, one
-#                 line is read (trailing CR and surrounding whitespace removed)
-#                 and exported as TFN_LINK_KEY. status, stop, help, and version
-#                 do not read stdin.
-#   --key / -k    refused with exit 2. Not forwarded.
-#   no tfn-link   exit 127.
-# The link action runs: tfn-link link [flags...]
-# status and stop run: tfn-link status|stop
+# Key contract, which the runner and the site must match. Precedence:
+#   1. --key <KEY> or -k <KEY> (also --key=<KEY> and -k<KEY>)
+#   2. a non-empty TFN_LINK_KEY
+#   3. one stdin line when stdin is not a terminal (trailing CR and
+#      surrounding whitespace removed; a blank line leaves the key unset)
+# --key / -k are exported as TFN_LINK_KEY and removed from argv. The runner
+# is then started as: tfn-link link [remaining flags...]
+# status, stop, -h/--help, and -V/--version do not read stdin.
+# A missing tfn-link exits 127.
 cmd_link() {
-  local arg sub line
-  for arg in "$@"; do
+  local arg key_from_flag="" saw_key=0 i=0 sub line
+  local -a incoming rest
+  incoming=("$@")
+  rest=()
+
+  while [[ $i -lt ${#incoming[@]} ]]; do
+    arg="${incoming[$i]}"
     case "$arg" in
-      --key|-k|--key=*|-k*)
-        err "The link key must not be passed as an argument."
-        printf '%s\n' "Use TFN_LINK_KEY or stdin:" >&2
-        printf '%s\n' "  TFN_LINK_KEY=<KEY> tfn link" >&2
-        printf '%s\n' "  printf '%s' \"<KEY>\" | tfn link" >&2
-        exit 2
+      --key)
+        saw_key=1
+        i=$((i + 1))
+        if [[ $i -ge ${#incoming[@]} ]]; then
+          err "--key requires a value."
+          exit 2
+        fi
+        if [[ -z "$key_from_flag" ]]; then
+          key_from_flag="${incoming[$i]}"
+        fi
+        ;;
+      --key=*)
+        saw_key=1
+        if [[ -z "$key_from_flag" ]]; then
+          key_from_flag="${arg#--key=}"
+        fi
+        ;;
+      -k)
+        saw_key=1
+        i=$((i + 1))
+        if [[ $i -ge ${#incoming[@]} ]]; then
+          err "-k requires a value."
+          exit 2
+        fi
+        if [[ -z "$key_from_flag" ]]; then
+          key_from_flag="${incoming[$i]}"
+        fi
+        ;;
+      -k*)
+        saw_key=1
+        if [[ -z "$key_from_flag" ]]; then
+          key_from_flag="${arg#-k}"
+        fi
+        ;;
+      *)
+        rest+=("$arg")
         ;;
     esac
+    i=$((i + 1))
   done
+
+  if [[ "$saw_key" -eq 1 ]]; then
+    export TFN_LINK_KEY="$key_from_flag"
+    printf '%s\n' "hint: set TFN_LINK_KEY instead of --key; command-line keys are visible in the process list" >&2
+  fi
 
   if ! command -v tfn-link >/dev/null 2>&1; then
     err "tfn-link is not installed (not on PATH)."
-    printf '%s\n' "Install the Task Force Null runner, then pass the pairing key with TFN_LINK_KEY or stdin:" >&2
+    printf '%s\n' "Install the Task Force Null runner, then pass the pairing key with --key, TFN_LINK_KEY, or stdin:" >&2
+    printf '%s\n' "  tfn link --key <KEY>" >&2
     printf '%s\n' "  TFN_LINK_KEY=<KEY> tfn link" >&2
     printf '%s\n' "  printf '%s' \"<KEY>\" | tfn link" >&2
     exit 127
   fi
 
-  sub="${1:-}"
+  # --key/-k selects the link action. The key flag and its value stay off argv.
+  if [[ "$saw_key" -eq 1 ]]; then
+    if [[ ${#rest[@]} -eq 0 ]]; then
+      exec tfn-link link
+    fi
+    exec tfn-link link "${rest[@]}"
+  fi
+
+  sub=""
+  if [[ ${#rest[@]} -gt 0 ]]; then
+    sub="${rest[0]}"
+  fi
   case "$sub" in
     status|stop|link|--help|-h|--version|-V)
-      exec tfn-link "$@"
+      exec tfn-link "${rest[@]}"
       ;;
   esac
 
@@ -418,7 +470,10 @@ cmd_link() {
     fi
   fi
 
-  exec tfn-link link "$@"
+  if [[ ${#rest[@]} -eq 0 ]]; then
+    exec tfn-link link
+  fi
+  exec tfn-link link "${rest[@]}"
 }
 
 main() {
