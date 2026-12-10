@@ -7,10 +7,26 @@ Single command entry point: `./scripts/tfn <command> [args]`
 | Command | Description |
 |---------|-------------|
 | `tfn version` | Show version + git commit hash |
+| `tfn --version`, `tfn -V` | Print the `VERSION` file only |
 | `tfn doctor` | Health check (harness, armory, models, missions, updates) |
 | `tfn update [--check\|--apply]` | Check for / apply GitHub updates |
 | `tfn sync` | Sync armory from GitHub (ECC + vendored) |
 | `tfn verify` | Run verification suite |
+
+## Link
+
+`tfn link` hands off to `tfn-link` on `PATH`. The pairing key is chosen in this order: `--key <KEY>` or `-k <KEY>` (also `--key=<KEY>` and `-k<KEY>`), then a non-empty `TFN_LINK_KEY`, then one stdin line when stdin is not a terminal. A stdin line has its trailing CR and surrounding whitespace removed. A blank line leaves the key unset.
+
+When `--key` or `-k` is present, `tfn` exports that value as `TFN_LINK_KEY` and runs `tfn-link link` with the other arguments. The key flag and the key value are not passed on argv. Stderr gets one line: `hint: set TFN_LINK_KEY instead of --key; command-line keys are visible in the process list`.
+
+`status`, `stop`, `-h`, `--help`, `-V`, and `--version` do not read stdin. A missing `tfn-link` exits 127.
+
+| Command | Runs |
+|---------|------|
+| `tfn link` | `tfn-link link` |
+| `tfn link --key <KEY>` | `tfn-link link` with `TFN_LINK_KEY` set |
+| `tfn link status` | `tfn-link status` |
+| `tfn link stop` | `tfn-link stop` |
 
 ## Mission Commands
 
