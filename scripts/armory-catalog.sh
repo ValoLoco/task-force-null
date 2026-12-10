@@ -286,7 +286,10 @@ sync_single() {
   
   if [[ -d "$dest/.git" ]]; then
     (cd "$dest" && git fetch origin && git checkout "$branch" && git pull origin "$branch")
+  elif [[ -d "$dest" ]] && [[ -n "$(ls -A "$dest" 2>/dev/null)" ]]; then
+    log "Destination already populated at $dest; skipping clone"
   else
+    mkdir -p "$(dirname "$dest")"
     git clone --depth 1 --branch "$branch" "$url" "$dest"
   fi
   

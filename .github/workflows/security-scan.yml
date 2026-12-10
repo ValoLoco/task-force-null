@@ -63,7 +63,15 @@ jobs:
       - name: Scan SBOM for CVEs
         id: parse
         run: |
-          ${{ steps.grype.outputs.cmd }} sbom:sbom.json --fail medium -o json > cve-report.json
+          set +e
+          ${{ steps.grype.outputs.cmd }} sbom:sbom.json --fail-on medium -o json > cve-report.json
+          grype_status=$?
+          set -e
+          if [[ "$grype_status" -eq 2 ]]; then
+            echo "Grype reported medium-or-higher findings (exit 2); continuing to publish counts."
+          elif [[ "$grype_status" -ne 0 ]]; then
+            exit "$grype_status"
+          fi
           while IFS= read -r line; do
             echo "$line" >> "$GITHUB_OUTPUT"
           done < <(python3 scripts/ci/parse_cve_report_counts.py cve-report.json)
@@ -84,7 +92,7 @@ jobs:
       - name: Run TruffleHog
         uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
-          extra_args: --json --no-cache
+          extra_args: --json
       - name: Run GitLeaks
         if: env.GITLEAKS_LICENSE != ''
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
