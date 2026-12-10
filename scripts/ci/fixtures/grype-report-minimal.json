@@ -1,0 +1,92 @@
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2020-0001",
+        "severity": "Critical",
+        "dataSource": "https://github.com/anchore/vulnerability-matchers"
+      },
+      "relatedVulnerabilities": [],
+      "matchDetails": [],
+      "artifact": {
+        "name": "fixture-pkg-a",
+        "version": "1.0.0",
+        "type": "apk"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2020-0002",
+        "severity": "critical",
+        "dataSource": "https://github.com/anchore/vulnerability-matchers"
+      },
+      "relatedVulnerabilities": [],
+      "matchDetails": [],
+      "artifact": {
+        "name": "fixture-pkg-b",
+        "version": "1.0.0",
+        "type": "apk"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2020-0003",
+        "severity": "High",
+        "dataSource": "https://github.com/anchore/vulnerability-matchers"
+      },
+      "relatedVulnerabilities": [],
+      "matchDetails": [],
+      "artifact": {
+        "name": "fixture-pkg-c",
+        "version": "2.0.0",
+        "type": "apk"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2020-0004",
+        "severity": "high",
+        "dataSource": "https://github.com/anchore/vulnerability-matchers"
+      },
+      "relatedVulnerabilities": [],
+      "matchDetails": [],
+      "artifact": {
+        "name": "fixture-pkg-d",
+        "version": "2.0.0",
+        "type": "apk"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2020-0005",
+        "severity": "Medium",
+        "dataSource": "https://github.com/anchore/vulnerability-matchers"
+      },
+      "relatedVulnerabilities": [],
+      "matchDetails": [],
+      "artifact": {
+        "name": "fixture-pkg-e",
+        "version": "3.0.0",
+        "type": "apk"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2020-0006",
+        "severity": "LOW",
+        "dataSource": "https://github.com/anchore/vulnerability-matchers"
+      },
+      "relatedVulnerabilities": [],
+      "matchDetails": [],
+      "artifact": {
+        "name": "fixture-pkg-f",
+        "version": "3.0.0",
+        "type": "apk"
+      }
+    }
+  ],
+  "descriptor": {
+    "name": "grype",
+    "version": "0.122.1"
+  }
+}

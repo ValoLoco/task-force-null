@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+env:
+  FOSSA_API_KEY: ${{ secrets.FOSSA_API_KEY }}
+  GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
 jobs:
   security-scan:
     name: Security Scan (Release Gate)
@@ -22,46 +26,42 @@ jobs:
         with:
           fetch-depth: 0
       - name: Set up Syft
-        uses: anchore/scan-action/install-syft@v2
+        id: syft
+        uses: anchore/sbom-action/download-syft@f6c3d0fe42c3cf876e3462574e4c9416b5e0f07a # v0.9.0
       - name: Generate SBOM
-        run: syft . -o json > sbom.json
+        run: ${{ steps.syft.outputs.cmd }} . -o json > sbom.json
       - name: Set up Grype
-        uses: anchore/scan-action/install-grype@v2
+        id: grype
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
       - name: Scan SBOM for CVEs
         id: parse
         run: |
-          grype json:sbom.json --fail medium -o json > cve-report.json
-          python3 -c "
-import json
-with open('cve-report.json') as f:
-    data = json.load(f)
-matches = data.get('matches', [])
-critical = sum(1 for m in matches if m.get('vulnerability', {}).get('severity') == 'CRITICAL')
-high = sum(1 for m in matches if m.get('vulnerability', {}).get('severity') == 'HIGH')
-total = len(matches)
-print(f'critical={critical}')
-print(f'high={high}')
-print(f'total={total}')
-" > /tmp/parse.txt
-          critical=$(grep critical /tmp/parse.txt | cut -d= -f2)
-          high=$(grep high /tmp/parse.txt | cut -d= -f2)
-          total=$(grep total /tmp/parse.txt | cut -d= -f2)
-          echo "critical=$critical" >> $GITHUB_OUTPUT
-          echo "high=$high" >> $GITHUB_OUTPUT
-          echo "total=$total" >> $GITHUB_OUTPUT
+          ${{ steps.grype.outputs.cmd }} sbom:sbom.json --fail medium -o json > cve-report.json
+          while IFS= read -r line; do
+            echo "$line" >> "$GITHUB_OUTPUT"
+          done < <(python3 scripts/ci/parse_cve_report_counts.py cve-report.json)
       - name: Run TruffleHog
-        uses: trufflesec/trufflehog@latest
+        uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
           extra_args: --json --no-cache
       - name: Run GitLeaks
-        uses: zricetr/gitleaks-action@latest
-        with:
-          args: --format json --verbose --no-banner
+        if: env.GITLEAKS_LICENSE != ''
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+      - name: Skip GitLeaks (no license)
+        if: env.GITLEAKS_LICENSE == ''
+        run: echo "Skipping GitLeaks because GITLEAKS_LICENSE is not configured."
       - name: Use FOSSA license compliance
-        uses: fossa/cli@latest
+        if: env.FOSSA_API_KEY != ''
+        uses: fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c # v2.0.0
         with:
-          filename: license-report.json
-          fail_on: license-compliance
+          api-key: ${{ secrets.FOSSA_API_KEY }}
+          run-tests: true
+      - name: Skip FOSSA (no API key)
+        if: env.FOSSA_API_KEY == ''
+        run: echo "Skipping FOSSA because FOSSA_API_KEY is not configured."
       - name: Generate Security Scan Report
         id: gen
         run: |

@@ -36,7 +36,42 @@ current_pinned() {
   fi
 }
 
+sync_existing_git_checkout() {
+  local clone_sha
+  if ! git -C "$ARMORY_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    return 1
+  fi
+  if git -C "$ARMORY_DIR" remote get-url origin >/dev/null 2>&1; then
+    git -C "$ARMORY_DIR" remote set-url origin "$UPSTREAM_URL"
+  else
+    git -C "$ARMORY_DIR" remote add origin "$UPSTREAM_URL"
+  fi
+  if [[ -n "$UPSTREAM_BRANCH" ]]; then
+    if ! git -C "$ARMORY_DIR" fetch --depth 1 origin "$UPSTREAM_BRANCH" 2>/dev/null; then
+      return 1
+    fi
+    git -C "$ARMORY_DIR" reset --hard FETCH_HEAD
+  else
+    if ! git -C "$ARMORY_DIR" fetch --depth 1 origin HEAD 2>/dev/null; then
+      return 1
+    fi
+    git -C "$ARMORY_DIR" reset --hard FETCH_HEAD
+  fi
+  clone_sha="$(git -C "$ARMORY_DIR" rev-parse HEAD)"
+  if [[ -d "${ARMORY_DIR}/.git" ]]; then
+    rm -rf "${ARMORY_DIR}/.git"
+  fi
+  printf '%s\n' "$clone_sha" >"$PINNED_FILE"
+  echo "Synced armory/ecc to affaan-m/ECC commit ${clone_sha}"
+  return 0
+}
+
 sync_from_upstream() {
+  if [[ -d "${ARMORY_DIR}/.git" ]]; then
+    sync_existing_git_checkout
+    return $?
+  fi
+
   local tmp clone_sha
   tmp="$(mktemp -d)"
   if [[ -n "$UPSTREAM_BRANCH" ]]; then
