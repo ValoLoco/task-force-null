@@ -98,17 +98,20 @@ jobs:
   license:
     name: License Compliance
     runs-on: ubuntu-latest
-    if: env.FOSSA_API_KEY != ''
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Use FOSSA license compliance
+        if: env.FOSSA_API_KEY != ''
         uses: fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c # v2.0.0
         with:
           api-key: ${{ secrets.FOSSA_API_KEY }}
           run-tests: true
+      - name: Skip FOSSA (no API key)
+        if: env.FOSSA_API_KEY == ''
+        run: echo "Skipping FOSSA because FOSSA_API_KEY is not configured."
 
   armory-scan:
     name: Armory Security Scan
@@ -140,7 +143,7 @@ jobs:
       && needs.cve.result == 'success'
       && needs.secrets.result == 'success'
       && needs.armory-scan.result == 'success'
-      && (needs.license.result == 'success' || needs.license.result == 'skipped')
+      && needs.license.result == 'success'
     outputs:
       status: ${{ steps.gen.outputs.status }}
       critical-count: ${{ needs.cve.outputs.critical-count }}
