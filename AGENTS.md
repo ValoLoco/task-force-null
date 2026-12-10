@@ -70,6 +70,15 @@ Update `brain/models.md` and `missions/<slug>/squad.env` `MODEL_BIND_*` as you l
 
 <!-- END:MODEL_INVENTORY -->
 
+## Company second brain (single source of record)
+
+Val0x standing rule (set 2026-11-28, updated 2026-12-10): everything this squad works on is recorded in the company second brain, which is MemPalace on the Omarchy PC. Box mirror: `/workspace/second-brain`.
+
+- After every task, run exactly one command on the box: `/workspace/second-brain/scripts/brain-log --bot <slug> --task "..." --ran-on "..." --result "..." --path "..."`. It timestamps the line, appends the folder mirror, commits it and queues it for MemPalace. Never write activity lines any other way (no direct appends to `wiki/activity/` files).
+- To search, run `~/bin/brain-search` on the Omarchy PC.
+- Never keep a separate brain folder or private log. Never write secrets.
+- This repo's `brain/` keeps only squad doctrine, playbooks, `models.md` and `toc-config.md`. It is not an activity log.
+
 ## Compounding Memory
 
-Squad-local learning lives in `brain/` (doctrine, AAR log, promoted playbooks, `models.md`). Load `brain/playbooks/ooda-loop.md` when a task turn needs a decision cycle, and `brain/playbooks/dmaic-loop.md` for recurring friction. ECC remains external reference only.
+Squad-local learning lives in `brain/` (doctrine, AAR log, promoted playbooks, `models.md`). Task activity is logged with `brain-log` (see Company second brain above). Load `brain/playbooks/ooda-loop.md` when a task turn needs a decision cycle, and `brain/playbooks/dmaic-loop.md` for recurring friction. ECC remains external reference only.

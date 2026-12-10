@@ -174,7 +174,7 @@ Web dashboard shows: mission health, operator workload, model cost tracking, del
 ```
 AGENTS.md              # Unit persona, chain of command, ECC rule
 armory/                # Vendored offline ECC + catalog (read-only)
-brain/                 # Shared memory: doctrine, AARs, playbooks
+brain/                 # Squad doctrine, AARs, playbooks (task activity goes to the company second brain via brain-log)
 missions/              # Per-deployment context
 profiles/              # Six lean operator profiles
 scripts/               # Unified CLI entry point (tfn + helpers)
@@ -205,4 +205,4 @@ This README serves as a **human entry point**. AI agents should:
    - `docs/cli/brain-sync.md` - sync commands
    - `docs/quickstart/INSTALL.md` - install methods
 
-All agents follow `AGENTS.md` doctrine: speak in clear operational sentences. Prefer verified artifacts over memory. Record friction in AARs, promote fixes only by Rule-of-Two.
+All agents follow `AGENTS.md` doctrine: speak in clear operational sentences. Prefer verified artifacts over memory. Record friction in AARs, promote fixes only by Rule-of-Two. After every task, log it with exactly one command: `/workspace/second-brain/scripts/brain-log --bot <slug> --task "..." --ran-on "..." --result "..." --path "..."` (company second brain rule, Val0x, set 2026-11-28, updated 2026-12-10).

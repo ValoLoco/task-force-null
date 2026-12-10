@@ -7,6 +7,7 @@
 3. One owner per active task on `board.md`.
 4. Max handoff hops: two (see `brain/playbooks/handoff-protocol.md`).
 5. Never use em dashes in repo prose, docs, or comments.
+6. Company second brain is the single source of record (Val0x, set 2026-11-28, updated 2026-12-10). After every task run exactly one command: `/workspace/second-brain/scripts/brain-log --bot <slug> --task "..." --ran-on "..." --result "..." --path "..."`. Never write activity lines any other way, never keep a separate brain folder or private log, never write secrets. Search with `~/bin/brain-search` on the Omarchy PC.
 
 Persona, chain of command, and session start live in `AGENTS.md`. Load a playbook under `brain/playbooks/` only when the current task needs it. Toggles live in `brain/toc-config.md`.
 
