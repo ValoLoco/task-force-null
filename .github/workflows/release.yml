@@ -31,18 +31,7 @@ jobs:
         id: parse
         run: |
           grype json:sbom.json --fail medium -o json > cve-report.json
-          python3 -c "
-import json
-with open('cve-report.json') as f:
-    data = json.load(f)
-matches = data.get('matches', [])
-critical = sum(1 for m in matches if m.get('vulnerability', {}).get('severity') == 'CRITICAL')
-high = sum(1 for m in matches if m.get('vulnerability', {}).get('severity') == 'HIGH')
-total = len(matches)
-print(f'critical={critical}')
-print(f'high={high}')
-print(f'total={total}')
-" > /tmp/parse.txt
+          python3 scripts/ci/parse_cve_report_counts.py > /tmp/parse.txt
           critical=$(grep critical /tmp/parse.txt | cut -d= -f2)
           high=$(grep high /tmp/parse.txt | cut -d= -f2)
           total=$(grep total /tmp/parse.txt | cut -d= -f2)
@@ -73,29 +62,29 @@ print(f'total={total}')
           if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
             status="fail"
           fi
-          cat > SECURITY_SCAN_REPORT.md <<EOF
-# Security Scan Report
-
-**Date:** $date
-**Status:** $status
-
-- Critical vulnerabilities: $critical
-- High vulnerabilities: $high
-
-## SBOM
-Generated via Syft (full repository)
-
-## CVE Findings
-Total vulnerabilities scanned: $total
-
-## Secret Findings
-Generated via TruffleHog and GitLeaks
-
-## License Compliance
-Generated via FOSSA
-
-## Remediation
-EOF
+          {
+            echo '# Security Scan Report'
+            echo ''
+            echo "**Date:** $date"
+            echo "**Status:** $status"
+            echo ''
+            echo "- Critical vulnerabilities: $critical"
+            echo "- High vulnerabilities: $high"
+            echo ''
+            echo '## SBOM'
+            echo 'Generated via Syft (full repository)'
+            echo ''
+            echo '## CVE Findings'
+            echo "Total vulnerabilities scanned: $total"
+            echo ''
+            echo '## Secret Findings'
+            echo 'Generated via TruffleHog and GitLeaks'
+            echo ''
+            echo '## License Compliance'
+            echo 'Generated via FOSSA'
+            echo ''
+            echo '## Remediation'
+          } > SECURITY_SCAN_REPORT.md
           if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
             echo "⚠️ CRITICAL or HIGH vulnerabilities detected - remediation required" >> SECURITY_SCAN_REPORT.md
           else
