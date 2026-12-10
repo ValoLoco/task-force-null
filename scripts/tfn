@@ -367,18 +367,29 @@ cmd_armory() {
   exec "${REPO_ROOT}/scripts/armory-catalog.sh" "$@"
 }
 
+# Trim a link key. Empty and whitespace-only values count as not provided.
+link_trim() {
+  local v="$1"
+  v="${v%$'\r'}"
+  v="${v#"${v%%[![:space:]]*}"}"
+  v="${v%"${v##*[![:space:]]}"}"
+  printf '%s' "$v"
+}
+
 # tfn link hands off to the runner binary tfn-link.
 # Key contract, which the runner and the site must match. Precedence:
 #   1. --key <KEY> or -k <KEY> (also --key=<KEY> and -k<KEY>)
 #   2. a non-empty TFN_LINK_KEY
-#   3. one stdin line when stdin is not a terminal (trailing CR and
-#      surrounding whitespace removed; a blank line leaves the key unset)
-# --key / -k are exported as TFN_LINK_KEY and removed from argv. The runner
-# is then started as: tfn-link link [remaining flags...]
+#   3. one stdin line when stdin is not a terminal
+# Each value is trimmed. An empty or whitespace-only value counts as not
+# provided, so --key '' falls through to the env and a blank env falls
+# through to stdin. An empty value is never exported.
+# A provided --key / -k is removed from argv. The runner is then started as:
+# tfn-link link [remaining flags...]
 # status, stop, -h/--help, and -V/--version do not read stdin.
 # A missing tfn-link exits 127.
 cmd_link() {
-  local arg key_from_flag="" saw_key=0 i=0 sub line
+  local arg key_from_flag="" saw_key=0 i=0 sub="" line="" resolved="" read_stdin=0 trimmed=""
   local -a incoming rest
   incoming=("$@")
   rest=()
@@ -393,14 +404,16 @@ cmd_link() {
           err "--key requires a value."
           exit 2
         fi
-        if [[ -z "$key_from_flag" ]]; then
-          key_from_flag="${incoming[$i]}"
+        trimmed="$(link_trim "${incoming[$i]}")"
+        if [[ -z "$key_from_flag" && -n "$trimmed" ]]; then
+          key_from_flag="$trimmed"
         fi
         ;;
       --key=*)
         saw_key=1
-        if [[ -z "$key_from_flag" ]]; then
-          key_from_flag="${arg#--key=}"
+        trimmed="$(link_trim "${arg#--key=}")"
+        if [[ -z "$key_from_flag" && -n "$trimmed" ]]; then
+          key_from_flag="$trimmed"
         fi
         ;;
       -k)
@@ -410,14 +423,16 @@ cmd_link() {
           err "-k requires a value."
           exit 2
         fi
-        if [[ -z "$key_from_flag" ]]; then
-          key_from_flag="${incoming[$i]}"
+        trimmed="$(link_trim "${incoming[$i]}")"
+        if [[ -z "$key_from_flag" && -n "$trimmed" ]]; then
+          key_from_flag="$trimmed"
         fi
         ;;
       -k*)
         saw_key=1
-        if [[ -z "$key_from_flag" ]]; then
-          key_from_flag="${arg#-k}"
+        trimmed="$(link_trim "${arg#-k}")"
+        if [[ -z "$key_from_flag" && -n "$trimmed" ]]; then
+          key_from_flag="$trimmed"
         fi
         ;;
       *)
@@ -428,7 +443,6 @@ cmd_link() {
   done
 
   if [[ "$saw_key" -eq 1 ]]; then
-    export TFN_LINK_KEY="$key_from_flag"
     printf '%s\n' "hint: set TFN_LINK_KEY instead of --key; command-line keys are visible in the process list" >&2
   fi
 
@@ -441,6 +455,39 @@ cmd_link() {
     exit 127
   fi
 
+  if [[ ${#rest[@]} -gt 0 ]]; then
+    sub="${rest[0]}"
+  fi
+
+  resolved="$key_from_flag"
+  if [[ -z "$resolved" ]]; then
+    resolved="$(link_trim "${TFN_LINK_KEY:-}")"
+  fi
+
+  # A blank --key is not a key, so stdin is still eligible. status, stop,
+  # help, and version never read stdin unless --key/-k selected the link action.
+  if [[ -z "$resolved" && ! -t 0 ]]; then
+    if [[ "$saw_key" -eq 1 ]]; then
+      read_stdin=1
+    else
+      case "$sub" in
+        status|stop|link|--help|-h|--version|-V) ;;
+        *) read_stdin=1 ;;
+      esac
+    fi
+  fi
+  if [[ "$read_stdin" -eq 1 ]]; then
+    line=""
+    IFS= read -r line || true
+    resolved="$(link_trim "$line")"
+  fi
+
+  if [[ -n "$resolved" ]]; then
+    export TFN_LINK_KEY="$resolved"
+  else
+    unset TFN_LINK_KEY
+  fi
+
   # --key/-k selects the link action. The key flag and its value stay off argv.
   if [[ "$saw_key" -eq 1 ]]; then
     if [[ ${#rest[@]} -eq 0 ]]; then
@@ -449,26 +496,11 @@ cmd_link() {
     exec tfn-link link "${rest[@]}"
   fi
 
-  sub=""
-  if [[ ${#rest[@]} -gt 0 ]]; then
-    sub="${rest[0]}"
-  fi
   case "$sub" in
     status|stop|link|--help|-h|--version|-V)
       exec tfn-link "${rest[@]}"
       ;;
   esac
-
-  if [[ -z "${TFN_LINK_KEY:-}" && ! -t 0 ]]; then
-    line=""
-    IFS= read -r line || true
-    line="${line%$'\r'}"
-    line="${line#"${line%%[![:space:]]*}"}"
-    line="${line%"${line##*[![:space:]]}"}"
-    if [[ -n "$line" ]]; then
-      export TFN_LINK_KEY="$line"
-    fi
-  fi
 
   if [[ ${#rest[@]} -eq 0 ]]; then
     exec tfn-link link

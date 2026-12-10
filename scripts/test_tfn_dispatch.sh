@@ -203,6 +203,30 @@ printf 'tfn_fromstdin\n' | TFN_LINK_KEY="" PATH="${BIN}:${BASE_PATH}" TFN_TEST_R
 assert_eq "empty env falls through" "$(key_value)" "tfn_fromstdin"
 
 reset_rec
+TFN_LINK_KEY="tfn_fromenv" PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link --key '' \
+  </dev/null >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "empty --key keeps env" "$(key_value)" "tfn_fromenv"
+assert_eq "empty --key argv" "$(argv_text)" "link"
+assert_key_off_argv "tfn_fromenv"
+assert_hint "empty --key"
+
+reset_rec
+TFN_LINK_KEY="tfn_fromenv" PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link --key '   ' \
+  </dev/null >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "blank --key keeps env" "$(key_value)" "tfn_fromenv"
+assert_eq "blank --key argv" "$(argv_text)" "link"
+assert_key_off_argv "tfn_fromenv"
+assert_hint "blank --key"
+
+reset_rec
+printf 'tfn_fromstdin\n' | TFN_LINK_KEY='   ' PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link \
+  >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+assert_eq "blank env uses stdin" "$(key_value)" "tfn_fromstdin"
+assert_eq "blank env argv" "$(argv_text)" "link"
+[[ ! -s "${REC}/stdin" ]] || fail "blank env left the stdin key for the runner"
+assert_no_hint "blank env"
+
+reset_rec
 PATH="${BIN}:${BASE_PATH}" TFN_TEST_RECORD="$REC" "$TFN" link --key tfn_fromflag --foreground \
   </dev/null >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
 assert_eq "--key argv" "$(argv_text)" $'link\n--foreground'
