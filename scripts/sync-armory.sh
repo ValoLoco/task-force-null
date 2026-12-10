@@ -8,6 +8,7 @@ PINNED_FILE="${ARMORY_DIR}/PINNED_SHA"
 UPSTREAM_URL="${ECC_UPSTREAM_URL:-https://github.com/affaan-m/ECC.git}"
 UPSTREAM_BRANCH="${ECC_UPSTREAM_BRANCH:-}"
 ALLOW_OFFLINE=0
+POPULATED_VENDORED=0
 
 usage() {
   echo "Usage: $0 [--allow-offline]"
@@ -36,7 +37,45 @@ current_pinned() {
   fi
 }
 
+sync_existing_git_checkout() {
+  local clone_sha
+  if ! git -C "$ARMORY_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    return 1
+  fi
+  if git -C "$ARMORY_DIR" remote get-url origin >/dev/null 2>&1; then
+    git -C "$ARMORY_DIR" remote set-url origin "$UPSTREAM_URL"
+  else
+    git -C "$ARMORY_DIR" remote add origin "$UPSTREAM_URL"
+  fi
+  if [[ -n "$UPSTREAM_BRANCH" ]]; then
+    if ! git -C "$ARMORY_DIR" fetch --depth 1 origin "$UPSTREAM_BRANCH" 2>/dev/null; then
+      return 1
+    fi
+    git -C "$ARMORY_DIR" reset --hard FETCH_HEAD
+  else
+    if ! git -C "$ARMORY_DIR" fetch --depth 1 origin HEAD 2>/dev/null; then
+      return 1
+    fi
+    git -C "$ARMORY_DIR" reset --hard FETCH_HEAD
+  fi
+  clone_sha="$(git -C "$ARMORY_DIR" rev-parse HEAD)"
+  if [[ -d "${ARMORY_DIR}/.git" ]]; then
+    rm -rf "${ARMORY_DIR}/.git"
+  fi
+  printf '%s\n' "$clone_sha" >"$PINNED_FILE"
+  echo "Synced armory/ecc to affaan-m/ECC commit ${clone_sha}"
+  return 0
+}
+
 sync_from_upstream() {
+  if [[ -d "$ARMORY_DIR" ]] && [[ -n "$(ls -A "$ARMORY_DIR" 2>/dev/null)" ]] && [[ ! -d "${ARMORY_DIR}/.git" ]]; then
+    POPULATED_VENDORED=1
+  fi
+  if [[ -d "${ARMORY_DIR}/.git" ]]; then
+    sync_existing_git_checkout
+    return $?
+  fi
+
   local tmp clone_sha
   tmp="$(mktemp -d)"
   if [[ -n "$UPSTREAM_BRANCH" ]]; then
@@ -68,6 +107,9 @@ if sync_from_upstream; then
 fi
 
 if [[ "$ALLOW_OFFLINE" -eq 1 ]]; then
+  if [[ "$POPULATED_VENDORED" -eq 1 ]]; then
+    echo "::warning::armory/ecc is a populated vendored tree; upstream was not reachable and content was not updated"
+  fi
   echo "sync-armory: upstream unreachable; keeping local armory/ecc (offline mode)"
   echo "sync-armory: local PINNED_SHA=$(current_pinned)"
   exit 0
