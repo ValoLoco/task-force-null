@@ -184,7 +184,7 @@ try {
 const fs = require('fs');
 const path = require('path');
 
-const apiSpec = `openapi: 3.0.3
+const apiSpec = \`openapi: 3.0.3
 info:
   title: TFN Demo API
   version: 1.0.0
@@ -221,7 +221,7 @@ components:
       bearerFormat: JWT
 security:
   - bearerAuth: []
-`;
+\`;
 
 try {
   fs.mkdirSync('/home/user/missions/${mission.slug}/artifacts', { recursive: true });
