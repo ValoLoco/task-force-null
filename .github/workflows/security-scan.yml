@@ -31,13 +31,18 @@ jobs:
       - name: Set up Syft
         id: syft
         uses: anchore/sbom-action/download-syft@f6c3d0fe42c3cf876e3462574e4c9416b5e0f07a # v0.9.0
-      - name: Generate SBOM
-        run: ${{ steps.syft.outputs.cmd }} . -o json > sbom.json
+      - name: Generate SBOMs
+        run: bash scripts/ci/generate_security_sboms.sh "${{ steps.syft.outputs.cmd }}"
+      - name: Template lock file SBOM counts
+        run: python3 scripts/ci/sbom_lockfile_package_counts.py sbom-template.json
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
         with:
           name: sbom
-          path: sbom.json
+          path: |
+            sbom.json
+            sbom-template.json
+            sbom-armory.json
 
   cve:
     name: CVE Scanning
@@ -48,6 +53,9 @@ jobs:
       high-count: ${{ steps.parse.outputs.high }}
       medium-count: ${{ steps.parse.outputs.medium }}
       total-count: ${{ steps.parse.outputs.total }}
+      armory-critical-count: ${{ steps.parse.outputs.armory_critical }}
+      armory-high-count: ${{ steps.parse.outputs.armory_high }}
+      armory-total-count: ${{ steps.parse.outputs.armory_total }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -63,7 +71,7 @@ jobs:
         uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
       - name: Scan SBOM for CVEs
         id: parse
-        run: bash scripts/ci/run_grype_sbom_scan.sh "${{ steps.grype.outputs.cmd }}" sbom.json cve-report.json
+        run: bash scripts/ci/run_split_template_armory_cve_scan.sh "${{ steps.grype.outputs.cmd }}"
       - name: Upload CVE report
         uses: actions/upload-artifact@v4
         with:
@@ -214,16 +222,22 @@ jobs:
           else
             echo "✅ No CRITICAL or HIGH vulnerabilities found" >> SECURITY_SCAN_REPORT.md
           fi
+          armory_critical=${{ needs.cve.outputs.armory-critical-count }}
+          armory_high=${{ needs.cve.outputs.armory-high-count }}
+          armory_total=${{ needs.cve.outputs.armory-total-count }}
           {
             echo "## Security scan summary"
             echo ""
             echo "| Metric | Value |"
             echo "| --- | ---: |"
-            echo "| Critical | $critical |"
-            echo "| High | $high |"
-            echo "| Medium | $medium |"
-            echo "| Total matches | $total |"
-            echo "| Status | $status |"
+            echo "| Template critical (gates release) | $critical |"
+            echo "| Template high (gates release) | $high |"
+            echo "| Template total matches | $total |"
+            echo "| Armory/ecc critical (informational) | $armory_critical |"
+            echo "| Armory/ecc high (informational) | $armory_high |"
+            echo "| Armory/ecc total matches | $armory_total |"
+            echo "| Medium (template) | $medium |"
+            echo "| Status (template only) | $status |"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
           echo "status=$status" >> $GITHUB_OUTPUT

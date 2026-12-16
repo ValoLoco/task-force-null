@@ -28,14 +28,16 @@ jobs:
       - name: Set up Syft
         id: syft
         uses: anchore/sbom-action/download-syft@f6c3d0fe42c3cf876e3462574e4c9416b5e0f07a # v0.9.0
-      - name: Generate SBOM
-        run: ${{ steps.syft.outputs.cmd }} . -o json > sbom.json
+      - name: Generate SBOMs
+        run: bash scripts/ci/generate_security_sboms.sh "${{ steps.syft.outputs.cmd }}"
+      - name: Template lock file SBOM counts
+        run: python3 scripts/ci/sbom_lockfile_package_counts.py sbom-template.json
       - name: Set up Grype
         id: grype
         uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
       - name: Scan SBOM for CVEs
         id: parse
-        run: bash scripts/ci/run_grype_sbom_scan.sh "${{ steps.grype.outputs.cmd }}" sbom.json cve-report.json
+        run: bash scripts/ci/run_split_template_armory_cve_scan.sh "${{ steps.grype.outputs.cmd }}"
       - name: Run TruffleHog
         uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:

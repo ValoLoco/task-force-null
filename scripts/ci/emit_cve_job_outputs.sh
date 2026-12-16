@@ -3,8 +3,18 @@
 set -euo pipefail
 
 REPORT_PATH="${1:-cve-report.json}"
+OUTPUT_PREFIX="${2:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+output_key() {
+  local base="$1"
+  if [[ -n "$OUTPUT_PREFIX" ]]; then
+    echo "${OUTPUT_PREFIX}_${base}"
+  else
+    echo "$base"
+  fi
+}
 
 if [[ ! -f "$REPORT_PATH" ]]; then
   echo "::error::CVE report file missing: ${REPORT_PATH}"
@@ -36,15 +46,27 @@ for key in critical high medium total; do
 done
 
 {
-  echo "critical=${counts[critical]}"
-  echo "high=${counts[high]}"
-  echo "medium=${counts[medium]}"
-  echo "total=${counts[total]}"
+  echo "$(output_key critical)=${counts[critical]}"
+  echo "$(output_key high)=${counts[high]}"
+  echo "$(output_key medium)=${counts[medium]}"
+  echo "$(output_key total)=${counts[total]}"
 } >>"${GITHUB_OUTPUT:-/dev/null}"
 
-if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+if [[ -z "$OUTPUT_PREFIX" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   {
-    echo "## CVE scan counts"
+    echo "## CVE scan counts (template-owned, release gate)"
+    echo ""
+    echo "| Severity | Count |"
+    echo "| --- | ---: |"
+    echo "| Critical | ${counts[critical]} |"
+    echo "| High | ${counts[high]} |"
+    echo "| Medium | ${counts[medium]} |"
+    echo "| Total matches | ${counts[total]} |"
+    echo ""
+  } >>"$GITHUB_STEP_SUMMARY"
+elif [[ "$OUTPUT_PREFIX" == "armory" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  {
+    echo "## CVE scan counts (armory/ecc, informational)"
     echo ""
     echo "| Severity | Count |"
     echo "| --- | ---: |"
