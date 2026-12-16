@@ -21,9 +21,7 @@ err() {
 
 # Check if running in Termux
 case "${PREFIX:-}" in
-  *com.termux*)
-    # Running in Termux - no additional check needed
-    ;;
+  *com.termux*) ;;
   *)
     if [ -z "${TERMUX_VERSION:-}" ]; then
       err "This installer is for Termux only. For desktop, use: curl -fsSL https://pi.dev/install.sh | sh"
@@ -48,11 +46,11 @@ npm install -g --ignore-scripts "$PI_PACKAGE"
 
 # 4. Install pi-agents (durable sub-agents)
 step "Installing pi-agents..."
-pi install npm:pi-agents
+"$PI_CMD" install npm:pi-agents
 
 # 5. Verify
 step "Verifying installation..."
-pi --version
+"$PI_CMD" --version
 
 log "Done! Start Pi in your working folder:"
-printf '\033[2m  cd /path/to/project && pi\033[0m\n'
+printf '\033[2m  cd /path/to/project && %s\033[0m\n' "$PI_CMD"

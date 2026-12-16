@@ -62,9 +62,18 @@ echo "$DUP_OUT" | grep -qF "$URL" || {
   exit 1
 }
 
-HTML="$(curl -fsS "$URL/")"
-echo "$HTML" | grep -q 'TFN_TOC_WEB' || { echo "FAIL: HTML marker missing" >&2; exit 1; }
-echo "$HTML" | grep -q 'tfn-toc-dashboard' || { echo "FAIL: dashboard id missing" >&2; exit 1; }
+HTML=""
+for _ in $(seq 1 40); do
+  if HTML="$(curl -fsS "$URL/" 2>/dev/null)" \
+    && [[ "$HTML" == *TFN_TOC_WEB* ]] \
+    && [[ "$HTML" == *tfn-toc-dashboard* ]]; then
+    break
+  fi
+  HTML=""
+  sleep 0.15
+done
+[[ "$HTML" == *TFN_TOC_WEB* ]] || { echo "FAIL: HTML marker missing" >&2; exit 1; }
+[[ "$HTML" == *tfn-toc-dashboard* ]] || { echo "FAIL: dashboard id missing" >&2; exit 1; }
 
 STATE="$(curl -fsS "$URL/api/state")"
 python3 -c "
