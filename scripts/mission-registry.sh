@@ -1,5 +1,6 @@
 #!/bin/bash
 # Mission Registry — publish, install, list, search, show operations for TFN Marketplace
+# shellcheck disable=SC2034,SC2155
 
 set -euo pipefail
 

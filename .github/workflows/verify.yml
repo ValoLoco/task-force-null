@@ -31,7 +31,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck
 
       - name: Shellcheck scripts
-        run: shellcheck -S warning scripts/*.sh
+        run: |
+          shellcheck -S warning scripts/*.sh
+          shellcheck -S warning scripts/ci/*.sh
 
       - name: Run verify.sh
         run: ./scripts/verify.sh
