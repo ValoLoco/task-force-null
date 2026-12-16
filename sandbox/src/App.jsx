@@ -316,7 +316,7 @@ try {
 // Research operator in TFN Sandbox
 const fs = require('fs');
 
-const researchBrief = `# Research Brief: ${mission.name}
+const researchBrief = \`# Research Brief: ${mission.name}
 **Generated:** ${timestamp}
 **Profile:** ${profile.name}
 
@@ -366,7 +366,7 @@ const metrics = {
       profile: '${op.profile}',
       durationMs: ${500 + Math.random() * 2000},
       artifactsProduced: ${1 + Math.random() * 3}
-    }`).join(',\n    '}}
+    }`).join(',\n    ')}}
   ],
   totals: {
     durationMs: ${2000 + Math.random() * 5000},
