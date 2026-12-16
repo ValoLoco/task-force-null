@@ -20,10 +20,17 @@ err() {
 }
 
 # Check if running in Termux
-if [ -z "${TERMUX_VERSION:-}" ] && [ "${PREFIX:-}" != *com.termux* ]; then
-  err "This installer is for Termux only. For desktop, use: curl -fsSL https://pi.dev/install.sh | sh"
-  exit 1
-fi
+case "${PREFIX:-}" in
+  *com.termux*)
+    # Running in Termux - no additional check needed
+    ;;
+  *)
+    if [ -z "${TERMUX_VERSION:-}" ]; then
+      err "This installer is for Termux only. For desktop, use: curl -fsSL https://pi.dev/install.sh | sh"
+      exit 1
+    fi
+    ;;
+esac
 
 log "Pi Coding Agent -- Termux Installer"
 
