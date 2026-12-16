@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a minimal Syft-compatible SBOM JSON from an npm package-lock.json file."""
+"""Build Syft-compatible SBOM JSON from npm package-lock.json (lockfile v2/v3 packages map)."""
 
 from __future__ import annotations
 
