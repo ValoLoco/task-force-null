@@ -210,6 +210,8 @@ fi
 run_check "scripts/*.sh executable and bash -n" check_shell_scripts
 run_check "router.py py_compile and --test" check_router
 run_check "GitHub workflow YAML parses" check_workflows_yaml
+run_check "Grype DB validate-age policy" python3 "${REPO_ROOT}/scripts/ci/check_grype_db_validate_age_policy.py"
+run_check "Grype DB validate-age policy unittest" bash -c "cd '${REPO_ROOT}/scripts/ci' && python3 -m unittest -q test_check_grype_db_validate_age_policy.py"
 run_check "toc python modules py_compile" check_toc_python
 run_check "test_op_log.sh" "${REPO_ROOT}/scripts/test_op_log.sh"
 run_check "test_detect_models.sh" "${REPO_ROOT}/scripts/test_detect_models.sh"
