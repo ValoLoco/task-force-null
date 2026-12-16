@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run Grype against sbom.json, tolerate exit 2 (--fail-on), then emit parsed counts.
+# Run Grype against an SBOM file; tolerate exit 2 (--fail-on). Caller emits job outputs.
 set -euo pipefail
 
 GRYPE_CMD="${1:?grype command required}"
@@ -23,6 +23,3 @@ elif [[ "$grype_status" -ne 0 ]]; then
   echo "::error::Grype failed with exit ${grype_status}"
   exit "$grype_status"
 fi
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-bash "${SCRIPT_DIR}/emit_cve_job_outputs.sh" "$REPORT_PATH"
