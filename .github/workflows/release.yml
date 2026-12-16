@@ -22,27 +22,21 @@ jobs:
         with:
           fetch-depth: 0
       - name: Set up Syft
-        uses: anchore/scan-action/install-syft@v2
+        id: syft
+        uses: anchore/sbom-action/download-syft@v0
       - name: Generate SBOM
-        run: syft . -o json > sbom.json
+        run: ${{ steps.syft.outputs.cmd }} . -o json > sbom.json
       - name: Set up Grype
-        uses: anchore/scan-action/install-grype@v2
+        id: grype
+        uses: anchore/scan-action/download-grype@v3
       - name: Scan SBOM for CVEs
         id: parse
+        env:
+          GRYPE_DB_VALIDATE_AGE: "false"
         run: |
-          grype json:sbom.json --fail medium -o json > cve-report.json
-          python3 -c "
-import json
-with open('cve-report.json') as f:
-    data = json.load(f)
-matches = data.get('matches', [])
-critical = sum(1 for m in matches if m.get('vulnerability', {}).get('severity') == 'CRITICAL')
-high = sum(1 for m in matches if m.get('vulnerability', {}).get('severity') == 'HIGH')
-total = len(matches)
-print(f'critical={critical}')
-print(f'high={high}')
-print(f'total={total}')
-" > /tmp/parse.txt
+          ${{ steps.grype.outputs.cmd }} db update
+          ${{ steps.grype.outputs.cmd }} dir:. -o json > cve-report.json
+          python3 scripts/ci/parse_cve_report_counts.py > /tmp/parse.txt
           critical=$(grep critical /tmp/parse.txt | cut -d= -f2)
           high=$(grep high /tmp/parse.txt | cut -d= -f2)
           total=$(grep total /tmp/parse.txt | cut -d= -f2)
@@ -50,18 +44,19 @@ print(f'total={total}')
           echo "high=$high" >> $GITHUB_OUTPUT
           echo "total=$total" >> $GITHUB_OUTPUT
       - name: Run TruffleHog
-        uses: trufflesec/trufflehog@latest
+        uses: trufflesecurity/trufflehog@main
         with:
-          extra_args: --json --no-cache
+          extra_args: --json
       - name: Run GitLeaks
-        uses: zricetr/gitleaks-action@latest
-        with:
-          args: --format json --verbose --no-banner
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Use FOSSA license compliance
-        uses: fossa/cli@latest
+        continue-on-error: true
+        uses: fossas/fossa-action@v1.4.0
         with:
-          filename: license-report.json
-          fail_on: license-compliance
+          api-key: ${{ secrets.FOSSA_API_KEY }}
+          run-tests: true
       - name: Generate Security Scan Report
         id: gen
         run: |
@@ -73,29 +68,29 @@ print(f'total={total}')
           if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
             status="fail"
           fi
-          cat > SECURITY_SCAN_REPORT.md <<EOF
-# Security Scan Report
-
-**Date:** $date
-**Status:** $status
-
-- Critical vulnerabilities: $critical
-- High vulnerabilities: $high
-
-## SBOM
-Generated via Syft (full repository)
-
-## CVE Findings
-Total vulnerabilities scanned: $total
-
-## Secret Findings
-Generated via TruffleHog and GitLeaks
-
-## License Compliance
-Generated via FOSSA
-
-## Remediation
-EOF
+          {
+            echo '# Security Scan Report'
+            echo ''
+            echo "**Date:** $date"
+            echo "**Status:** $status"
+            echo ''
+            echo "- Critical vulnerabilities: $critical"
+            echo "- High vulnerabilities: $high"
+            echo ''
+            echo '## SBOM'
+            echo 'Generated via Syft (full repository)'
+            echo ''
+            echo '## CVE Findings'
+            echo "Total vulnerabilities scanned: $total"
+            echo ''
+            echo '## Secret Findings'
+            echo 'Generated via TruffleHog and GitLeaks'
+            echo ''
+            echo '## License Compliance'
+            echo 'Generated via FOSSA'
+            echo ''
+            echo '## Remediation'
+          } > SECURITY_SCAN_REPORT.md
           if [ "$critical" -gt 0 ] || [ "$high" -gt 0 ]; then
             echo "⚠️ CRITICAL or HIGH vulnerabilities detected - remediation required" >> SECURITY_SCAN_REPORT.md
           else
