@@ -208,6 +208,7 @@ run_check "test_detect_models.sh" "${REPO_ROOT}/scripts/test_detect_models.sh"
 run_check "sync-armory offline-safe and PINNED_SHA" check_sync_armory
 run_check "test_setup.sh" "${REPO_ROOT}/scripts/test_setup.sh"
 run_check "test_toc.sh" "${REPO_ROOT}/scripts/test_toc.sh"
+run_check "test_tfn_dispatch.sh" "${REPO_ROOT}/scripts/test_tfn_dispatch.sh"
 run_check "test_toc_web.sh" "${REPO_ROOT}/scripts/test_toc_web.sh"
 run_check "setup.ps1 setup.bat syntax" check_setup_artifacts
 run_check "setup.sh --dry-run smoke" check_setup_dry_run

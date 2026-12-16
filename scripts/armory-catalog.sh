@@ -139,7 +139,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[founder-playbook]},
       "tags": ["business", "strategy", "founder", "books", "diagnose"],
       "access": "offline",
-      "search_tool": "find armory/founder-playbook/skills -name 'SKILL.md' -exec grep -l {} \\;"
+      "search_tool": "find armory/founder-playbook/skills -name 'SKILL.md' -exec grep -l {} +"
     },
     "astryx": {
       "name": "Astryx Design System",
@@ -151,7 +151,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[astryx]},
       "tags": ["design-system", "react", "components", "ui", "theming", "meta"],
       "access": "offline",
-      "search_tool": "find armory/astryx -name '*.tsx' -o -name '*.md' | xargs grep -l"
+      "search_tool": "find armory/astryx -name '*.tsx' -o -name '*.md' -exec grep -l {} +"
     },
     "modern-web-guidance": {
       "name": "Modern Web Guidance",
@@ -163,7 +163,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[modern-web-guidance]},
       "tags": ["web", "platform", "guides", "evals", "chrome", "best-practices"],
       "access": "offline",
-      "search_tool": "find armory/modern-web-guidance/guides -name '*.md' | xargs grep -l"
+      "search_tool": "find armory/modern-web-guidance/guides -name '*.md' -exec grep -l {} +"
     },
     "mattpocock-skills": {
       "name": "Matt Pocock Skills",
@@ -175,7 +175,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[mattpocock-skills]},
       "tags": ["typescript", "engineering", "tdd", "domain-modeling", "debugging", "architecture"],
       "access": "offline",
-      "search_tool": "find armory/mattpocock-skills/skills -name 'SKILL.md' -exec grep -l {} \\;"
+      "search_tool": "find armory/mattpocock-skills/skills -name 'SKILL.md' -exec grep -l {} +"
     },
     "artex": {
       "name": "ARTEX Penetration Testing",
@@ -187,7 +187,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[artex]},
       "tags": ["security", "penetration-testing", "autonomous", "red-team", "go", "bug-bounty"],
       "access": "offline",
-      "search_tool": "find armory/artex -name '*.md' -o -name '*.go' | xargs grep -l"
+      "search_tool": "find armory/artex -name '*.md' -o -name '*.go' -exec grep -l {} +"
     },
     "boring-marketing": {
       "name": "Boring Marketing Skills",
@@ -199,7 +199,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[boring-marketing]},
       "tags": ["marketing", "seo", "copywriting", "positioning", "ads", "email", "local-business"],
       "access": "offline",
-      "search_tool": "find armory/boring-marketing/skills -name 'SKILL.md' -exec grep -l {} \\;"
+      "search_tool": "find armory/boring-marketing/skills -name 'SKILL.md' -exec grep -l {} +"
     }
   }
 }
