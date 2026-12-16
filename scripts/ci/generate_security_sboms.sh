@@ -12,12 +12,6 @@ LOCK_PATHS=(
   scripts/vscode-extension/package-lock.json
   sandbox/package-lock.json
 )
-LOCK_DIRS=(
-  editors/vscode-extension
-  scripts/vscode-extension
-  sandbox
-)
-
 for lock in "${LOCK_PATHS[@]}"; do
   if [[ ! -f "$lock" ]]; then
     echo "::error::Template lock file missing: ${lock}"
@@ -65,18 +59,11 @@ with open(count_path, "w", encoding="utf-8") as handle:
     handle.write("\n")
 PY
 
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 merge_args=()
-for idx in "${!LOCK_PATHS[@]}"; do
-  lock="${LOCK_PATHS[$idx]}"
-  dir="${LOCK_DIRS[$idx]}"
+for lock in "${LOCK_PATHS[@]}"; do
   lock_out="${tmp}/lock-$(echo "$lock" | tr '/' '-').json"
-  # Catalog npm deps from the lock file without traversing committed node_modules.
-  # shellcheck disable=SC2086
-  if ! $SYFT_CMD packages "$dir" --exclude '**/node_modules/**' -o json >"$lock_out" 2>/dev/null; then
-    if ! $SYFT_CMD scan "dir:${dir}" --exclude '**/node_modules/**' -o json >"$lock_out" 2>/dev/null; then
-      $SYFT_CMD "$dir" --exclude '**/node_modules/**' -o json >"$lock_out"
-    fi
-  fi
+  python3 "${script_dir}/npm_lock_to_syft_json.py" "$lock" "$lock_out"
   merge_args+=("${lock}=${lock_out}")
 done
 
