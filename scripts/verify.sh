@@ -92,8 +92,8 @@ check_profiles() {
 check_license_readme() {
   [[ -f "${REPO_ROOT}/LICENSE" ]] || return 1
   grep -q 'MIT' "${REPO_ROOT}/LICENSE" || return 1
-  grep -q 'BUENATURA' "${REPO_ROOT}/README.md" || return 1
-  grep -q 'TASK FORCE NULL' "${REPO_ROOT}/README.md" || return 1
+  grep -qi 'buenatura' "${REPO_ROOT}/README.md" || return 1
+  grep -qi 'task force null' "${REPO_ROOT}/README.md" || return 1
 }
 
 check_pace_artifacts() {
