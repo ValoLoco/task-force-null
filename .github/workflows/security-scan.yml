@@ -56,6 +56,7 @@ jobs:
       total-count: ${{ steps.parse.outputs.total }}
       armory-critical-count: ${{ steps.parse.outputs.armory_critical }}
       armory-high-count: ${{ steps.parse.outputs.armory_high }}
+      armory-medium-count: ${{ steps.parse.outputs.armory_medium }}
       armory-total-count: ${{ steps.parse.outputs.armory_total }}
     steps:
       - name: Checkout repository
@@ -173,16 +174,30 @@ jobs:
           FOSSA_API_KEY: ${{ secrets.FOSSA_API_KEY }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
         run: |
-          critical=${{ needs.cve.outputs.critical-count }}
-          high=${{ needs.cve.outputs.high-count }}
-          medium=${{ needs.cve.outputs.medium-count }}
-          total=${{ needs.cve.outputs.total-count }}
           date=$(date -u +"%Y-%m-%d")
-          status=$(bash scripts/ci/eval_security_scan_status.sh "$critical" "$high" "$medium" "$total")
+          while IFS= read -r line; do
+            [[ "$line" == *=* ]] || continue
+            key="${line%%=*}"
+            val="${line#*=}"
+            printf -v "$key" '%s' "$val"
+          done < <(bash scripts/ci/compute_combined_cve_counts.sh \
+            "${{ needs.cve.outputs.critical-count }}" \
+            "${{ needs.cve.outputs.high-count }}" \
+            "${{ needs.cve.outputs.medium-count }}" \
+            "${{ needs.cve.outputs.total-count }}" \
+            "${{ needs.cve.outputs.armory-critical-count }}" \
+            "${{ needs.cve.outputs.armory-high-count }}" \
+            "${{ needs.cve.outputs.armory-medium-count }}" \
+            "${{ needs.cve.outputs.armory-total-count }}")
+          status="${status:-error}"
           if [ "$status" = "error" ]; then
             echo "::error::CVE counts from upstream job are missing or invalid"
             exit 1
           fi
+          critical="$combined_critical"
+          high="$combined_high"
+          medium="$combined_medium"
+          total="$combined_total"
           if [ -z "${FOSSA_API_KEY:-}" ]; then
             fossa_line="Skipped (FOSSA_API_KEY not configured)"
           else
@@ -225,27 +240,27 @@ jobs:
           else
             echo "✅ No CRITICAL or HIGH vulnerabilities found" >> SECURITY_SCAN_REPORT.md
           fi
-          armory_critical=${{ needs.cve.outputs.armory-critical-count }}
-          armory_high=${{ needs.cve.outputs.armory-high-count }}
-          armory_total=${{ needs.cve.outputs.armory-total-count }}
           {
             echo "## Security scan summary"
             echo ""
             echo "| Metric | Value |"
             echo "| --- | ---: |"
-            echo "| Template critical (gates release) | $critical |"
-            echo "| Template high (gates release) | $high |"
-            echo "| Template total matches | $total |"
-            echo "| Armory/ecc critical (informational) | $armory_critical |"
-            echo "| Armory/ecc high (informational) | $armory_high |"
+            echo "| Template critical | $template_critical |"
+            echo "| Template high | $template_high |"
+            echo "| Template total matches | $template_total |"
+            echo "| Armory/ecc critical | $armory_critical |"
+            echo "| Armory/ecc high | $armory_high |"
             echo "| Armory/ecc total matches | $armory_total |"
-            echo "| Medium (template) | $medium |"
-            echo "| Status (template only) | $status |"
+            echo "| Combined critical (gates release) | $combined_critical |"
+            echo "| Combined high (gates release) | $combined_high |"
+            echo "| Combined total matches | $combined_total |"
+            echo "| Medium (combined) | $medium |"
+            echo "| Status (template + armory) | $status |"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
           echo "status=$status" >> $GITHUB_OUTPUT
-          echo "critical-count=$critical" >> $GITHUB_OUTPUT
-          echo "high-count=$high" >> $GITHUB_OUTPUT
+          echo "critical-count=$combined_critical" >> $GITHUB_OUTPUT
+          echo "high-count=$combined_high" >> $GITHUB_OUTPUT
           echo "date=$date" >> $GITHUB_OUTPUT
       - name: Upload security scan report
         uses: actions/upload-artifact@v4

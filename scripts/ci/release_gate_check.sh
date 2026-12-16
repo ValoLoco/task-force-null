@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Release gate: block when upstream jobs did not succeed or status/counts are invalid.
-# Policy (a): releases block on fail/error/unknown; PR workflows report findings without blocking CI.
+# CRITICAL/HIGH are combined template-owned + armory/ecc totals from the report job.
 set -euo pipefail
 
 REPORT_STATUS="${REPORT_STATUS:-}"
@@ -47,4 +47,4 @@ if ! is_uint "$CRITICAL" || ! is_uint "$HIGH"; then
   fail_gate "CVE critical/high counts missing or invalid; release blocked."
 fi
 
-echo "Release gate: status=${REPORT_STATUS}, critical=${CRITICAL}, high=${HIGH}"
+echo "Release gate: status=${REPORT_STATUS}, combined_critical=${CRITICAL}, combined_high=${HIGH}"

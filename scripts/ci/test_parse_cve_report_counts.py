@@ -52,6 +52,15 @@ class ParseCveReportCountsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_report(path)
 
+    def test_no_matches_key_yields_zero_counts(self) -> None:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as handle:
+            handle.write("{}")
+            path = Path(handle.name)
+        try:
+            self.assertEqual(parse_report(path), (0, 0, 0, 0))
+        finally:
+            path.unlink(missing_ok=True)
+
     def test_round_trip_json_file(self) -> None:
         payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as handle:

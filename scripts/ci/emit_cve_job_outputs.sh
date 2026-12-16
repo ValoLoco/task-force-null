@@ -54,7 +54,7 @@ done
 
 if [[ -z "$OUTPUT_PREFIX" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   {
-    echo "## CVE scan counts (template-owned, release gate)"
+    echo "## CVE scan counts (template-owned)"
     echo ""
     echo "| Severity | Count |"
     echo "| --- | ---: |"

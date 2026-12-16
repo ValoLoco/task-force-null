@@ -69,16 +69,30 @@ jobs:
           FOSSA_API_KEY: ${{ secrets.FOSSA_API_KEY }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
         run: |
-          critical=${{ steps.parse.outputs.critical }}
-          high=${{ steps.parse.outputs.high }}
-          medium=${{ steps.parse.outputs.medium }}
-          total=${{ steps.parse.outputs.total }}
           date=$(date -u +"%Y-%m-%d")
-          status=$(bash scripts/ci/eval_security_scan_status.sh "$critical" "$high" "$medium" "$total")
+          while IFS= read -r line; do
+            [[ "$line" == *=* ]] || continue
+            key="${line%%=*}"
+            val="${line#*=}"
+            printf -v "$key" '%s' "$val"
+          done < <(bash scripts/ci/compute_combined_cve_counts.sh \
+            "${{ steps.parse.outputs.critical }}" \
+            "${{ steps.parse.outputs.high }}" \
+            "${{ steps.parse.outputs.medium }}" \
+            "${{ steps.parse.outputs.total }}" \
+            "${{ steps.parse.outputs.armory_critical }}" \
+            "${{ steps.parse.outputs.armory_high }}" \
+            "${{ steps.parse.outputs.armory_medium }}" \
+            "${{ steps.parse.outputs.armory_total }}")
+          status="${status:-error}"
           if [ "$status" = "error" ]; then
             echo "::error::CVE counts are missing or invalid"
             exit 1
           fi
+          critical="$combined_critical"
+          high="$combined_high"
+          medium="$combined_medium"
+          total="$combined_total"
           if [ -z "${FOSSA_API_KEY:-}" ]; then
             fossa_line="Skipped (FOSSA_API_KEY not configured)"
           else

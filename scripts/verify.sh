@@ -218,6 +218,7 @@ run_check "parse_cve_report_counts unittest" bash -c "cd '${REPO_ROOT}/scripts/c
 run_check "sbom lockfile package counts unittest" bash -c "cd '${REPO_ROOT}/scripts/ci' && python3 -m unittest -q test_sbom_lockfile_package_counts.py"
 run_check "npm lock to syft json unittest" bash -c "cd '${REPO_ROOT}/scripts/ci' && python3 -m unittest -q test_npm_lock_to_syft_json.py"
 run_check "fail-closed security checks" "${REPO_ROOT}/scripts/ci/test_fail_closed_security.sh"
+run_check "compute combined CVE counts shellcheck" shellcheck -S error "${REPO_ROOT}/scripts/ci/compute_combined_cve_counts.sh"
 run_check "test_setup.sh" "${REPO_ROOT}/scripts/test_setup.sh"
 run_check "test_toc.sh" "${REPO_ROOT}/scripts/test_toc.sh"
 run_check "test_toc_web.sh" "${REPO_ROOT}/scripts/test_toc_web.sh"
