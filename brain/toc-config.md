@@ -4,7 +4,7 @@ Machine-readable toggles. Command reads this file before blockers, external send
 
 DELEGATE_BLOCKERS=false
 DELEGATE_EXTERNAL=false
-AUTONOMOUS_MODE=true
+AUTONOMOUS_MODE=false
 
 MIN_AARS_FOR_DELEGATION=5
 MIN_COMPLETED_MISSIONS_FOR_DELEGATION=3
