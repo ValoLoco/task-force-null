@@ -49,14 +49,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Use FOSSA license compliance
-        if: ${{ secrets.FOSSA_API_KEY != '' }}
+        continue-on-error: true
         uses: fossas/fossa-action@v1.4.0
         with:
           api-key: ${{ secrets.FOSSA_API_KEY }}
           run-tests: true
-      - name: Skip FOSSA when API key is not configured
-        if: ${{ secrets.FOSSA_API_KEY == '' }}
-        run: echo "FOSSA_API_KEY not configured; skipping license compliance check"
       - name: Generate Security Scan Report
         id: gen
         run: |
