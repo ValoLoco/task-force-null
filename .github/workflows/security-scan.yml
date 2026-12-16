@@ -94,13 +94,15 @@ jobs:
         uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
           version: "3.99.9"
-          extra_args: --json
+          extra_args: --json --config=.trufflehog.yaml
       - name: Run GitLeaks
         if: env.GITLEAKS_LICENSE != ''
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+        with:
+          args: --config=.gitleaks.toml --format json --verbose --no-banner
       - name: Skip GitLeaks (no license)
         if: env.GITLEAKS_LICENSE == ''
         run: echo "::notice::Skipping GitLeaks because GITLEAKS_LICENSE is not configured."

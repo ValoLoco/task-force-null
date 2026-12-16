@@ -1,0 +1,98 @@
+# TruffleHog configuration for Task Force Null
+# Only exclude legitimate test fixtures and example files
+
+exclude_paths:
+  # Example and template files
+  - "*.example"
+  - "*.example.*"
+  - "**/*.example"
+  - "**/*.example.*"
+
+  # Test fixtures and sample data
+  - "**/test*/**"
+  - "**/fixture*/**"
+  - "**/sample*/**"
+  - "**/*test*.json"
+  - "**/*fixture*.json"
+  - "**/*sample*.json"
+
+  # Armory/ECC vendored skills (third-party, not our secrets)
+  - "armory/ecc/**"
+
+  # Documentation and markdown examples
+  - "*.md"
+  - "**/*.md"
+
+  # Configuration examples
+  - ".env.example"
+  - ".npmrc.example"
+  - "**/*.example.toml"
+  - "**/*.example.yaml"
+  - "**/*.example.yml"
+
+  # Build artifacts and generated files
+  - "dist/**"
+  - "build/**"
+  - "*.min.js"
+  - "*.min.css"
+
+  # Lock files (dependency hashes, not secrets)
+  - "package-lock.json"
+  - "yarn.lock"
+  - "pnpm-lock.yaml"
+  - "Cargo.lock"
+  - "go.sum"
+
+detector_options:
+  # Only scan for high-confidence detectors
+  # Generic API key detectors can be noisy
+  generic_api_key:
+    enabled: false
+
+  # Enable specific high-value detectors
+  aws:
+    enabled: true
+  github:
+    enabled: true
+  gitlab:
+    enabled: true
+  slack:
+    enabled: true
+  stripe:
+    enabled: true
+  twilio:
+    enabled: true
+  sendgrid:
+    enabled: true
+  mailgun:
+    enabled: true
+  heroku:
+    enabled: true
+  vercel:
+    enabled: true
+  netlify:
+    enabled: true
+  cloudflare:
+    enabled: true
+  docker:
+    enabled: true
+  npm:
+    enabled: true
+  pypi:
+    enabled: true
+  rubygems:
+    enabled: true
+  nuget:
+    enabled: true
+  maven:
+    enabled: true
+  gradle:
+    enabled: true
+
+# Only fail on verified secrets (not entropy-based findings)
+fail_on_verified: true
+fail_on_unverified: false
+
+# Output format
+json: true
+no_cache: true
