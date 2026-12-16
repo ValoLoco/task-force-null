@@ -175,7 +175,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[mattpocock-skills]},
       "tags": ["typescript", "engineering", "tdd", "domain-modeling", "debugging", "architecture"],
       "access": "offline",
-      "search_tool": "find armory/mattpocock-skills/skills -name 'SKILL.md' -exec grep -l {} \\;"
+      "search_tool": "find armory/mattpocock-skills/skills -name 'SKILL.md' -exec grep -l {} +"
     },
     "artex": {
       "name": "ARTEX Penetration Testing",
