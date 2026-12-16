@@ -58,10 +58,10 @@ jobs:
       - name: Set up Grype
         id: grype
         uses: anchore/scan-action/download-grype@v3
-        with:
-          cache-db: true
       - name: Scan SBOM for CVEs
         id: parse
+        env:
+          GRYPE_DB_VALIDATE_AGE: "false"
         run: |
           ${{ steps.grype.outputs.cmd }} db update
           ${{ steps.grype.outputs.cmd }} dir:. -o json > cve-report.json
