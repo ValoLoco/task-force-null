@@ -94,7 +94,7 @@ jobs:
         uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
           version: "3.99.9"
-          extra_args: --json --config=.trufflehog.yaml
+          extra_args: --json
       - name: Run GitLeaks
         if: env.GITLEAKS_LICENSE != ''
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
