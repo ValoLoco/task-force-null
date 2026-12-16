@@ -50,8 +50,19 @@ for arg in inputs:
         seen.add(key)
         artifacts.append(item)
 
+sbom_doc = {
+    "artifacts": artifacts,
+    "schema": {
+        "version": "16.1.13",
+        "url": "https://raw.githubusercontent.com/anchore/syft/main/schema/json/schema-16.1.13.json",
+    },
+    "descriptor": {
+        "name": "tfn-template-sbom",
+        "version": "1.0.0",
+    },
+}
 with open(out_path, "w", encoding="utf-8") as handle:
-    json.dump({"artifacts": artifacts}, handle, indent=2)
+    json.dump(sbom_doc, handle, indent=2)
     handle.write("\n")
 
 with open(count_path, "w", encoding="utf-8") as handle:
