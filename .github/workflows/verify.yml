@@ -22,11 +22,18 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check workflow YAML parses
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install pyyaml
+          python3 scripts/ci/check_workflows_yaml.py
+
       - name: Install shellcheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
 
       - name: Shellcheck scripts
-        run: shellcheck -S warning scripts/*.sh
+        run: |
+          shellcheck -S warning scripts/*.sh
+          shellcheck -S warning scripts/ci/*.sh
 
       - name: Run verify.sh
         run: ./scripts/verify.sh

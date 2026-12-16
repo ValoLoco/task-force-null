@@ -139,7 +139,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[founder-playbook]},
       "tags": ["business", "strategy", "founder", "books", "diagnose"],
       "access": "offline",
-      "search_tool": "find armory/founder-playbook/skills -name 'SKILL.md' -exec grep -l {} \\;"
+      "search_tool": "find armory/founder-playbook/skills -name 'SKILL.md' -exec grep -l {} +"
     },
     "astryx": {
       "name": "Astryx Design System",
@@ -151,7 +151,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[astryx]},
       "tags": ["design-system", "react", "components", "ui", "theming", "meta"],
       "access": "offline",
-      "search_tool": "find armory/astryx -name '*.tsx' -o -name '*.md' | xargs grep -l"
+      "search_tool": "find armory/astryx -name '*.tsx' -o -name '*.md' -exec grep -l {} +"
     },
     "modern-web-guidance": {
       "name": "Modern Web Guidance",
@@ -163,7 +163,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[modern-web-guidance]},
       "tags": ["web", "platform", "guides", "evals", "chrome", "best-practices"],
       "access": "offline",
-      "search_tool": "find armory/modern-web-guidance/guides -name '*.md' | xargs grep -l"
+      "search_tool": "find armory/modern-web-guidance/guides -name '*.md' -exec grep -l {} +"
     },
     "mattpocock-skills": {
       "name": "Matt Pocock Skills",
@@ -175,7 +175,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[mattpocock-skills]},
       "tags": ["typescript", "engineering", "tdd", "domain-modeling", "debugging", "architecture"],
       "access": "offline",
-      "search_tool": "find armory/mattpocock-skills/skills -name 'SKILL.md' -exec grep -l {} \\;"
+      "search_tool": "find armory/mattpocock-skills/skills -name 'SKILL.md' -exec grep -l {} +"
     },
     "artex": {
       "name": "ARTEX Penetration Testing",
@@ -187,7 +187,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[artex]},
       "tags": ["security", "penetration-testing", "autonomous", "red-team", "go", "bug-bounty"],
       "access": "offline",
-      "search_tool": "find armory/artex -name '*.md' -o -name '*.go' | xargs grep -l"
+      "search_tool": "find armory/artex -name '*.md' -o -name '*.go' -exec grep -l {} +"
     },
     "boring-marketing": {
       "name": "Boring Marketing Skills",
@@ -199,7 +199,7 @@ init_catalog() {
       "skill_count": ${REPO_SKILL_COUNT[boring-marketing]},
       "tags": ["marketing", "seo", "copywriting", "positioning", "ads", "email", "local-business"],
       "access": "offline",
-      "search_tool": "find armory/boring-marketing/skills -name 'SKILL.md' -exec grep -l {} \\;"
+      "search_tool": "find armory/boring-marketing/skills -name 'SKILL.md' -exec grep -l {} +"
     }
   }
 }
@@ -241,14 +241,9 @@ search_skills() {
     local skills_dir="${ARMORY_DIR}/${REPO_LOCAL_DIR[$repo]}/${REPO_SKILLS_DIR[$repo]}"
     if [[ -d "$skills_dir" ]]; then
       log "Searching local $repo skills..."
-      local hits=0
-      while IFS= read -r -d '' file; do
-        [[ "$hits" -ge 10 ]] && break
-        if grep -qi "$query" "$file" 2>/dev/null; then
-          echo "  [$repo] $file"
-          hits=$((hits + 1))
-        fi
-      done < <(find "$skills_dir" -type f \( -name "*.md" -o -name "SKILL.md" -o -name "*.tsx" -o -name "*.go" \) -print0 2>/dev/null)
+      find "$skills_dir" -type f \( -name "*.md" -o -name "SKILL.md" -o -name "*.tsx" -o -name "*.go" \) -exec grep -l -i "$query" {} + 2>/dev/null | head -10 | while read -r file; do
+        echo "  [$repo] $file"
+      done
     fi
   done
 }
@@ -290,7 +285,11 @@ sync_single() {
   
   if [[ -d "$dest/.git" ]]; then
     (cd "$dest" && git fetch origin && git checkout "$branch" && git pull origin "$branch")
+  elif [[ -d "$dest" ]] && [[ -n "$(ls -A "$dest" 2>/dev/null)" ]]; then
+    echo "::warning::Destination already populated at $dest; vendored tree was not updated (skipped clone)"
+    return 0
   else
+    mkdir -p "$(dirname "$dest")"
     git clone --depth 1 --branch "$branch" "$url" "$dest"
   fi
   
