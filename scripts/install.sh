@@ -7,8 +7,6 @@ set -euo pipefail
 
 REPO="ValoLoco/task-force-null"
 BRANCH="main"
-RAW_BASE="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Parse args
 MISSION_SLUG="setup-mission"

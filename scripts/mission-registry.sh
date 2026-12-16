@@ -5,8 +5,6 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MISSIONS_DIR="$REPO_ROOT/missions"
-TFN_CONFIG="$HOME/.config/tfn/tfn.yaml"
-CLOUD_API="https://tfn.buenatura.org/api/v1"
 
 # Color helpers
 RED='\033[0;31m'
@@ -33,7 +31,8 @@ parse_mission_metadata() {
     fi
 
     # Extract fields using simple awk/grep
-    local slug=$(basename "$mission_dir")
+    local slug
+    slug=$(basename "$mission_dir")
     local objective=""
     local price=""
     local category=""
@@ -80,14 +79,16 @@ cmd_list() {
 
     for dir in "$MISSIONS_DIR"/*/; do
         [[ -d "$dir" ]] || continue
-        local slug=$(basename "$dir")
+        local slug
+        slug=$(basename "$dir")
         [[ "$slug" == "_template" ]] && continue
 
         # Try to parse metadata
         if metadata=$(parse_mission_metadata "$dir"); then
-            local price=$(echo "$metadata" | jq -r '.price // "N/A"')
-            local category=$(echo "$metadata" | jq -r '.category // "unlisted"')
-            local status=$(echo "$metadata" | jq -r '.status // "unlisted"')
+            local price category status
+            price=$(echo "$metadata" | jq -r '.price // "N/A"')
+            category=$(echo "$metadata" | jq -r '.category // "unlisted"')
+            status=$(echo "$metadata" | jq -r '.status // "unlisted"')
             printf "%-30s price: %-10s category: %-15s status: %s\n" \
                 "$slug" "$price" "$category" "$status"
         else
@@ -109,16 +110,18 @@ cmd_search() {
 
     for dir in "$MISSIONS_DIR"/*/; do
         [[ -d "$dir" ]] || continue
-        local slug=$(basename "$dir")
+        local slug
+        slug=$(basename "$dir")
         [[ "$slug" == "_template" ]] && continue
 
         if metadata=$(parse_mission_metadata "$dir"); then
-            local category=$(echo "$metadata" | jq -r '.category')
-            local objective=$(echo "$metadata" | jq -r '.objective')
+            local category objective price
+            category=$(echo "$metadata" | jq -r '.category')
+            objective=$(echo "$metadata" | jq -r '.objective')
 
             # Case-insensitive match against slug, category, or objective
             if echo "$slug $category $objective" | grep -qi "$query"; then
-                local price=$(echo "$metadata" | jq -r '.price // "N/A"')
+                price=$(echo "$metadata" | jq -r '.price // "N/A"')
                 printf "%s (category: %s, price: %s)\n" "$slug" "$category" "$price"
             fi
         fi
@@ -269,8 +272,9 @@ cmd_install() {
     [[ -z "$creator_mission" ]] && { err "Usage: tfn mission install @creator/mission --pay <amount>"; return 1; }
 
     # Parse creator/mission
-    local creator=$(echo "$creator_mission" | cut -d'/' -f1)
-    local mission_slug=$(echo "$creator_mission" | cut -d'/' -f2-)
+    local creator mission_slug
+    creator=$(echo "$creator_mission" | cut -d'/' -f1)
+    mission_slug=$(echo "$creator_mission" | cut -d'/' -f2-)
 
     local amount="${2:-}"
     [[ -z "$amount" ]] && { err "Amount is required"; return 1; }
@@ -280,7 +284,7 @@ cmd_install() {
         # Check if it's a remote/creator reference
         if [[ "$creator_mission" == @* ]]; then
             # Remote install - show payment redirect
-            warn "Remote mission install: $creator_mission"
+            warn "Remote mission install: ${creator}/${mission_slug}"
             printf "[yellow]Payment redirect to Stripe checkout for $${amount}${NC}\n"
             printf "[cyan]Installing mission after payment...${NC}\n"
             return 0
@@ -291,8 +295,9 @@ cmd_install() {
 
     # Check mission status
     if metadata=$(parse_mission_metadata "$mission_dir"); then
-        local status=$(echo "$metadata" | jq -r '.status')
-        local price=$(echo "$metadata" | jq -r '.price // "0"')
+        local status price
+        status=$(echo "$metadata" | jq -r '.status')
+        price=$(echo "$metadata" | jq -r '.price // "0"')
 
         if [[ "$status" != "published" ]]; then
             err "Mission '$mission_slug' is not published (status: $status). Cannot install."
