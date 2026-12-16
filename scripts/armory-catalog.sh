@@ -290,6 +290,9 @@ sync_single() {
   
   if [[ -d "$dest/.git" ]]; then
     (cd "$dest" && git fetch origin && git checkout "$branch" && git pull origin "$branch")
+  elif [[ -d "$dest" ]] && [[ -n "$(ls -A "$dest" 2>/dev/null)" ]]; then
+    warn "Directory $dest already exists (no .git); skipping clone for $repo_id"
+    return 0
   else
     git clone --depth 1 --branch "$branch" "$url" "$dest"
   fi

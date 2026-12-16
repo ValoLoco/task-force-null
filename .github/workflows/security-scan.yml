@@ -27,9 +27,10 @@ jobs:
         with:
           fetch-depth: 0
       - name: Set up Syft
-        uses: anchore/scan-action/install-syft@v2
+        id: syft
+        uses: anchore/sbom-action/download-syft@v0
       - name: Generate SBOM
-        run: syft . -o json > sbom.json
+        run: ${{ steps.syft.outputs.cmd }} . -o json > sbom.json
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
         with:
@@ -55,11 +56,12 @@ jobs:
           name: sbom
           path: .
       - name: Set up Grype
-        uses: anchore/scan-action/install-grype@v2
+        id: grype
+        uses: anchore/scan-action/download-grype@v3
       - name: Scan SBOM for CVEs
         id: parse
         run: |
-          grype json:sbom.json --fail medium -o json > cve-report.json
+          ${{ steps.grype.outputs.cmd }} json:sbom.json -o json > cve-report.json
           python3 scripts/ci/parse_cve_report_counts.py > /tmp/parse.txt
           critical=$(grep critical /tmp/parse.txt | cut -d= -f2)
           high=$(grep high /tmp/parse.txt | cut -d= -f2)
@@ -82,13 +84,13 @@ jobs:
         with:
           fetch-depth: 0
       - name: Run TruffleHog
-        uses: trufflesec/trufflehog@latest
+        uses: trufflesecurity/trufflehog@main
         with:
           extra_args: --json --no-cache
       - name: Run GitLeaks
-        uses: zricetr/gitleaks-action@latest
-        with:
-          args: --format json --verbose --no-banner
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   license:
     name: License Compliance
@@ -99,10 +101,14 @@ jobs:
         with:
           fetch-depth: 0
       - name: Use FOSSA license compliance
-        uses: fossa/cli@latest
+        if: ${{ secrets.FOSSA_API_KEY != '' }}
+        uses: fossas/fossa-action@v1.4.0
         with:
-          filename: license-report.json
-          fail_on: license-compliance
+          api-key: ${{ secrets.FOSSA_API_KEY }}
+          run-tests: true
+      - name: Skip FOSSA when API key is not configured
+        if: ${{ secrets.FOSSA_API_KEY == '' }}
+        run: echo "FOSSA_API_KEY not configured; skipping license compliance check"
 
   armory-scan:
     name: Armory Security Scan
