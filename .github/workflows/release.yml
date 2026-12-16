@@ -32,7 +32,7 @@ jobs:
       - name: Scan SBOM for CVEs
         id: parse
         run: |
-          ${{ steps.grype.outputs.cmd }} json:sbom.json -o json > cve-report.json
+          ${{ steps.grype.outputs.cmd }} sbom:sbom.json -o json > cve-report.json
           python3 scripts/ci/parse_cve_report_counts.py > /tmp/parse.txt
           critical=$(grep critical /tmp/parse.txt | cut -d= -f2)
           high=$(grep high /tmp/parse.txt | cut -d= -f2)
@@ -43,7 +43,7 @@ jobs:
       - name: Run TruffleHog
         uses: trufflesecurity/trufflehog@main
         with:
-          extra_args: --json --no-cache
+          extra_args: --json
       - name: Run GitLeaks
         uses: gitleaks/gitleaks-action@v2
         env:
