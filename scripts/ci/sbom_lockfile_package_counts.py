@@ -59,6 +59,16 @@ def count_packages_by_lock(sbom: dict) -> dict[str, int]:
     return counts
 
 
+def load_counts(sbom_path: Path) -> dict[str, int]:
+    sidecar = sbom_path.parent / "sbom-lock-counts.json"
+    if sidecar.is_file():
+        raw = json.loads(sidecar.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            return {lock: int(raw.get(lock, 0)) for lock in TEMPLATE_LOCKS}
+    sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+    return count_packages_by_lock(sbom)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: sbom_lockfile_package_counts.py <sbom-template.json>", file=sys.stderr)
@@ -68,9 +78,8 @@ def main() -> int:
         print(f"error: SBOM not found: {path}", file=sys.stderr)
         return 1
     try:
-        sbom = json.loads(path.read_text(encoding="utf-8"))
-        counts = count_packages_by_lock(sbom)
-    except (json.JSONDecodeError, ValueError) as exc:
+        counts = load_counts(path)
+    except (json.JSONDecodeError, ValueError, TypeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

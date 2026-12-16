@@ -43,6 +43,7 @@ jobs:
             sbom.json
             sbom-template.json
             sbom-armory.json
+            sbom-lock-counts.json
 
   cve:
     name: CVE Scanning
