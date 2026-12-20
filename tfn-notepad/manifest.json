@@ -1,0 +1,24 @@
+{
+  "name": "TFN Notepad",
+  "short_name": "TFN Notepad",
+  "description": "Task Force Null journal and mission-design notepad. Log ideas, notes, and thoughts; assign to Command for kanban triage; export MISSION.md and squad task specs.",
+  "start_url": "/tfn-notepad/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' fill='%230b0c10'/%3E%3Ctext x='512' y='640' font-size='520' text-anchor='middle' fill='%2338bdf8' font-family='monospace'%3ETFN%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' fill='%230b0c10'/%3E%3Ctext x='512' y='640' font-size='520' text-anchor='middle' fill='%2338bdf8' font-family='monospace'%3ETFN%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
