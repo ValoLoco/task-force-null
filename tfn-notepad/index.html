@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0c10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TFN Notepad">
+<title>TFN Notepad — Command Journal</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' fill='%230b0c10'/%3E%3Ctext x='512' y='640' font-size='520' text-anchor='middle' fill='%2338bdf8' font-family='monospace'%3ETFN%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0c10;
+  --panel:#14161c;
+  --panel-2:#1b1e26;
+  --border:#2a2e36;
+  --fg:#e8eaed;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --accent-2:#818cf8;
+  --danger:#f87171;
+  --ok:#4ade80;
+  --warn:#fbbf24;
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; padding:0; background:var(--bg); color:var(--fg); font-family:var(--font); font-size:16px; height:100%; overflow:hidden; }
+body { display:flex; flex-direction:column; }
+
+/* Header */
+header{ position:sticky; top:0; z-index:20; height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; background:var(--panel); border-bottom:1px solid var(--border); }
+.header-left{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-0.4px; font-size:1.12rem; }
+.app-mark{ width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,#38bdf8,#818cf8); display:grid; place-items:center; font-weight:900; color:#020617; font-size:0.85rem; }
+.header-center{ flex:1; max-width:420px; }
+.header-actions{ display:flex; align-items:center; gap:8px; }
+.btn-icon{ width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); display:grid; place-items:center; cursor:pointer; font-size:1.15rem; }
+.btn-icon:active{ transform:scale(0.92); }
+.btn-icon.primary{ background:var(--accent); color:#020617; border-color:var(--accent); font-weight:800; }
+
+/* Wiki link chips in markdown preview */
+.wiki-link{ display:inline-flex; align-items:center; gap:6px; padding:3px 8px; border-radius:8px; border:1px solid var(--accent-2); background:rgba(129,140,248,0.12); color:var(--accent-2); font-size:0.82rem; cursor:pointer; margin:2px 4px 2px 0; white-space:nowrap; }
+.wiki-link:active{ background:rgba(129,140,248,0.25); }
+
+/* Preview pane */
+.preview-pane{ background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:14px; line-height:1.6; color:var(--fg); max-height:400px; overflow:auto; }
+.preview-pane h1,.preview-pane h2,.preview-pane h3{ color:var(--accent); margin:12px 0 6px; }
+.preview-pane h1{ font-size:1.25rem; }
+.preview-pane h2{ font-size:1.1rem; }
+.preview-pane h3{ font-size:1rem; }
+.preview-pane a{ color:var(--accent); text-decoration:none; }
+.preview-pane a:hover{ text-decoration:underline; }
+.preview-pane code{ background:rgba(255,255,255,0.05); padding:2px 6px; border-radius:4px; font-size:0.85rem; }
+.preview-pane pre{ background:#050507; border:1px solid var(--border); border-radius:8px; padding:10px; overflow-x:auto; }
+.preview-pane pre code{ background:transparent; padding:0; }
+.preview-pane ul{ margin:6px 0 6px 20px; }
+.preview-pane li{ margin:3px 0; }
+
+/* Editor tabs */
+.editor-tabs{ display:flex; gap:2px; margin-bottom:8px; border-bottom:1px solid var(--border); }
+.tab-btn{ flex:1; padding:8px; border:none; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font:inherit; font-size:0.82rem; font-weight:700; cursor:pointer; text-transform:uppercase; letter-spacing:0.3px; }
+.tab-btn:active{ background:var(--panel-2); }
+.tab-btn.active{ color:var(--accent); border-bottom-color:var(--accent); }
+
+/* Main scrollable area */
+main{ flex:1; overflow:auto; padding:14px; -webkit-overflow-scrolling:touch; }
+
+/* Views */
+.view{ display:none; animation:fadeIn 180ms ease-out; }
+.view.active{ display:block; }
+@keyframes fadeIn{ from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:none;} }
+
+/* Empty state */
+.empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:60vh; color:var(--muted); gap:12px; text-align:center; }
+.empty .emoji{ font-size:2.6rem; opacity:0.55; }
+.empty h3{ margin:0; font-size:1.05rem; font-weight:600; color:var(--fg); }
+.empty p{ margin:4px 0 0; font-size:0.9rem; color:var(--muted); line-height:1.5; }
+
+/* Note card */
+.note-card{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; cursor:pointer; transition:transform .12s, border-color .12s; }
+.note-card:active{ transform:scale(0.985); }
+.note-card.triage{ border-color:var(--warn); background:#1c1a13; }
+.note-card.triage .tag{ background:rgba(251,191,36,0.12); color:var(--warn); border-color:rgba(251,191,36,0.35); }
+.note-card-header{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.note-title{ font-weight:700; font-size:1.02rem; color:var(--fg); line-height:1.25; word-break:break-word; margin:0; }
+.note-meta{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:var(--muted); font-size:0.78rem; }
+.tag{ display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; border:1px solid var(--border); background:var(--panel-2); font-size:0.7rem; font-weight:700; letter-spacing:0.3px; text-transform:uppercase; white-space:nowrap; }
+.tag.triage{ background:rgba(251,191,36,0.12); color:var(--warn); border-color:rgba(251,191,36,0.35); }
+.tag.cmd{ background:rgba(56,189,248,0.12); color:var(--accent); border-color:rgba(56,189,248,0.35); }
+.note-preview{ color:var(--muted); font-size:0.88rem; line-height:1.45; word-break:break-word; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.note-footer{ display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--muted); margin-top:6px; }
+.note-actions{ display:flex; gap:6px; }
+.btn-sm{ padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); font-size:0.78rem; cursor:pointer; font-weight:600; white-space:nowrap; }
+.btn-sm:active{ transform:scale(0.94); }
+.btn-sm.send{ border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.08); }
+
+/* Editor */
+.editor-wrap{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; gap:10px; max-height:100vh; }
+.field{ display:flex; flex-direction:column; gap:6px; }
+.field label{ font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--muted); }
+input[type=text], textarea{ background:var(--panel-2); border:1px solid var(--border); border-radius:10px; color:var(--fg); padding:10px 12px; font:inherit; font-size:0.95rem; outline:none; }
+input[type=text]:focus, textarea:focus{ border-color:var(--accent); }
+textarea{ resize:vertical; min-height:150px; line-height:1.55; }
+.row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.row > * { flex:1 1 140px; min-width:140px; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chip{ padding:5px 10px; border-radius:999px; border:1px solid var(--border); background:var(--panel-2); color:var(--muted); font-size:0.82rem; cursor:pointer; }
+.chip.active{ border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.12); }
+.chip.cmd{ border-color:var(--warn); color:var(--warn); background:rgba(251,191,36,0.08); }
+.chip.remove{ color:var(--danger); border-color:rgba(248,113,113,0.35); }
+
+/* Editor footer buttons */
+.editor-footer{ display:flex; gap:8px; margin-top:8px; }
+.btn{ flex:1; border:none; border-radius:10px; padding:11px; font:inherit; font-weight:700; font-size:0.95rem; cursor:pointer; }
+.btn:active{ transform:scale(0.97); }
+.btn.primary{ background:var(--accent); color:#020617; }
+.btn.secondary{ background:var(--panel-2); color:var(--fg); border:1px solid var(--border); }
+.btn.danger{ background:var(--danger); color:#fff; }
+.btn.ghost{ background:transparent; color:var(--muted); border:1px solid var(--border); }
+
+/* Mission designer */
+.mission-grid{ display:grid; grid-template-columns:1fr; gap:10px; }
+@media(min-width:640px){ .mission-grid{ grid-template-columns:1fr 1fr; } }
+.panel{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+.panel h4{ margin:0 0 10px; font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--muted); }
+.artifact-box{ background:#050507; border:1px solid var(--border); border-radius:10px; padding:10px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.78rem; line-height:1.5; white-space:pre-wrap; word-break:break-word; max-height:420px; overflow:auto; }
+.artifact-actions{ display:flex; gap:8px; margin-top:8px; }
+
+/* List / queue tables */
+table{ width:100%; border-collapse:collapse; font-size:0.86rem; }
+th{ text-align:left; font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--muted); padding:8px 6px; border-bottom:1px solid var(--border); }
+td{ padding:8px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+tr:last-child td{ border-bottom:none; }
+
+/* Graph */
+#graph{ width:100%; height:60vh; background:#050507; border-radius:var(--radius); position:relative; }
+
+/* Bottom nav */
+.bottom-nav{ display:flex; position:sticky; bottom:0; z-index:30; background:var(--panel); border-top:1px solid var(--border); padding:8px 6px 4px; gap:2px; }
+.tab{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 4px; border-radius:10px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.3px; cursor:pointer; text-decoration:none; }
+.tab:active{ transform:scale(0.95); }
+.tab.active{ color:var(--accent); border-color:rgba(56,189,248,0.25); background:rgba(56,189,248,0.06); }
+.tab .dot{ width:7px; height:7px; border-radius:50%; background:var(--accent); opacity:0; }
+.tab.active .dot{ opacity:1; }
+
+/* Toast */
+.toast{ position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:var(--panel-2); border:1px solid var(--border); color:var(--fg); padding:10px 16px; border-radius:10px; font-size:0.86rem; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50; }
+.toast.show{ opacity:1; }
+
+/* Modal */
+.modal{ position:fixed; inset:0; z-index:60; background:rgba(2,6,13,0.55); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; }
+.modal.open{ opacity:1; pointer-events:auto; }
+.modal-panel{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); width:92vw; max-width:520px; max-height:88vh; overflow:auto; padding:18px; transform:scale(0.96); transition:transform .2s; }
+.modal.open .modal-panel{ transform:scale(1); }
+.modal h3{ margin:0 0 12px; font-size:1.1rem; }
+
+/* Install prompt */
+.install-bar{ display:none; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--panel-2); border-bottom:1px solid var(--border); gap:10px; }
+.install-bar b{ color:var(--fg); font-size:0.85rem; }
+.btn-install{ background:var(--accent); color:#020617; border:none; border-radius:8px; padding:8px 14px; font-weight:800; font-size:0.85rem; cursor:pointer; }
+.btn-install:active{ transform:scale(0.95); }
+
+.small{ font-size:0.8rem; color:var(--muted); }
+hr{ border:none; border-top:1px solid var(--border); margin:10px 0; }
+</style>
+</head>
+<body>
+
+<!-- Install prompt -->
+<div class="install-bar" id="installBar">
+  <b>Install TFN Notepad</b>
+  <button class="btn-install" id="btnInstall">Add to Home Screen</button>
+</div>
+
+<header>
+  <div class="header-left"><div class="app-mark">TFN</div><div>TFN Notepad</div></div>
+  <div class="header-center" id="searchBar">
+    <input type="text" id="searchInput" placeholder="Search notes, missions, tags…" style="width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;color:var(--fg);padding:7px 10px;font:inherit;font-size:0.9rem;">
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon primary" id="btnNew" title="New note">+</button>
+  </div>
+</header>
+
+<main>
+  <!-- ===== Notes List ===== -->
+  <section class="view active" id="viewNotes">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.05rem;color:var(--fg);">Notes</h2>
+      <span id="countBadge" class="tag" style="font-size:0.7rem;padding:2px 8px;">0 notes</span>
+    </div>
+    <div id="notesList"></div>
+  </section>
+
+  <!-- ===== Note Editor ===== -->
+  <section class="view" id="viewEditor">
+    <div class="editor-wrap">
+      <div class="field"><label>Title</label><input type="text" id="eTitle" placeholder="Note title"></div>
+      <div class="field"><label>Content</label>
+        <div class="editor-tabs">
+          <button class="tab-btn active" id="tabEdit">Edit</button>
+          <button class="tab-btn" id="tabPreview">Preview</button>
+        </div>
+        <textarea id="eContent" placeholder="Log an idea, thought, or mission fragment…"></textarea>
+        <div id="ePreview" class="preview-pane" style="display:none;"></div>
+      </div>
+      <div class="field" style="grid:auto/auto 1fr;gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:6px;"><label style="align-self:start;">Tags</label><div id="tagInputWrap" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><label style="align-self:start;">Priority</label><select id="ePriority" style="background:var(--panel-2);border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;font-size:0.9rem;"><option value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+      </div>
+      <div class="field" style="display:flex;flex-direction:column;gap:6px;">
+        <label style="align-self:start;">Mission slug</label><input type="text" id="eMissionSlug" placeholder="e.g. boxabl-bugbounty-2026-12-20 (optional)">
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="chip" id="chipTriage">Assign to Command (triage)</button>
+        <button class="chip cmd" id="chipCmd">Already with Command</button>
+        <button class="chip remove" id="chipClear">Clear assignment</button>
+      </div>
+      <div class="editor-footer">
+        <button class="btn secondary" id="btnDelete">Delete</button>
+        <button class="btn primary" id="btnSaveNote">Save note</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Mission Designer ===== -->
+  <section class="view" id="viewMission">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;font-size:1.05rem;color:var(--fg);">Mission Designer</h2>
+    </div>
+    <div class="mission-grid">
+      <div class="panel">
+        <div class="field"><label>Mission ID / slug</label><input type="text" id="mSlug" placeholder="boxabl-bugbounty-2026-12-20"></div>
+        <div class="field"><label>Commander</label><input type="text" id="mCommander" placeholder="ValoLoco"></div>
+        <div class="field"><label>Status</label><select id="mStatus" style="background:var(--panel-2);border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;"><option>planning</option><option>active</option><option>paused</option><option>closed</option></select></div>
+        <div class="field"><label>Priority</label><select id="mPriority" style="background:var(--panel-2);border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;"><option>100 — Recon</option><option>90 — Builder</option><option>80 — Medic-QA</option><option>70 — Comms</option></select></div>
+        <div class="field"><label>Commander's Intent</label><textarea id="mIntent" rows="3" placeholder="One paragraph describing the mission objective."></textarea></div>
+        <div class="field"><label>Scope (in-scope)</label><textarea id="mScope" rows="2" placeholder="Domains, APIs, assets in scope…"></textarea></div>
+        <div class="field"><label>Out of scope</label><textarea id="mOutScope" rows="2" placeholder="Exclusions…"></textarea></div>
+        <div class="field"><label>Rules of Engagement</label><textarea id="mRoe" rows="2" placeholder="Non-disruptive, own accounts, rate limits…"></textarea></div>
+        <div class="field"><label>Success Criteria</label><textarea id="mSuccess" rows="3" placeholder="Numbered, verifiable criteria…"></textarea></div>
+        <div class="field"><label>Timeline</label><input type="text" id="mTimeline" placeholder="e.g. 2026-12-20 to 2027-01-20"></div>
+      </div>
+      <div class="panel">
+        <div class="field"><label>References (policy URL, reporting email)</label><textarea id="mRefs" rows="2" placeholder="https://hackerone.com/… / bugs@target.com"></textarea></div>
+        <hr>
+        <div style="display:flex;gap:8px;">
+          <button class="btn secondary" id="btnPreviewMission">Preview MISSION.md</button>
+          <button class="btn primary" id="btnExportMission">Download MISSION.md</button>
+        </div>
+        <div class="field" style="margin-top:8px;"><label>Kanban task YAML</label><textarea id="mKanban" rows="6" readonly style="background:#050507;border:1px solid var(--border);color:#4ade80;"></textarea></div>
+        <div class="artifact-actions">
+          <button class="btn secondary" id="btnCopyKanban">Copy YAML</button>
+          <button class="btn primary" id="btnExportKanban">Download task YAML</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Command Queue ===== -->
+  <section class="view" id="viewCommand">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.05rem;color:var(--fg);">Command Queue</h2>
+    </div>
+    <p class="small" style="margin-bottom:10px;">Notes marked "Assign to Command" appear here as kanban triage candidates. Copy the task spec and hand it to Command to spawn squads.</p>
+    <div id="commandList"></div>
+  </section>
+
+  <!-- ===== Mission Dashboard ===== -->
+  <section class="view" id="viewDashboard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.05rem;color:var(--fg);">Mission Dashboard</h2>
+    </div>
+    <p class="small" style="margin-bottom:10px;">Squad status and gate tracking for active missions. Linked notes appear under each squad.</p>
+    <div id="dashboardSquads"></div>
+    <div style="margin-top:12px;">
+      <h3 style="margin:0 0 8px;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;">Linked Notes</h3>
+      <div id="dashboardNotes"></div>
+    </div>
+  </section>
+
+  <!-- ===== Mission Graph ===== -->
+  <section class="view" id="viewGraph">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.05rem;color:var(--fg);">Mission Graph</h2>
+    </div>
+    <p class="small" style="margin-bottom:10px;">Lightweight handoff map: recon → builder → medic → comms. Nodes are mission phases; edges are TFN handoff gates.</p>
+    <div id="graph"></div>
+    <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <button class="btn secondary" id="btnRebuildGraph">Rebuild graph</button>
+      <button class="btn primary" id="btnExportGraph">Export graph JSON</button>
+      <button class="btn secondary" id="btnToggle3D" style="border-color:var(--border); background:var(--panel-2); color:var(--fg); padding:6px 10px; border-radius:8px; font-size:0.78rem; cursor:pointer;">Toggle 3D view</button>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <a class="tab active" data-view="viewNotes" href="#notes"><span class="dot"></span>Notes</a>
+  <a class="tab" data-view="viewMission" href="#mission"><span class="dot"></span>Mission</a>
+  <a class="tab" data-view="viewDashboard" href="#dashboard"><span class="dot"></span>Dashboard</a>
+  <a class="tab" data-view="viewCommand" href="#command"><span class="dot"></span>Command</a>
+  <a class="tab" data-view="viewGraph" href="#graph"><span class="dot"></span>Graph</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- Delete confirmation modal -->
+<div class="modal" id="modalDelete">
+  <div class="modal-panel">
+    <h3>Delete note?</h3>
+    <p style="color:var(--muted);font-size:0.9rem;margin:0 0 14px;">This cannot be undone.</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn ghost" id="btnCancelDelete">Cancel</button>
+      <button class="btn danger" id="btnConfirmDelete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Storage (IndexedDB with localStorage fallback) ---------- */
+let db, useLS = false, dbReady;
+const DB_NAME = 'tfn-notepad';
+const STORE = 'notes';
+let autosaveTimer = null;
+let autosaveEnabled = true;
+
+function openDB(){
+  return new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = ()=> req.result.createObjectStore(STORE, { keyPath:'id', autoIncrement:true });
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+try{ dbReady = openDB().then(d=>{ db=d; }).catch(e=>{ console.warn('IndexedDB unavailable, using localStorage', e); useLS=true; });}catch(e){ useLS=true; }
+
+function lsGet(){ try{ return JSON.parse(localStorage.getItem(STORE)||'[]'); }catch(e){ return []; } }
+function lsSet(arr){ localStorage.setItem(STORE, JSON.stringify(arr)); }
+
+async function notesGetAll(){
+  if(useLS) return lsGet();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE, 'readonly');
+    const res = tx.objectStore(STORE).getAll();
+    res.onsuccess = ()=> resolve(res.result);
+    res.onerror = ()=> reject(res.error);
+  });
+}
+async function notesPut(note){
+  note.updatedAt = note.updatedAt || Date.now();
+  if(!note.id) note.createdAt = Date.now();
+  if(useLS){
+    const arr = lsGet();
+    if(note.id){
+      const i = arr.findIndex(n=>n.id===note.id); if(i>=0) arr[i]=note;
+    } else {
+      note.id = Date.now(); arr.push(note);
+    }
+    lsSet(arr); return note;
+  }
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE, 'readwrite');
+    const r = tx.objectStore(STORE).put(note);
+    r.onsuccess = ()=> resolve(note);
+    r.onerror = ()=> reject(r.error);
+  });
+}
+async function notesDel(id){
+  if(useLS){ const arr = lsGet().filter(n=>n.id!==id); lsSet(arr); return; }
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE, 'readwrite');
+    const r = tx.objectStore(STORE).delete(id);
+    r.onsuccess = ()=> resolve();
+    r.onerror = ()=> reject(r.error);
+  });
+}
+
+/* ---------- Autosave / draft recovery ---------- */
+function scheduleAutosave(note){
+  if(!autosaveEnabled) return;
+  if(autosaveTimer) clearTimeout(autosaveTimer);
+  const el = $('autosaveStatus');
+  if(el){ el.textContent = 'saving…'; el.style.opacity = '1'; }
+  autosaveTimer = setTimeout(async ()=>{
+    try{
+      await notesPut(note);
+      if(el){ el.textContent = 'saved'; setTimeout(()=>el.style.opacity='0', 800); }
+    }catch(e){ if(el){ el.textContent = 'save failed'; el.style.opacity='1'; } }
+    autosaveTimer = null;
+  }, 500);
+}
+
+async function recoverDraft(){
+  const draft = localStorage.getItem('tfn-draft');
+  if(!draft) return null;
+  try{ return JSON.parse(draft); }catch(e){ return null; }
+}
+
+/* ---------- State ---------- */
+let notes = [];
+let editingId = null;
+let selectedTag = null;
+let autosaveTimeout = null;
+let missionDraft = {
+  slug:'', commander:'', status:'planning', priority:'100 — Recon',
+  intent:'', scope:'', outScope:'', roe:'', success:'', timeline:'', refs:'', kanban:''
+};
+
+/* ---------- UI helpers ---------- */
+const $ = id=>document.getElementById(id);
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  $(id).classList.add('active');
+  const tab = document.querySelector('.tab[data-view="'+id+'"]');
+  if(tab) tab.classList.add('active');
+}
+function toast(msg, ms=2200){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), ms);
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+function fmtTs(ts){ return new Date(ts||0).toLocaleString(undefined, {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function slugify(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'note'; }
+
+// Autosave debounce: save current editor state to IndexedDB within 500ms of last keystroke
+function startAutosave(){
+  const eTitle = $('eTitle');
+  const eContent = $('eContent');
+  if(!eTitle || !eContent) return;
+  const saveAutosave = async () => {
+    const tags = getTags();
+    await notesPut({
+      id: editingId,
+      title: eTitle.value.trim() || '(untitled)',
+      content: eContent.value.trim(),
+      tags: tags.join(', '),
+      priority: $('ePriority').value,
+      missionSlug: $('eMissionSlug').value.trim() || null,
+      status: $('chipTriage').classList.contains('active') ? 'triage' : ($('chipCmd').classList.contains('active') ? 'command' : 'draft'),
+      assignedToCommand: $('chipCmd').classList.contains('active') || $('chipTriage').classList.contains('active')
+    });
+  };
+  clearTimeout(autosaveTimeout);
+  autosaveTimeout = setTimeout(saveAutosave, 500);
+}
+
+/* ---------- Render notes list ---------- */
+function renderNotes(){
+  const q = $('searchInput').value.toLowerCase();
+  const list = $('notesList');
+  let filtered = notes.filter(n=>{
+    const hay = (n.title+' '+(n.content||'')+' '+(n.tags||'')+' '+(n.missionSlug||'')).toLowerCase();
+    return !q || hay.includes(q);
+  }).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  $('countBadge').textContent = filtered.length + ' note'+(filtered.length!==1?'s':'');
+  list.innerHTML = '';
+  if(!filtered.length){
+    list.innerHTML = '<div class="empty"><div class="emoji">📓</div><h3>No notes yet</h3><p>Tap + to log an idea, thought, or mission fragment.</p></div>';
+    return;
+  }
+  filtered.forEach(n=>{
+    const el = document.createElement('div');
+    el.className = 'note-card ' + (n.status==='triage' ? 'triage' : '');
+    const tags = (n.tags||'').split(',').map(s=>s.trim()).filter(Boolean).map(tg=>`<span class="tag">${esc(tg)}</span>`).join('');
+    const cmdTag = n.assignedToCommand ? '<span class="tag cmd">command</span>' : '';
+    const triageTag = n.status==='triage' ? '<span class="tag triage">triage</span>' : '';
+    el.innerHTML = `
+      <div class="note-card-header">
+        <div style="flex:1;">
+          <h3 class="note-title">${esc(n.title||'(untitled)')}</h3>
+          <div class="note-meta">${tags}${cmdTag}${triageTag}</div>
+        </div>
+        <div class="note-actions" style="display:flex;gap:6px;">
+          <button class="btn-sm send" data-id="${n.id}" title="Assign to Command">▶ Command</button>
+        </div>
+      </div>
+      <div class="note-preview">${esc(n.content||'').slice(0,220)}${ (n.content||'').length>220?'…':'' }</div>
+      <div class="note-footer">
+        <span>${fmtTs(n.updatedAt)}</span>
+        ${n.missionSlug ? '<span>'+esc(n.missionSlug)+'</span>' : ''}
+      </div>
+    `;
+    el.querySelector('h3, .note-preview').addEventListener('click', ()=>openEditor(n.id));
+    el.querySelector('[data-id]').addEventListener('click', (ev)=>{ ev.stopPropagation(); assignToCommand(n.id); });
+    list.appendChild(el);
+  });
+}
+
+/* ---------- Editor ---------- */
+function openEditor(id){
+  editingId = id;
+  const n = id ? notes.find(x=>x.id===id) : null;
+  $('viewEditor').scrollTop = 0;
+  $('eTitle').value = n ? n.title||'' : '';
+  $('eContent').value = n ? n.content||'' : '';
+  $('ePriority').value = n ? n.priority||'normal' : 'normal';
+  $('eMissionSlug').value = n ? n.missionSlug||'' : '';
+  selectedTag = null;
+  renderTagChips(n ? n.tags||'' : '');
+  $('btnDelete').style.display = n ? 'inline-block' : 'none';
+  showView('viewEditor');
+  $('eContent').focus();
+}
+
+function renderTagChips(value){
+  const wrap = $('tagInputWrap');
+  const existing = value.split(',').map(s=>s.trim()).filter(Boolean);
+  const allTags = [...new Set([...notes.flatMap(n=>(n.tags||'').split(',').map(s=>s.trim()).filter(Boolean)), ...existing])];
+  wrap.innerHTML = '';
+  allTags.forEach(tg=>{
+    const b = document.createElement('button');
+    b.className = 'chip ' + (existing.includes(tg)?'active':'');
+    b.textContent = tg;
+    b.onclick = ()=>{
+      b.classList.toggle('active');
+    };
+    wrap.appendChild(b);
+  });
+  // add new tag input with autocomplete
+  const inp = document.createElement('input');
+  inp.type='text'; inp.placeholder='new tag…'; inp.style.flex='1 1 120px';
+  inp.style.background='var(--panel-2)'; inp.style.border='1px solid var(--border)'; inp.style.color='var(--fg)';
+  inp.style.borderRadius='10px'; inp.style.padding='5px 10px'; inp.style.font='inherit'; inp.style.fontSize='0.85rem';
+  // autocomplete dropdown
+  const list = document.createElement('div');
+  list.style.position='absolute'; list.style.background='var(--panel-2)'; list.style.border='1px solid var(--border)';
+  list.style.borderRadius='10px'; list.style.zIndex='15'; list.style.width='120px'; list.style.maxHeight='160px';
+  list.style.overflowY='auto'; list.style.display='none'; list.style.marginTop='6px';
+  list.style.boxShadow='0 4px 12px rgba(0,0,0,0.4)';
+  wrap.style.position='relative';
+  wrap.appendChild(list);
+  function showSuggestions(val){
+    const term = val.toLowerCase().trim();
+    list.innerHTML='';
+    if(!term){ list.style.display='none'; return; }
+    const matches = allTags.filter(t=>t.toLowerCase().includes(term)).slice(0,6);
+    if(!matches.length){ list.style.display='none'; return; }
+    matches.forEach(tg=>{
+      const item = document.createElement('div');
+      item.textContent=tg; item.style.padding='6px 10px'; item.style.fontSize='0.85rem'; item.style.color=varGet('--fg');
+      item.style.cursor='pointer'; item.style.borderBottom='1px solid var(--border)';
+      item.onclick=()=>{
+        if(!existing.includes(tg)) existing.push(tg);
+        inp.value='';
+        list.style.display='none';
+        renderTagChips(existing.join(', '));
+      };
+      item.onmouseenter=()=>{ item.style.background='rgba(56,189,248,0.15)'; };
+      item.onmouseleave=()=>{ item.style.background='transparent'; };
+      list.appendChild(item);
+    });
+    list.style.display='block';
+  }
+  inp.oninput=(e)=>showSuggestions(e.target.value);
+  inp.onblur=()=>setTimeout(()=>list.style.display='none',150);
+  inp.onkeypress = (e)=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      const v = inp.value.trim(); if(!v) return;
+      if(!existing.includes(v)){ existing.push(v); }
+      inp.value='';
+      list.style.display='none';
+      renderTagChips(existing.join(', '));
+    }
+  };
+  wrap.appendChild(inp);
+}
+
+function varGet(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function getTags(){
+  const wrap = $('tagInputWrap');
+  return Array.from(wrap.querySelectorAll('.chip.active')).map(c=>c.textContent).filter(Boolean);
+}
+
+$('btnNew').addEventListener('click', ()=>openEditor(null));
+$('btnSaveNote').addEventListener('click', async ()=>{
+  const tags = getTags();
+  const note = {
+    id: editingId,
+    title: $('eTitle').value.trim() || '(untitled)',
+    content: $('eContent').value.trim(),
+    tags: tags.join(', '),
+    priority: $('ePriority').value,
+    missionSlug: $('eMissionSlug').value.trim() || null,
+    status: $('chipTriage').classList.contains('active') ? 'triage' : ($('chipCmd').classList.contains('active') ? 'command' : 'draft'),
+    assignedToCommand: $('chipCmd').classList.contains('active') || $('chipTriage').classList.contains('active')
+  };
+  await notesPut(note);
+  localStorage.removeItem('tfn-draft');
+  await loadNotes();
+  openEditor(note.id);
+  toast('Note saved');
+});
+
+/* Autosave on title/content changes */
+['eTitle','eContent'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{
+    if(!editingId) return; // autosave only applies to existing drafts being edited
+    const note = {
+      id: editingId,
+      title: $('eTitle').value.trim() || '(untitled)',
+      content: $('eContent').value.trim(),
+      tags: getTags().join(', '),
+      priority: $('ePriority').value,
+      missionSlug: $('eMissionSlug').value.trim() || null,
+      status: $('chipTriage').classList.contains('active') ? 'triage' : ($('chipCmd').classList.contains('active') ? 'command' : 'draft'),
+      assignedToCommand: $('chipCmd').classList.contains('active') || $('chipTriage').classList.contains('active')
+    };
+    localStorage.setItem('tfn-draft', JSON.stringify(note));
+    scheduleAutosave(note);
+  });
+});
+$('btnDelete').addEventListener('click', ()=>{ $('modalDelete').classList.add('open'); });
+$('btnCancelDelete').addEventListener('click', ()=>{ $('modalDelete').classList.remove('open'); });
+$('btnConfirmDelete').addEventListener('click', async ()=>{
+  if(editingId){ await notesDel(editingId); await loadNotes(); showView('viewNotes'); toast('Note deleted'); }
+  $('modalDelete').classList.remove('open');
+});
+
+// assignment chips
+$('chipTriage').addEventListener('click', ()=>{
+  $('chipTriage').classList.toggle('active');
+  if($('chipTriage').classList.contains('active')){ $('chipCmd').classList.remove('active'); toast('Marked for Command triage'); }
+});
+$('chipCmd').addEventListener('click', ()=>{
+  $('chipCmd').classList.toggle('active');
+  if($('chipCmd').classList.contains('active')){ $('chipTriage').classList.remove('active'); toast('Assigned to Command'); }
+});
+$('chipClear').addEventListener('click', ()=>{
+  $('chipTriage').classList.remove('active'); $('chipCmd').classList.remove('active'); toast('Assignment cleared');
+});
+
+async function assignToCommand(id){
+  const n = notes.find(x=>x.id===id);
+  if(!n) return;
+  n.status='triage'; n.assignedToCommand=true;
+  await notesPut(n);
+  await loadNotes();
+  toast('Sent to Command triage');
+}
+
+/* ---------- Search ---------- */
+$('searchInput').addEventListener('input', renderNotes);
+
+/* Theme toggle */
+let isDark = true;
+function setTheme(dark){
+  isDark = dark;
+  document.documentElement.style.setProperty('--bg', dark ? '#0b0c10' : '#f8fafc');
+  document.documentElement.style.setProperty('--panel', dark ? '#14161c' : '#ffffff');
+  document.documentElement.style.setProperty('--panel-2', dark ? '#1b1e26' : '#f1f5f9');
+  document.documentElement.style.setProperty('--border', dark ? '#2a2e36' : '#cbd5e1');
+  document.documentElement.style.setProperty('--fg', dark ? '#e8eaed' : '#0f172a');
+  document.documentElement.style.setProperty('--muted', dark ? '#94a3b8' : '#64748b');
+}
+// Add theme toggle to header
+const themeBtn = document.createElement('button');
+themeBtn.id = 'btnTheme';
+themeBtn.className = 'btn-icon';
+themeBtn.title = 'Toggle theme';
+themeBtn.textContent = '🌙';
+themeBtn.onclick = ()=>{ setTheme(!isDark); themeBtn.textContent = isDark ? '☀️' : '🌙'; };
+document.querySelector('.header-actions').appendChild(themeBtn);
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', (e)=>{
+  if(e.ctrlKey || e.metaKey){
+    if(e.key === 's'){ e.preventDefault(); if($('viewEditor').classList.contains('active')){ $('btnSaveNote').click(); } }
+    else if(e.key === 'n'){ e.preventDefault(); $('btnNew').click(); }
+    else if(e.key === 'k'){ e.preventDefault(); $('searchInput').focus(); }
+  }
+});
+
+/* Autosave: debounced 500ms on editor changes */
+['eContent','eTitle','tagInputWrap'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{
+    if(editingId) scheduleAutosave(getCurrentNote());
+  });
+});
+$('tabEdit').addEventListener('click', ()=>{
+  $('tabEdit').classList.add('active'); $('tabPreview').classList.remove('active');
+  $('eContent').style.display = ''; $('ePreview').style.display = 'none';
+});
+$('tabPreview').addEventListener('click', ()=>{
+  $('tabPreview').classList.add('active'); $('tabEdit').classList.remove('active');
+  $('eContent').style.display = 'none'; $('ePreview').style.display = '';
+  $('ePreview').innerHTML = markdownToHtml($('eContent').value);
+  // Wire wiki links
+  $('ePreview').querySelectorAll('.wiki-link').forEach(el=>{
+    el.onclick = ()=>{
+      const noteTitle = el.getAttribute('data-note');
+      const n = notes.find(x=> (x.title||'') === noteTitle);
+      if(n){ openEditor(n.id); toast('Opened: ' + noteTitle); }
+      else { toast('Note not found: ' + noteTitle); }
+    };
+  });
+});
+
+// Update preview live as user types
+$('eContent').addEventListener('input', ()=>{
+  if($('tabPreview').classList.contains('active')){
+    $('ePreview').innerHTML = markdownToHtml($('eContent').value);
+    $('ePreview').querySelectorAll('.wiki-link').forEach(el=>{
+      el.onclick = ()=>{
+        const noteTitle = el.getAttribute('data-note');
+        const n = notes.find(x=> (x.title||'') === noteTitle);
+        if(n){ openEditor(n.id); toast('Opened: ' + noteTitle); }
+        else { toast('Note not found: ' + noteTitle); }
+      };
+    });
+  }
+});
+
+function getCurrentNote(){
+  return {
+    id: editingId,
+    title: $('eTitle').value.trim() || '(untitled)',
+    content: $('eContent').value.trim(),
+    tags: getTags().join(', '),
+    priority: $('ePriority').value,
+    missionSlug: $('eMissionSlug').value.trim() || null,
+    status: $('chipTriage').classList.contains('active') ? 'triage' : ($('chipCmd').classList.contains('active') ? 'command' : 'draft'),
+    assignedToCommand: $('chipCmd').classList.contains('active') || $('chipTriage').classList.contains('active')
+  };
+}
+
+/* ---------- Load ---------- */
+async function loadNotes(){
+  notes = await notesGetAll();
+  // Draft recovery: check localStorage for any unsaved editor state
+  const recovered = localStorage.getItem('tfn-draft');
+  if(recovered){
+    const draft = JSON.parse(recovered);
+    // Only apply if the draft is newer than what's in IndexedDB
+    notesGetAll().then(allNotes => {
+      const existing = allNotes.find(n=>n.id===draft.id);
+      if(!existing || draft.updatedAt > (existing.updatedAt||0)){
+        // Restore the draft in the editor if a note view is active
+        if($('viewEditor').classList.contains('active') && editingId === draft.id){
+          $('eTitle').value = draft.title || '';
+          $('eContent').value = draft.content || '';
+          renderTagChips(draft.tags || '');
+          $('ePriority').value = draft.priority || 'normal';
+          $('eMissionSlug').value = draft.missionSlug || '';
+        }
+      }
+    });
+    // Clear the recovered draft so it doesn't persist
+    localStorage.removeItem('tfn-draft');
+  }
+  renderNotes();
+  renderCommandQueue();
+  renderGraph();
+  renderDashboard();
+}
+
+/* ---------- Command queue ---------- */
+function renderCommandQueue(){
+  const list = $('commandList');
+  const q = notes.filter(n=>n.assignedToCommand || n.status==='triage').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  if(!q.length){
+    list.innerHTML = '<div class="empty" style="height:auto;"><div class="emoji">📋</div><h3>Command queue is empty</h3><p>Mark a note "Assign to Command" to send it here for kanban triage.</p></div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>Note</th><th>Tags</th><th>Status</th><th>Mission slug</th><th>Updated</th><th>Spec</th></tr></thead><tbody>';
+  q.forEach(n=>{
+    html += `<tr>
+      <td><b style="color:var(--fg);">${esc(n.title||'(untitled)')}</b><div class="small">${esc((n.content||'').slice(0,90))}</div></td>
+      <td>${esc(n.tags||'')}</td>
+      <td><span class="tag ${n.status==='triage'?'triage':'cmd'}">${n.status==='triage'?'triage':'command'}</span></td>
+      <td>${esc(n.missionSlug||'—')}</td>
+      <td>${fmtTs(n.updatedAt)}</td>
+      <td><button class="btn-sm" onclick="copyKanbanForNote(${n.id})">Copy spec</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  list.innerHTML = html;
+}
+
+window.copyKanbanForNote = async (id)=>{
+  const n = notes.find(x=>x.id===id);
+  if(!n) return;
+  const slug = n.missionSlug || slugify(n.title||'note')+'-'+new Date(n.createdAt||0).toISOString().slice(0,10);
+  const yaml = `assignee: tfn-command
+title: "${esc(n.title||'note')} — Command intake"
+body: |
+  # Command Intake: ${esc(n.title||'note')}
+  ## Source
+  TFN Notepad — journal entry
+  ## Content
+  ${esc(n.content||'')}
+  ## Tags
+  ${esc(n.tags||'—')}
+  ## Priority
+  ${n.priority}
+  ## Mission slug
+  ${slug}
+  ## Status
+  ${n.status}
+  ## Handoff
+  Review for kanban triage. Accept → spawn squad; Reject → close with rationale.
+priority: ${n.priority==='critical'?'100': n.priority==='high'?'90':'80'}
+project: task-force-null
+`;
+  await navigator.clipboard.writeText(yaml).then(()=>toast('Kanban spec copied to clipboard')).catch(()=>{
+    const ta = document.createElement('textarea'); ta.value = yaml; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast('Kanban spec copied');
+  });
+};
+
+/* ---------- Mission designer validation ----------*/
+function validateMissionSlug(slug){
+  if(!slug || slug.trim()==='') return {valid:false, message:'Slug is required'};
+  // Format: <target>-<program-type>-<YYYY-MM-DD>
+  // Must end with a valid date YYYY-MM-DD
+  const datePattern = /-\d{4}-\d{2}-\d{2}$/;
+  if(!datePattern.test(slug)) return {valid:false, message:'Slug must end with YYYY-MM-DD (e.g. 2026-12-20)'};
+  // Extract date portion
+  const dateMatch = slug.match(/-(\d{4})-(\d{2})-(\d{2})$/);
+  if(!dateMatch) return {valid:false, message:'Invalid date format in slug'};
+  const year = parseInt(dateMatch[1]);
+  const month = parseInt(dateMatch[2]);
+  const day = parseInt(dateMatch[3]);
+  if(year < 2020 || year > 2030) return {valid:false, message:'Year must be between 2020-2030'};
+  if(month < 1 || month > 12) return {valid:false, message:'Month must be 01-12'};
+  if(day < 1 || day > 31) return {valid:false, message:'Day must be 01-31'};
+  // Check that slug has at least target-program-date structure
+  // i.e., at least 2 hyphens before the date portion
+  const preDate = slug.slice(0, -11); // remove -YYYY-MM-DD (11 chars including leading hyphen)
+  const hyphenCount = (preDate.match(/-/g) || []).length;
+  if(hyphenCount < 1) return {valid:false, message:'Slug must have format: target-program-YYYY-MM-DD'};
+  return {valid:true, message:''};
+}
+
+function validateRequiredFields(){
+  const slug = $('mSlug').value.trim();
+  const intent = $('mIntent').value.trim();
+  const scope = $('mScope').value.trim();
+  const errors = [];
+
+  // Validate slug format
+  const slugValidation = validateMissionSlug(slug);
+  if(!slugValidation.valid) errors.push(slugValidation.message);
+
+  // Required: slug
+  if(!slug) errors.push('Slug is required');
+
+  // Required: intent
+  if(!intent) errors.push('Commander\'s Intent is required');
+
+  // Required: scope
+  if(!scope) errors.push('Scope (in-scope) is required');
+
+  return {valid:errors.length===0, errors};
+}
+
+function parsePolicyReference(){
+  const refs = $('mRefs').value.trim();
+  if(!refs) return;
+
+  // Try to extract URL from refs
+  const urlMatch = refs.match(/https?:\/\/\S+/);
+  if(urlMatch){
+    const url = urlMatch[0];
+    // Show we're trying to parse
+    $('mScope').value = $('mScope').value || ''; // ensure initialized
+    // Fetch the URL to extract policy text
+    fetch(url)
+      .then(r=>r.ok ? r.text() : Promise.reject(new Error('Network error')))
+      .then(text=>{
+        // Basic text parsing for scope/RoE/reporting
+        const scopeLower = text.toLowerCase();
+        const roeLower = text.toLowerCase();
+
+        // Extract scope-related content
+        let extractedScope = '';
+        let extractedRoE = '';
+        let extractedReporting = '';
+
+        // Look for scope section
+        const scopeMatch = text.match(/[Ss]cope[:\s]+(.+?)(?:\n\n|[Rr]ule|[Oo]ut[-\s]*[Oo]f[-\s]*[Ss]cope|[Rr]eporting)/);
+        if(scopeMatch) extractedScope = scopeMatch[1].slice(0, 300);
+
+        // Look for RoE section
+        const roeMatch = text.match(/[Rr]ules?[-\s]*[Oo]f[-\s]?[Ee]ngagement[:\s]+(.+?)(?:\n\n|[Rr]eporting|[Ss]cope)/);
+        if(roeMatch) extractedRoE = roeMatch[1].slice(0, 300);
+
+        // Look for reporting channel
+        const repMatch = text.match(/[Rr]eport[-\s]*[Cc]hannel[:\s]+(.+?)(?:\n|\b)/);
+        if(repMatch) extractedReporting = repMatch[1].slice(0, 200);
+        else {
+          // Try email pattern
+          const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+          if(emailMatch) extractedReporting = emailMatch[0];
+        }
+
+        // Update form fields
+        if(extractedScope) $('mScope').value = extractedScope;
+        if(extractedRoE) $('mRoe').value = extractedRoE;
+        if(extractedReporting) $('mRefs').value = extractedReporting; // overwrite with just the channel
+
+        toast('Policy reference parsed from URL');
+      })
+      .catch(err=>{
+        // If fetch fails or no parsable content, keep existing values
+        toast('Could not fetch/parse policy URL: ' + (err.message||''), 3000);
+      });
+    return;
+  }
+
+  // No URL — try parsing as plain text for keywords
+  const scopeLower = refs.toLowerCase();
+  let extractedScope = '';
+  let extractedRoE = '';
+  let extractedReporting = '';
+
+  // Simple keyword-based extraction from plain text
+  // Look for scope description
+  const scopeKeywords = ['in scope', 'out of scope', 'scope includes', 'scope excludes'];
+  for(const kw of scopeKeywords){
+    const idx = refs.toLowerCase().indexOf(kw);
+    if(idx>=0){
+      const snippet = refs.slice(idx, idx+200);
+      extractedScope += snippet + '; ';
+    }
+  }
+
+  // Look for RoE keywords
+  const roeKeywords = ['rules of engagement', 'non-disruptive', 'own accounts', 'rate limit'];
+  for(const kw of roeKeywords){
+    const idx = refs.toLowerCase().indexOf(kw);
+    if(idx>=0){
+      const snippet = refs.slice(idx, idx+200);
+      extractedRoE += snippet + '; ';
+    }
+  }
+
+  // Look for reporting email
+  const emailMatch = refs.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  if(emailMatch) extractedReporting = emailMatch[0];
+
+  if(extractedScope) $('mScope').value = extractedScope;
+  if(extractedRoE) $('mRoe').value = extractedRoE;
+  if(extractedReporting) $('mRefs').value = extractedReporting;
+
+  toast('Policy reference parsed from text');
+}
+
+function updateExportButtons(){
+  const {valid, errors} = validateRequiredFields();
+  const btnPreview = $('btnPreviewMission');
+  const btnExport = $('btnExportMission');
+
+  // Enable/disable preview
+  btnPreview.disabled = !valid;
+  btnPreview.style.opacity = valid ? '1' : '0.5';
+  btnPreview.style.cursor = valid ? 'pointer' : 'not-allowed';
+
+  // Enable/disable export
+  btnExport.disabled = !valid;
+  btnExport.style.opacity = valid ? '1' : '0.5';
+  btnExport.style.cursor = valid ? 'pointer' : 'not-allowed';
+
+  // Show error summary
+  const errorDiv = $('.mission-validation-errors');
+  if(errorDiv){
+    if(valid){
+      errorDiv.textContent = '';
+      errorDiv.style.display = 'none';
+    } else {
+      errorDiv.textContent = 'Please fix the following: ' + errors.join(', ');
+      errorDiv.style.display = 'block';
+    }
+  }
+}
+
+function initMissionDesignerValidation(){
+  // Add error display area after the mission grid
+  const missionGrid = document.querySelector('.mission-grid');
+  if(missionGrid){
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'mission-validation-errors';
+    errorDiv.style.marginTop = '10px';
+    errorDiv.style.padding = '8px';
+    errorDiv.style.background = 'rgba(248,113,113,0.08)';
+    errorDiv.style.border = '1px solid rgba(248,113,113,0.35)';
+    errorDiv.style.borderRadius = 'var(--radius)';
+    errorDiv.style.display = 'none';
+    missionGrid.parentNode.insertBefore(errorDiv, missionGrid.nextSibling);
+  }
+
+  // Add oninput handlers for real-time validation
+  const fields = ['mSlug', 'mIntent', 'mScope', 'mRefs'];
+  fields.forEach(id=>{
+    const el = $(id);
+    if(el){
+      el.addEventListener('input', updateExportButtons);
+    }
+  });
+
+  // Initial check
+  updateExportButtons();
+}
+
+/* ---------- Mission designer ---------- */
+function fillMissionDefaults(){
+  const slug = $('mSlug').value.trim() || 'new-mission-'+new Date().toISOString().slice(0,10);
+  const commander = $('mCommander').value.trim() || 'ValoLoco';
+  const status = $('mStatus').value;
+  const priority = $('mPriority').value;
+  const intent = $('mIntent').value.trim();
+  const scope = $('mScope').value.trim();
+  const outScope = $('mOutScope').value.trim();
+  const roe = $('mRoe').value.trim();
+  const success = $('mSuccess').value.trim();
+  const timeline = $('mTimeline').value.trim();
+  const refs = $('mRefs').value.trim();
+
+  const md = `# MISSION.md
+Mission ID: ${slug}
+Commander: ${commander}
+Status: ${status}
+Priority: ${priority}
+Date: ${new Date().toISOString().slice(0,10)}
+
+## Commander's Intent
+${intent || '_(not set)_'}
+
+## Scope
+**In scope:** ${scope || '_(not set)_'}
+**Out of scope:** ${outScope || '_(not set)_'}
+
+## Rules of Engagement
+${roe || '_(not set)_'}
+
+## Success Criteria
+${success || '_(not set)_'}
+
+## Squad Assignments
+| Squad | Role | Status |
+| RECON | Asset discovery, fingerprinting | pending |
+| BUILDER | Tooling, PoCs | pending |
+| MEDIC-QA | Verification, severity scoring | pending |
+| COMMS | Disclosure drafting, reports | pending |
+
+## Timeline
+${timeline || '_(not set)_'}
+
+## References
+${refs || '_(not set)_'}
+`;
+  $('mKanban').value = md;
+  // kanban task YAML
+  const kyaml = `assignee: tfn-command
+title: "${slug} — Mission setup"
+body: |
+  # Mission Setup: ${slug}
+  ## Objective
+  ${intent || '_(not set)_'}
+  ## Scope
+  In scope: ${scope || '_(not set)_'}
+  Out of scope: ${outScope || '_(not set)_'}
+  ## Rules of Engagement
+  ${roe || '_(not set)_'}
+  ## Success Criteria
+  ${success || '_(not set)_'}
+  ## Squad Assignments
+  RECON, BUILDER, MEDIC-QA, COMMS
+  ## Timeline
+  ${timeline || '_(not set)_'}
+  ## References
+  ${refs || '_(not set)_'}
+priority: ${priority.split(' ')[0]}
+project: task-force-null
+`;
+  missionDraft = { slug, commander, status, priority, intent, scope, outScope, roe, success, timeline, refs, md, kyaml };
+  return missionDraft;
+}
+
+$('mSlug').addEventListener('input', fillMissionDefaults);
+$('mCommander').addEventListener('input', fillMissionDefaults);
+$('mStatus').addEventListener('change', fillMissionDefaults);
+$('mPriority').addEventListener('change', fillMissionDefaults);
+$('mIntent').addEventListener('input', fillMissionDefaults);
+$('mScope').addEventListener('input', fillMissionDefaults);
+$('mOutScope').addEventListener('input', fillMissionDefaults);
+$('mRoe').addEventListener('input', fillMissionDefaults);
+$('mSuccess').addEventListener('input', fillMissionDefaults);
+$('mTimeline').addEventListener('input', fillMissionDefaults);
+$('mRefs').addEventListener('input', ()=>{ fillMissionDefaults(); updateExportButtons(); });
+
+/* Parse Policy Reference button */
+const refsField = $('mRefs');
+const parseBtn = document.createElement('button');
+parseBtn.type='button';
+parseBtn.textContent='Parse policy';
+parseBtn.className='btn-sm';
+parseBtn.style.marginLeft='8px';
+parseBtn.title='Parse policy URL or text for scope, RoE, reporting channel';
+refsField.parentNode.parentNode.appendChild(parseBtn);
+parseBtn.onclick = ()=>{ parsePolicyReference(); fillMissionDefaults(); updateExportButtons(); };
+
+$('btnPreviewMission').addEventListener('click', ()=>{
+  const {valid, errors} = validateRequiredFields();
+  if(!valid){ toast('Fix validation errors: ' + errors.join(', '), 3000); return; }
+  fillMissionDefaults();
+  const d = missionDraft;
+  const blob = new Blob([d.md], {type: 'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+});
+$('btnExportMission').addEventListener('click', ()=>{
+  const {valid, errors} = validateRequiredFields();
+  if(!valid){ toast('Fix validation errors: ' + errors.join(', '), 3000); return; }
+  fillMissionDefaults();
+  download(missionDraft.md, missionDraft.slug+'.md', 'text/markdown');
+});
+$('btnCopyKanban').addEventListener('click', async ()=>{
+  const {valid, errors} = validateRequiredFields();
+  if(!valid){ toast('Fix validation errors: ' + errors.join(', '), 3000); return; }
+  fillMissionDefaults();
+  await navigator.clipboard.writeText(missionDraft.kyaml).then(()=>toast('Kanban YAML copied')).catch(()=>toast('Copy failed'));
+});
+$('btnExportKanban').addEventListener('click', ()=>{
+  const {valid, errors} = validateRequiredFields();
+  if(!valid){ toast('Fix validation errors: ' + errors.join(', '), 3000); return; }
+  fillMissionDefaults();
+  download(missionDraft.kyaml, missionDraft.slug+'-kanban.yaml', 'text/yaml');
+});
+
+function download(content, filename, type){
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('Downloaded '+filename);
+}
+
+/* ---------- Markdown renderer (inline, no deps, offline-safe) ---------- */
+function markdownToHtml(text){
+  if(!text) return '';
+  let html = text
+    // Code blocks
+    .replace(/```([\s\S]*?)```/g, (m, lang)=>{
+      const code = esc(m.trim().replace(/^```\w*\n?/, '').replace(/\n```$/, ''));
+      return `<pre><code>${code}</code></pre>`;
+    })
+    // Headers
+    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+    .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+    // Bold
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    // Italic
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    // Inline code
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    // Links [text](url)
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    // Wiki links [[note title]] -> clickable chip
+    .replace(/\[\[([^\]]+)\]\]/g, '<span class="wiki-link" data-note="$1">📓 $1</span>')
+    // Lists
+    .replace(/^[-*+] (.*$)/gim, '<li>$1</li>')
+    // Line breaks
+    .replace(/\n/g, '<br>');
+  // Wrap consecutive <li> in <ul>
+  html = html.replace(/(<li>.*<\/li>)/gims, '<ul>$1</ul>');
+  return html;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+/* ---------- Graph (CSS/SVG, no heavy deps) ---------- */
+function renderGraph(){
+  const g = $('graph');
+  const phases = [
+    { id:'recon', label:'RECON', x:10, y:50, status:'idle' },
+    { id:'builder', label:'BUILDER', x:50, y:50, status:'idle' },
+    { id:'medic', label:'MEDIC-QA', x:90, y:50, status:'idle' },
+    { id:'comms', label:'COMMS', x:130, y:50, status:'idle' },
+    { id:'command', label:'COMMAND', x:70, y:10, status:'idle' }
+  ];
+  // mark phases that have notes assigned
+  notes.forEach(n=>{
+    if(n.assignedToCommand || n.status==='triage'){ const p=phases.find(x=>x.id==='command'); if(p) p.status='active'; }
+  });
+  // Check if Three.js is available, not mobile, and 3D view is toggled on
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+  const use3D = graph3DEnabled && typeof THREE !== 'undefined' && !isMobile;
+  if(use3D){
+    // Render Three.js 3D scene
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, g.clientWidth / g.clientHeight, 0.1, 1000);
+    camera.position.set(50, 30, 50);
+    camera.lookAt(0, 0, 0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(g.clientWidth, g.clientHeight);
+    g.innerHTML = '';
+    g.appendChild(renderer.domElement);
+    // Add lights
+    const ambient = new THREE.AmbientLight(0x38bdf8, 0.6);
+    scene.add(ambient);
+    const directional = new THREE.DirectionalLight(0xffffff, 0.8);
+    directional.position.set(50, 50, 50);
+    scene.add(directional);
+    // Create nodes as spheres
+    const nodePositions = { recon: [10, 50], builder: [50, 50], medic: [90, 50], comms: [130, 50], command: [70, 10] };
+    const spheres = [];
+    phases.forEach((p, i)=>{
+      const geometry = new THREE.SphereGeometry(3, 16, 16);
+      const material = new THREE.MeshStandardMaterial({ color: p.status==='active' ? 0x38bdf8 : 0x818cf8, flatShading: true });
+      const sphere = new THREE.Mesh(geometry, material);
+      sphere.position.set(...nodePositions[p.id]);
+      scene.add(sphere);
+      spheres.push(sphere);
+      // Add label
+      const labelDiv = document.createElement('div');
+      labelDiv.style.position = 'absolute';
+      labelDiv.style.left = (nodePositions[p.id][0] - 17) + 'px';
+      labelDiv.style.top = (nodePositions[p.id][1] - 10) + 'px';
+      labelDiv.style.color = 'var(--fg)';
+      labelDiv.style.fontFamily = 'var(--font)';
+      labelDiv.style.fontSize = '11px';
+      labelDiv.style.fontWeight = '700';
+      labelDiv.textContent = p.label;
+      g.appendChild(labelDiv);
+    });
+    // Create edges as lines
+    const edges = [
+      [0, 1], [1, 2], [2, 3],   // recon-builder-medic-comms line
+      [0, 4], [1, 4], [2, 4], [3, 4]  // all connect to command
+    ];
+    const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x2a2e36 });
+    edges.forEach(edge=>{
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(...nodePositions[phases[edge[0]].id], 0),
+        new THREE.Vector3(...nodePositions[phases[edge[1]].id], 0)
+      ]);
+      const line = new THREE.Line(geometry, edgeMaterial);
+      scene.add(line);
+    });
+    // Animation loop
+    let animId;
+    function animate(){
+      animId = requestAnimationFrame(animate);
+      spheres.forEach(s=>{ s.rotation.y += 0.01; });
+      renderer.render(scene, camera);
+    }
+    animate();
+    // Handle resize
+    window.addEventListener('resize', ()=>{ renderer.setSize(g.clientWidth, g.clientHeight); camera.aspect = g.clientWidth / g.clientHeight; camera.updateProjectionMatrix(); });
+    return;
+  }
+  // Fall back to SVG render
+  let svg = '<svg width="100%" height="100%" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font);">';
+  // defs with arrow marker
+  svg += '<defs><marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8"/></marker></defs>';
+  // edges
+  svg += '<line x1="50" y1="60" x2="90" y2="60" stroke="#2a2e36" stroke-width="2" marker-end="url(#arrow)"/>';
+  svg += '<line x1="90" y1="60" x2="130" y2="60" stroke="#2a2e36" stroke-width="2" marker-end="url(#arrow)"/>';
+  svg += '<line x1="70" y1="45" x2="70" y2="40" stroke="#2a2e36" stroke-width="2" marker-end="url(#arrow)"/>';
+  svg += '<line x1="50" y1="40" x2="70" y2="40" stroke="#2a2e36" stroke-width="2" marker-end="url(#arrow)"/>';
+  // nodes
+  phases.forEach(p=>{
+    const col = p.status==='active' ? '#38bdf8' : p.id==='command' ? '#818cf8' : '#2a2e36';
+    svg += '<rect x="' + p.x + '" y="' + p.y + '" width="34" height="14" rx="4" fill="#050507" stroke="' + col + '" stroke-width="2"/>';
+    svg += '<text x="' + (p.x+17) + '" y="' + (p.y+10) + '" text-anchor="middle" fill="#e8eaed" font-size="11" font-weight="700">' + p.label + '</text>';
+  });
+  svg += '</svg>';
+  g.innerHTML = svg;
+}
+
+/* ---------- Mission Dashboard ---------- */
+function renderDashboard(){
+  const squadList = $('dashboardSquads');
+  const noteList = $('dashboardNotes');
+  
+  const squads = [
+    { id:'recon', label:'RECON', color:'#38bdf8', desc:'Asset discovery, fingerprinting' },
+    { id:'builder', label:'BUILDER', color:'#818cf8', desc:'Tooling, PoCs' },
+    { id:'medic', label:'MEDIC-QA', color:'#4ade80', desc:'Verification, severity scoring' },
+    { id:'comms', label:'COMMS', color:'#fbbf24', desc:'Disclosure drafting, reports' }
+  ];
+  
+  // Build squad cards
+  let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">';
+  squads.forEach(s=>{
+    const linked = notes.filter(n=>n.missionSlug && (n.tags||'').includes(s.id.toUpperCase()));
+    const active = linked.length > 0;
+    html += `<div class="panel" style="padding:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="font-weight:700;font-size:0.85rem;color:var(--fg);">${s.label}</div>
+        <div style="width:8px;height:8px;border-radius:50%;background:${active?s.color:'var(--muted)'}"></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;">${s.desc}</div>
+      <div style="font-size:0.72rem;color:${active?'var(--ok)':'var(--muted)'};">
+        ${linked.length} note${linked.length!==1?'s':''} linked
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  squadList.innerHTML = html;
+  
+  // Linked notes (notes with a mission slug)
+  const missionNotes = notes.filter(n=>n.missionSlug).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  if(!missionNotes.length){
+    noteList.innerHTML = '<div class="small" style="color:var(--muted);">No notes linked to a mission yet. Add a mission slug to a note to track it here.</div>';
+  } else {
+    let nh = '<table style="width:100%;font-size:0.82rem;">';
+    nh += '<thead><tr><th style="text-align:left;">Note</th><th style="text-align:left;">Mission</th><th style="text-align:left;">Tags</th><th style="text-align:left;">Updated</th></tr></thead><tbody>';
+    missionNotes.forEach(n=>{
+      nh += `<tr>
+        <td style="padding:6px 4px;border-bottom:1px solid var(--border);"><b style="color:var(--fg);">${esc(n.title||'(untitled)')}</b></td>
+        <td style="padding:6px 4px;border-bottom:1px solid var(--border);"><span class="tag" style="font-size:0.7rem;">${esc(n.missionSlug)}</span></td>
+        <td style="padding:6px 4px;border-bottom:1px solid var(--border);"><span class="tag" style="font-size:0.65rem;">${esc(n.tags||'—')}</span></td>
+        <td style="padding:6px 4px;border-bottom:1px solid var(--border);font-size:0.72rem;color:var(--muted);">${fmtTs(n.updatedAt)}</td>
+      </tr>`;
+    });
+    nh += '</tbody></table>';
+    noteList.innerHTML = nh;
+  }
+}
+
+/* ---------- PWA install ---------- */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  $('installBar').style.display = 'flex';
+});
+$('btnInstall').addEventListener('click', async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if(outcome==='accepted') toast('Installed');
+  deferredPrompt = null;
+  $('installBar').style.display = 'none';
+});
+
+// register service worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>{}).catch(()=>{});
+}
+
+// Three.js for optional 3D mission graph view
+(()=>{ const s = document.createElement('script'); s.src = 'https://unpkg.com/three@0.160.0/build/three.min.js'; s.onload = ()=>{ renderGraph(); }; s.onerror = ()=>{ console.warn('Three.js failed to load, SVG fallback'); renderGraph(); }; document.head.appendChild(s); })();
+
+// init
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', (e)=>{ e.preventDefault(); showView(t.dataset.view); if(t.dataset.view==='viewGraph') renderGraph(); if(t.dataset.view==='viewDashboard') renderDashboard(); });
+});
+
+// Toggle 3D view for mission graph
+let graph3DEnabled = false;
+$('btnToggle3D').addEventListener('click', ()=>{
+  graph3DEnabled = !graph3DEnabled;
+  if(graph3DEnabled && typeof THREE !== 'undefined'){
+    $('btnToggle3D').classList.add('active');
+    renderGraph();
+  } else {
+    graph3DEnabled = false;
+    $('btnToggle3D').classList.remove('active');
+    renderGraph();
+  }
+});
+
+// Draft backup on page unload (safety net if autosave didn't fire)
+window.addEventListener('beforeunload', (e)=>{
+  const eTitle = $('eTitle');
+  const eContent = $('eContent');
+  if(editingId && (eTitle.value.trim() || eContent.value.trim())){
+    const draft = {
+      id: editingId,
+      title: eTitle.value.trim() || '(untitled)',
+      content: eContent.value.trim(),
+      tags: getTags(),
+      priority: $('ePriority').value,
+      missionSlug: $('eMissionSlug').value.trim() || null,
+      status: $('chipTriage').classList.contains('active') ? 'triage' : ($('chipCmd').classList.contains('active') ? 'command' : 'draft'),
+      updatedAt: Date.now()
+    };
+    localStorage.setItem('tfn-draft', JSON.stringify(draft));
+  }
+});
+
+// Draft recovery on startup
+(async ()=>{
+  await dbReady;
+  const draft = await recoverDraft();
+  loadNotes();
+  // Initialize mission designer validation
+  initMissionDesignerValidation();
+  if(draft){
+    if(confirm('Restore unsaved draft?')){ openEditor(draft.id); }
+    else { localStorage.removeItem('tfn-draft'); }
+  }
+})();
+
+</script>
+</body>
+</html>
