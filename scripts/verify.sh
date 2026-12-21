@@ -223,6 +223,7 @@ run_check "fail-closed security checks" "${REPO_ROOT}/scripts/ci/test_fail_close
 run_check "compute combined CVE counts shellcheck" shellcheck -S error "${REPO_ROOT}/scripts/ci/compute_combined_cve_counts.sh"
 run_check "test_setup.sh" "${REPO_ROOT}/scripts/test_setup.sh"
 run_check "test_toc.sh" "${REPO_ROOT}/scripts/test_toc.sh"
+run_check "test_tfn_dispatch.sh" "${REPO_ROOT}/scripts/test_tfn_dispatch.sh"
 run_check "test_toc_web.sh" "${REPO_ROOT}/scripts/test_toc_web.sh"
 run_check "setup.ps1 setup.bat syntax" check_setup_artifacts
 run_check "setup.sh --dry-run smoke" check_setup_dry_run
