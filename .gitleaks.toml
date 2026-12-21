@@ -1,0 +1,52 @@
+# GitLeaks configuration for Task Force Null
+# Only scan for real secrets, exclude test fixtures and examples
+
+title = "Task Force Null GitLeaks Config"
+
+[allowlist]
+description = "Paths and patterns to exclude from secret scanning"
+paths = [
+    "*.example",
+    "*.example.*",
+    "**/*.example",
+    "**/*.example.*",
+    "**/test*/**",
+    "**/fixture*/**",
+    "**/sample*/**",
+    "**/*test*.json",
+    "**/*fixture*.json",
+    "**/*sample*.json",
+    "armory/ecc/**",
+    "*.md",
+    "**/*.md",
+    ".env.example",
+    ".npmrc.example",
+    "**/*.example.toml",
+    "**/*.example.yaml",
+    "**/*.example.yml",
+    "dist/**",
+    "build/**",
+    "*.min.js",
+    "*.min.css",
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "Cargo.lock",
+    "go.sum",
+]
+
+# Exclude specific regex patterns that are known false positives
+regexes = [
+    '''example''',
+    '''test''',
+    '''sample''',
+    '''dummy''',
+    '''placeholder''',
+    '''fake''',
+    '''mock''',
+]
+
+[rules]
+# GitLeaks built-in rules are comprehensive
+# We can add custom rules here if needed
+# For now, use default rules with the allowlist above

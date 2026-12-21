@@ -21,7 +21,8 @@ err() {
 
 # Check if running in Termux
 case "${PREFIX:-}" in
-  *com.termux*) ;;
+  *com.termux*)
+    ;;
   *)
     if [ -z "${TERMUX_VERSION:-}" ]; then
       err "This installer is for Termux only. For desktop, use: curl -fsSL https://pi.dev/install.sh | sh"

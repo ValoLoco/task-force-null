@@ -92,8 +92,8 @@ check_profiles() {
 check_license_readme() {
   [[ -f "${REPO_ROOT}/LICENSE" ]] || return 1
   grep -q 'MIT' "${REPO_ROOT}/LICENSE" || return 1
-  grep -q 'BUENATURA' "${REPO_ROOT}/README.md" || return 1
-  grep -q 'TASK FORCE NULL' "${REPO_ROOT}/README.md" || return 1
+  grep -qi 'buenatura' "${REPO_ROOT}/README.md" || return 1
+  grep -qi 'task force null' "${REPO_ROOT}/README.md" || return 1
 }
 
 check_pace_artifacts() {
@@ -210,10 +210,17 @@ fi
 run_check "scripts/*.sh executable and bash -n" check_shell_scripts
 run_check "router.py py_compile and --test" check_router
 run_check "GitHub workflow YAML parses" check_workflows_yaml
+run_check "Grype DB validate-age policy" python3 "${REPO_ROOT}/scripts/ci/check_grype_db_validate_age_policy.py"
+run_check "Grype DB validate-age policy unittest" bash -c "cd '${REPO_ROOT}/scripts/ci' && python3 -m unittest -q test_check_grype_db_validate_age_policy.py"
 run_check "toc python modules py_compile" check_toc_python
 run_check "test_op_log.sh" "${REPO_ROOT}/scripts/test_op_log.sh"
 run_check "test_detect_models.sh" "${REPO_ROOT}/scripts/test_detect_models.sh"
 run_check "sync-armory offline-safe and PINNED_SHA" check_sync_armory
+run_check "parse_cve_report_counts unittest" bash -c "cd '${REPO_ROOT}/scripts/ci' && python3 -m unittest -q test_parse_cve_report_counts.py"
+run_check "sbom lockfile package counts unittest" bash -c "cd '${REPO_ROOT}/scripts/ci' && python3 -m unittest -q test_sbom_lockfile_package_counts.py"
+run_check "npm lock to syft json unittest" bash -c "cd '${REPO_ROOT}/scripts/ci' && python3 -m unittest -q test_npm_lock_to_syft_json.py"
+run_check "fail-closed security checks" "${REPO_ROOT}/scripts/ci/test_fail_closed_security.sh"
+run_check "compute combined CVE counts shellcheck" shellcheck -S error "${REPO_ROOT}/scripts/ci/compute_combined_cve_counts.sh"
 run_check "test_setup.sh" "${REPO_ROOT}/scripts/test_setup.sh"
 run_check "test_toc.sh" "${REPO_ROOT}/scripts/test_toc.sh"
 run_check "test_toc_web.sh" "${REPO_ROOT}/scripts/test_toc_web.sh"

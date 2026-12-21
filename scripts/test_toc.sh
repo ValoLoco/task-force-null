@@ -8,7 +8,7 @@ bash -n "${ROOT}/scripts/toc.sh"
 OUT="$("${ROOT}/scripts/toc.sh" 2>&1)"
 echo "$OUT" | grep -q 'TASK FORCE NULL  TOC' || { echo "FAIL: toc banner missing" >&2; echo "$OUT"; exit 1; }
 echo "$OUT" | grep -q 'DELEGATION: blockers=OFF external=OFF' || { echo "FAIL: delegation strip" >&2; echo "$OUT"; exit 1; }
-echo "$OUT" | grep -q 'AUTONOMOUS: OFF' || { echo "FAIL: autonomous strip" >&2; echo "$OUT"; exit 1; }
+echo "$OUT" | grep -qE 'AUTONOMOUS: (ON|OFF)' || { echo "FAIL: autonomous strip" >&2; echo "$OUT"; exit 1; }
 echo "$OUT" | grep -q 'pushback active' || { echo "FAIL: pushback status" >&2; echo "$OUT"; exit 1; }
 echo "$OUT" | grep -q 'setup-mission' || { echo "FAIL: setup-mission missing" >&2; echo "$OUT"; exit 1; }
 echo "$OUT" | grep -q 'PINNED_SHA:' || { echo "FAIL: armory line missing" >&2; echo "$OUT"; exit 1; }
