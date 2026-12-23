@@ -2110,7 +2110,8 @@ def build_parser() -> argparse.ArgumentParser:
           doctor                       Health check (harness, models, armory, missions)
           sync                         Sync armory from GitHub (ECC + vendored)
           models                       Detect and list available models
-          cloud                      Cloud mode management (OAuth, status, logout)
+          cloud                        Cloud mode management (OAuth, status, logout)
+          memory                       MemPalace memory layer (log, search, status, config)
         Examples:
           tfn deploy "ship the dashboard"
           tfn mission install api-integration-mvp
@@ -2122,6 +2123,10 @@ def build_parser() -> argparse.ArgumentParser:
           tfn cloud login
           tfn cloud status
           tfn cloud logout
+          tfn memory log --task "..." --ran-on "..." --result "..." --path "..."
+          tfn memory search "query"
+          tfn memory status
+          tfn memory config
         """),
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -2270,6 +2275,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print actions without executing",
     )
 
+    # memory
+    p_memory = subparsers.add_parser("memory", help="MemPalace memory layer (log, search, status, config)")
+    p_memory_sub = p_memory.add_subparsers(dest="memory_subcmd", required=True)
+
+    p_memory_log = p_memory_sub.add_parser("log", help="Log task activity to MemPalace")
+    p_memory_log.add_argument("--task", required=True, help="Task description")
+    p_memory_log.add_argument("--ran-on", required=True, help="Timestamp when task ran")
+    p_memory_log.add_argument("--result", required=True, help="Task result/outcome")
+    p_memory_log.add_argument("--path", required=True, help="Path to task artifacts")
+    p_memory_log.add_argument("--bot", help="Bot slug (default: tfn-cli)")
+
+    p_memory_search = p_memory_sub.add_parser("search", help="Search MemPalace")
+    p_memory_search.add_argument("query", help="Search query")
+    p_memory_search.add_argument("--top-k", type=int, default=5, help="Number of results (default: 5)")
+
+    p_memory_sub.add_parser("status", help="Show MemPalace connection status")
+    p_memory_sub.add_parser("config", help="Show MemPalace configuration")
+
     return parser
 
 
@@ -2413,6 +2436,120 @@ def cmd_skill_load(args: argparse.Namespace) -> int:
         pass  # Not all skills have embedded JSON metadata
     
     return 0
+
+
+# ─── MemPalace Memory Layer ──────────────────────────────────────────────
+def _load_mempalace_config(repo_root: Path) -> dict:
+    """Load MemPalace config from brain/mempalace-config.md."""
+    config_file = repo_root / "brain" / "mempalace-config.md"
+    if not config_file.exists():
+        return {}
+    content = config_file.read_text()
+    config = {}
+    for line in content.splitlines():
+        if "|" in line and not line.startswith("| Setting"):
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) >= 4:
+                key = parts[1].strip("`")
+                value = parts[2].strip("`")
+                if key and value:
+                    config[key] = value
+    return config
+
+
+def cmd_memory(args: argparse.Namespace) -> int:
+    """MemPalace memory layer operations (log, search, status, config)."""
+    subcmd = args.memory_subcmd
+    repo_root = get_repo_root()
+    config = _load_mempalace_config(repo_root)
+
+    if subcmd == "log":
+        task = args.task
+        ran_on = args.ran_on
+        result = args.result
+        path = args.path
+        bot = args.bot or "tfn-cli"
+
+        if not task or not ran_on or not result or not path:
+            err("Usage: tfn memory log --task \"...\" --ran-on \"...\" --result \"...\" --path \"...\" [--bot <slug>]")
+            return 1
+
+        brain_log = repo_root / "scripts" / "brain-log"
+        if brain_log.exists():
+            cmd = [str(brain_log), "--bot", bot, "--task", task, "--ran-on", ran_on, "--result", result, "--path", path]
+            ret = run_cmd(cmd, cwd=repo_root).returncode
+            return ret
+        else:
+            brain_log = Path("/workspace/second-brain/scripts/brain-log")
+            if brain_log.exists():
+                cmd = [str(brain_log), "--bot", bot, "--task", task, "--ran-on", ran_on, "--result", result, "--path", path]
+                ret = run_cmd(cmd).returncode
+                return ret
+            err("brain-log script not found")
+            return 1
+
+    elif subcmd == "search":
+        query = args.query
+        if not query:
+            err("Usage: tfn memory search <query>")
+            return 1
+
+        brain_search = Path.home() / "bin" / "brain-search"
+        if brain_search.exists():
+            cmd = [str(brain_search), query]
+            ret = run_cmd(cmd).returncode
+            return ret
+
+        brain_index = repo_root / "scripts" / "brain-index.py"
+        if brain_index.exists():
+            import sys
+            cmd = [sys.executable, str(brain_index), "search", query]
+            if args.top_k:
+                cmd.extend(["--top-k", str(args.top_k)])
+            ret = run_cmd(cmd, cwd=repo_root).returncode
+            return ret
+
+        err("brain-search not found. Install MemPalace or run from workspace with brain-search in PATH")
+        return 1
+
+    elif subcmd == "status":
+        ok("MemPalace Memory Layer Status")
+        print(f"  Backend: {config.get('backend', 'pgvector')}")
+        print(f"  DSN: {config.get('dsn', 'postgresql://chato@localhost/brain')}")
+        print(f"  Namespace: {config.get('namespace', 'chato-brain')}")
+        print(f"  Embedding Model: {config.get('embedding_model', 'embeddinggemma')}")
+        print(f"  MCP Server: {config.get('mcp_server', 'http://127.0.0.1:2021/mcp')}")
+        print(f"  Task Log Script: {config.get('task_log_script', '/workspace/second-brain/scripts/brain-log')}")
+
+        brain_log = repo_root / "scripts" / "brain-log"
+        if brain_log.exists():
+            ok("  brain-log script: FOUND (local)")
+        else:
+            brain_log = Path("/workspace/second-brain/scripts/brain-log")
+            if brain_log.exists():
+                ok("  brain-log script: FOUND (workspace)")
+            else:
+                warn("  brain-log script: NOT FOUND")
+
+        brain_search = Path.home() / "bin" / "brain-search"
+        if brain_search.exists():
+            ok("  brain-search: FOUND")
+        else:
+            warn("  brain-search: NOT FOUND (install MemPalace or add to PATH)")
+
+        return 0
+
+    elif subcmd == "config":
+        ok("MemPalace Configuration (brain/mempalace-config.md)")
+        for key, value in config.items():
+            print(f"  {key}: {value}")
+        return 0
+
+    else:
+        err(f"Unknown memory subcommand: {subcmd}")
+        return 1
+
+
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
@@ -2435,6 +2572,7 @@ def main() -> int:
         "watch": cmd_watch,
         "poll": cmd_poll,
         "provision": cmd_provision,
+        "memory": cmd_memory,
     }
 
     handler = cmd_map.get(args.command)
