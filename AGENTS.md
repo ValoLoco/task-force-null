@@ -21,9 +21,29 @@ Lead may task any operator. Operators escalate to Lead, then Command, then human
 
 **User interface:** **Command** is the only operator that speaks to the human directly. Lead, recon, builder, medic-qa, and comms work internal handoffs only; comms sends human-facing packages to Command for relay and approval routing.
 
+## Profile Architecture (Consolidated)
+
+The template deploys **one main profile: Command**. The five operator roles are **skills** loaded on demand:
+
+| Role | Skill | Loaded By |
+|------|-------|-----------|
+| Command | *(main)* | Always active |
+| Lead | `tfn-lead` | `skill_view("tfn/operators/tfn-lead")` |
+| Recon | `tfn-recon` | `skill_view("tfn/operators/tfn-recon")` |
+| Builder | `tfn-builder` | `skill_view("tfn/operators/tfn-builder")` |
+| Medic QA | `tfn-medic-qa` | `skill_view("tfn/operators/tfn-medic-qa")` |
+| Comms | `tfn-comms` | `skill_view("tfn/operators/tfn-comms")` |
+
+**Workflow:**
+- Command delegates all work and sees every mission
+- To assume an operator role, load the matching skill inline
+- For parallel workstreams, spawn `delegate_task` children briefed with that operator skill
+- Create kanban cards assigned to `tfn-command` (never to retired `tfn-*` operator profiles)
+- Only Command speaks to the human
+
 ## Session start
 
-Read this file, `brain/doctrine.md`, the operator profile for your role, and the active `mission.md`, `intel.md`, and `board.md`. Read `brain/toc-config.md` when toggles, delegation, or dashboard commands matter. Load a playbook under `brain/playbooks/` only when the current task needs it.
+Read this file, `brain/doctrine.md`, the operator skill for your role, and the active `mission.md`, `intel.md`, and `board.md`. Read `brain/toc-config.md` when toggles, delegation, or dashboard commands matter. Load a playbook under `brain/playbooks/` only when the current task needs it.
 
 Toggles and dashboard commands live in `brain/toc-config.md`. Dashboard: `./scripts/toc.sh`. Approval gates and Rule-of-Two live in `brain/doctrine.md`.
 

@@ -9,6 +9,34 @@ Pinned surface hash: `2767ab66da67` (see `template/manifest.json` on main).
 
 Published Grok template: [https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I)
 
+## Profile Architecture
+
+One main profile (**Command**) with five operator skills loaded on demand:
+
+| Role | Skill | Loaded By |
+|------|-------|-----------|
+| Command | *(main)* | Always active |
+| Lead | `tfn-lead` | `skill_view("tfn/operators/tfn-lead")` |
+| Recon | `tfn-recon` | `skill_view("tfn/operators/tfn-recon")` |
+| Builder | `tfn-builder` | `skill_view("tfn/operators/tfn-builder")` |
+| Medic QA | `tfn-medic-qa` | `skill_view("tfn/operators/tfn-medic-qa")` |
+| Comms | `tfn-comms` | `skill_view("tfn/operators/tfn-comms")` |
+
+## Memory Layer: MemPalace
+
+MemPalace (pgvector) is the single source of record across all harnesses:
+
+- **Backend:** PostgreSQL + pgvector
+- **DSN:** `postgresql://chato@localhost/brain`
+- **Namespace:** `chato-brain`
+- **Embedding:** `embeddinggemma`
+- **MCP:** `http://127.0.0.1:2021/mcp` (via modc)
+
+Configure per deployment in `brain/mempalace-config.md`. Task activity logged via:
+```bash
+/workspace/second-brain/scripts/brain-log --bot <slug> --task "..." --ran-on "..." --result "..." --path "..."
+```
+
 ## Bootstrap (single path)
 
 Run the provisioning entry point before any manual clone steps:
@@ -41,8 +69,9 @@ PNG paths (relative to repo root; included in the `avatars` manifest surface):
 ## Doctrine and operators
 
 - Squad charter: [https://github.com/ValoLoco/task-force-null/blob/main/AGENTS.md](https://github.com/ValoLoco/task-force-null/blob/main/AGENTS.md)
-- Operator profiles: [https://github.com/ValoLoco/task-force-null/blob/main/profiles/](https://github.com/ValoLoco/task-force-null/blob/main/profiles/)
+- Operator skills: [https://github.com/ValoLoco/task-force-null/blob/main/profiles/](https://github.com/ValoLoco/task-force-null/blob/main/profiles/)
 - Playbooks: [https://github.com/ValoLoco/task-force-null/blob/main/brain/playbooks/](https://github.com/ValoLoco/task-force-null/blob/main/brain/playbooks/)
+- Memory config: `brain/mempalace-config.md`
 
 ## Health and tooling
 
