@@ -2293,6 +2293,45 @@ def build_parser() -> argparse.ArgumentParser:
     p_memory_sub.add_parser("status", help="Show MemPalace connection status")
     p_memory_sub.add_parser("config", help="Show MemPalace configuration")
 
+    # pi-setup
+    p_pi_setup = subparsers.add_parser(
+        "pi-setup", help="Interactive Raspberry Pi / Termux provisioning wizard"
+    )
+    p_pi_setup.add_argument(
+        "--non-interactive",
+        action="store_true",
+        help="Run without prompts (use env vars or defaults)",
+    )
+    p_pi_setup.add_argument(
+        "--name",
+        help="Task force name (default: pi-taskforce)",
+    )
+    p_pi_setup.add_argument(
+        "--repo-dir",
+        help="Repository directory (default: ~/task-force-null)",
+    )
+    p_pi_setup.add_argument(
+        "--mempalace-dsn",
+        help="MemPalace PostgreSQL DSN",
+    )
+    p_pi_setup.add_argument(
+        "--mempalace-namespace",
+        help="MemPalace namespace (default: <name>-pi)",
+    )
+    p_pi_setup.add_argument(
+        "--link-api",
+        help="TFN Link API URL (Mission Control)",
+    )
+    p_pi_setup.add_argument(
+        "--link-ws",
+        help="TFN Link WebSocket URL",
+    )
+    p_pi_setup.add_argument(
+        "--cron",
+        action="store_true",
+        help="Install cron jobs for poll, link status, AAR sync",
+    )
+
     return parser
 
 
@@ -2545,9 +2584,323 @@ def cmd_memory(args: argparse.Namespace) -> int:
             print(f"  {key}: {value}")
         return 0
 
-    else:
-        err(f"Unknown memory subcommand: {subcmd}")
         return 1
+
+
+# ─── Pi Setup Wizard ──────────────────────────────────────────────────────
+def cmd_pi_setup(args: argparse.Namespace) -> int:
+    """Interactive Raspberry Pi / Termux provisioning wizard."""
+    import os
+    import sys
+    import subprocess
+    from pathlib import Path
+
+    repo_root = get_repo_root()
+
+    # Default values
+    defaults = {
+        "name": "pi-taskforce",
+        "repo_dir": str(Path.home() / "task-force-null"),
+        "mempalace_dsn": "postgresql://chato@192.168.1.50/brain",
+        "mempalace_namespace": "",
+        "link_api": "https://task-force-null.buenatura.org",
+        "link_ws": "wss://task-force-null.buenatura.org/ws/tfn",
+        "cron": True,
+    }
+
+    # Override with CLI args
+    config = defaults.copy()
+    if args.name:
+        config["name"] = args.name
+    if args.repo_dir:
+        config["repo_dir"] = args.repo_dir
+    if args.mempalace_dsn:
+        config["mempalace_dsn"] = args.mempalace_dsn
+    if args.mempalace_namespace:
+        config["mempalace_namespace"] = args.mempalace_namespace
+    elif not args.non_interactive:
+        config["mempalace_namespace"] = f"{config['name']}-pi"
+    if args.link_api:
+        config["link_api"] = args.link_api
+    if args.link_ws:
+        config["link_ws"] = args.link_ws
+    if args.cron:
+        config["cron"] = args.cron
+
+    # Interactive prompts
+    if not args.non_interactive:
+        ok("TFN Pi Setup Wizard")
+        print("━" * 50)
+        print("This wizard will provision a Task Force Null deployment")
+        print("on this Raspberry Pi / Termux device.")
+        print("")
+
+        # Name
+        name = input(f"Task force name [{config['name']}]: ").strip()
+        if name:
+            config["name"] = name
+
+        # Repo dir
+        repo_dir = input(f"Repository directory [{config['repo_dir']}]: ").strip()
+        if repo_dir:
+            config["repo_dir"] = repo_dir
+
+        # MemPalace DSN
+        dsn = input(f"MemPalace DSN [{config['mempalace_dsn']}]: ").strip()
+        if dsn:
+            config["mempalace_dsn"] = dsn
+
+        # MemPalace namespace
+        ns = input(f"MemPalace namespace [{config['mempalace_namespace']}]: ").strip()
+        if ns:
+            config["mempalace_namespace"] = ns
+        elif not config["mempalace_namespace"]:
+            config["mempalace_namespace"] = f"{config['name']}-pi"
+
+        # Link API
+        api = input(f"Mission Control API URL [{config['link_api']}]: ").strip()
+        if api:
+            config["link_api"] = api
+
+        # Link WS
+        ws = input(f"Mission Control WS URL [{config['link_ws']}]: ").strip()
+        if ws:
+            config["link_ws"] = ws
+
+        # Cron
+        cron_ans = input(f"Install cron jobs? (poll, link status, AAR sync) [Y/n]: ").strip().lower()
+        if cron_ans in ("n", "no"):
+            config["cron"] = False
+
+        print("")
+        ok("Configuration:")
+        for k, v in config.items():
+            print(f"  {k}: {v}")
+        print("")
+
+        confirm = input("Proceed with setup? [Y/n]: ").strip().lower()
+        if confirm in ("n", "no"):
+            warn("Setup cancelled")
+            return 0
+
+    # Execute setup steps
+    steps = [
+        ("Clone / fast-forward repo", lambda: _pi_setup_repo(config, repo_root)),
+        ("Write squad.env", lambda: _pi_setup_squad_env(config, repo_root)),
+        ("Copy brain-log script", lambda: _pi_setup_brain_log(config, repo_root)),
+        ("Test MemPalace connection", lambda: _pi_setup_test_mempalace(config)),
+        ("TFN Link handshake", lambda: _pi_setup_link_handshake(config)),
+        ("Install cron jobs", lambda: _pi_setup_cron(config) if config["cron"] else (True, "Skipped")),
+    ]
+
+    for step_name, step_fn in steps:
+        print(f"[tfn] {step_name}...", end=" ", flush=True)
+        try:
+            result = step_fn()
+            if isinstance(result, tuple):
+                success, msg = result
+                if success:
+                    print("OK")
+                    if msg:
+                        print(f"       {msg}")
+                else:
+                    print("FAILED")
+                    print(f"       {msg}")
+                    return 1
+            else:
+                if result:
+                    print("OK")
+                else:
+                    print("FAILED")
+                    return 1
+        except Exception as e:
+            print("ERROR")
+            print(f"       {e}")
+            return 1
+
+    ok("✅ Pi setup complete!")
+    print(f"  Task force: {config['name']}")
+    print(f"  Repo: {config['repo_dir']}")
+    print(f"  MemPalace namespace: {config['mempalace_namespace']}")
+    print(f"  Mission Control: {config['link_api']}")
+    print("")
+    print("Next steps:")
+    print(f"  cd {config['repo_dir']}")
+    print(f"  tfn poll --pull              # Check for template updates")
+    print(f"  tfn link status --push       # Push squad status")
+    print(f"  tfn memory log --task \"...\" --ran-on \"$(date -Iseconds)\" --result \"...\" --path \"...\"")
+    return 0
+
+
+def _pi_setup_repo(config: dict, repo_root: Path) -> bool:
+    """Clone or fast-forward the task-force-null repo."""
+    import subprocess
+    repo_dir = Path(config["repo_dir"]).expanduser()
+
+    if repo_dir.exists():
+        # Fast-forward
+        result = subprocess.run(
+            ["git", "-C", str(repo_dir), "pull", "--ff-only"],
+            capture_output=True, text=True
+        )
+        if result.returncode != 0:
+            return False
+    else:
+        # Clone
+        repo_dir.parent.mkdir(parents=True, exist_ok=True)
+        result = subprocess.run(
+            ["git", "clone", "https://github.com/ValoLoco/task-force-null.git", str(repo_dir)],
+            capture_output=True, text=True
+        )
+        if result.returncode != 0:
+            return False
+    return True
+
+
+def _pi_setup_squad_env(config: dict, repo_root: Path) -> tuple[bool, str]:
+    """Write missions/<name>/squad.env with MemPalace and Link config."""
+    from pathlib import Path
+    repo_dir = Path(config["repo_dir"]).expanduser()
+    mission_dir = repo_dir / "missions" / config["name"]
+    mission_dir.mkdir(parents=True, exist_ok=True)
+
+    env_file = mission_dir / "squad.env"
+    content = f"""# TFN Pi Deployment - {config['name']}
+# Generated by tfn pi-setup
+
+# MemPalace (company second brain)
+MEMPALACE_NAMESPACE={config['mempalace_namespace']}
+MEMPALACE_DSN={config['mempalace_dsn']}
+
+# TFN Link (Mission Control)
+TFN_LINK_API={config['link_api']}
+TFN_LINK_WS={config['link_ws']}
+
+# Runtime
+AUTONOMOUS_MODE=false
+"""
+    env_file.write_text(content)
+    return True, f"Written to {env_file}"
+
+
+def _pi_setup_brain_log(config: dict, repo_root: Path) -> tuple[bool, str]:
+    """Copy brain-log script to the local scripts/ directory."""
+    import shutil
+    from pathlib import Path
+
+    src = repo_root / "scripts" / "brain-log"
+    if not src.exists():
+        # Try workspace location
+        src = Path("/workspace/second-brain/scripts/brain-log")
+
+    if not src.exists():
+        return False, "brain-log script not found in repo or workspace"
+
+    dst_dir = Path(config["repo_dir"]).expanduser() / "scripts"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    dst = dst_dir / "brain-log"
+
+    shutil.copy2(src, dst)
+    dst.chmod(0o755)
+    return True, f"Copied to {dst}"
+
+
+def _pi_setup_test_mempalace(config: dict) -> tuple[bool, str]:
+    """Test MemPalace connection via tfn memory status."""
+    import subprocess
+    from pathlib import Path
+
+    repo_dir = Path(config["repo_dir"]).expanduser()
+    tfn_script = repo_dir / "scripts" / "tfn.py"
+
+    if not tfn_script.exists():
+        return False, "tfn.py not found in repo"
+
+    env = os.environ.copy()
+    env["MEMPALACE_DSN"] = config["mempalace_dsn"]
+    env["MEMPALACE_NAMESPACE"] = config["mempalace_namespace"]
+
+    result = subprocess.run(
+        [sys.executable, str(tfn_script), "memory", "status"],
+        cwd=str(repo_dir),
+        env=env,
+        capture_output=True,
+        text=True
+    )
+
+    if "brain-log script: FOUND" in result.stdout or "brain-search: FOUND" in result.stdout:
+        return True, "MemPalace tools available"
+    else:
+        return False, "MemPalace tools not fully configured (brain-log/brain-search missing)"
+
+
+def _pi_setup_link_handshake(config: dict) -> tuple[bool, str]:
+    """Perform TFN Link handshake with Mission Control."""
+    import subprocess
+    from pathlib import Path
+
+    repo_dir = Path(config["repo_dir"]).expanduser()
+    tfn_script = repo_dir / "scripts" / "tfn.py"
+
+    if not tfn_script.exists():
+        return False, "tfn.py not found in repo"
+
+    # Check if link module exists
+    link_module = repo_dir / "scripts" / "tfn_link.py"
+    if not link_module.exists():
+        return True, "TFN Link module not yet implemented (skipped)"
+
+    env = os.environ.copy()
+    env["TFN_LINK_API"] = config["link_api"]
+    env["TFN_LINK_WS"] = config["link_ws"]
+
+    result = subprocess.run(
+        [sys.executable, str(tfn_script), "link", "handshake", "--mission", config["name"]],
+        cwd=str(repo_dir),
+        env=env,
+        capture_output=True,
+        text=True
+    )
+
+    if result.returncode == 0:
+        return True, "Handshake complete, token saved"
+    else:
+        return False, f"Handshake failed: {result.stderr[:200]}"
+
+
+def _pi_setup_cron(config: dict) -> tuple[bool, str]:
+    """Install cron jobs for poll, link status, AAR sync."""
+    import subprocess
+    from pathlib import Path
+
+    repo_dir = Path(config["repo_dir"]).expanduser()
+    tfn_bin = repo_dir / "scripts" / "tfn.py"
+    python_bin = sys.executable
+
+    cron_entries = [
+        f"*/15 * * * * cd {repo_dir} && {python_bin} {tfn_bin} poll --pull >> {repo_dir}/logs/poll.log 2>&1",
+        f"*/1 * * * * cd {repo_dir} && {python_bin} {tfn_bin} link status --push --mission {config['name']} >> {repo_dir}/logs/link.log 2>&1",
+        f"*/5 * * * * cd {repo_dir} && {python_bin} {tfn_bin} link aars --push --mission {config['name']} >> {repo_dir}/logs/aars.log 2>&1",
+    ]
+
+    # Read current crontab
+    result = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+    current = result.stdout if result.returncode == 0 else ""
+
+    # Remove existing TFN entries
+    lines = [line for line in current.splitlines() if "tfn" not in line]
+
+    # Add new entries
+    lines.extend(cron_entries)
+
+    # Write new crontab
+    new_cron = "\n".join(lines) + "\n"
+    proc = subprocess.run(["crontab", "-"], input=new_cron, text=True, capture_output=True)
+
+    if proc.returncode == 0:
+        return True, "Cron jobs installed (poll: 15min, status: 1min, AAR: 5min)"
+    else:
+        return False, f"Failed to install cron: {proc.stderr}"
 
 
 def main() -> int:
@@ -2573,6 +2926,7 @@ def main() -> int:
         "poll": cmd_poll,
         "provision": cmd_provision,
         "memory": cmd_memory,
+        "pi-setup": cmd_pi_setup,
     }
 
     handler = cmd_map.get(args.command)
