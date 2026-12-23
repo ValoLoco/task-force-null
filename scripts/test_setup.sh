@@ -94,10 +94,11 @@ assert_declined() {
 SKIP_OUT="$(probe_env "${ROOT}/scripts/setup.sh" --dry-run --non-interactive --skip-llm --skip-keys --skip-deploy --harness generic 2>&1)" || true
 assert_declined "skip-llm" "$SKIP_OUT"
 
-NON_OUT="$(probe_env "${ROOT}/scripts/setup.sh" --dry-run --non-interactive --skip-keys --skip-deploy --harness generic 2>&1)" || true
+NON_OUT="$(probe_env env TFN_SKIP_RUNNING_SERVER_DETECT=1 \
+  "${ROOT}/scripts/setup.sh" --dry-run --non-interactive --skip-keys --skip-deploy --harness generic 2>&1)" || true
 assert_declined "non-interactive" "$NON_OUT"
 
-ANS_OUT="$(printf 'n\n' | probe_env env TFN_DETECT_RAM_GB=32 TFN_DETECT_DISK_GB=100 \
+ANS_OUT="$(printf 'n\n' | probe_env env TFN_DETECT_RAM_GB=32 TFN_DETECT_DISK_GB=100 TFN_SKIP_RUNNING_SERVER_DETECT=1 \
   "${ROOT}/scripts/setup.sh" --dry-run --skip-keys --skip-deploy --harness generic 2>&1)" || true
 echo "$ANS_OUT" | grep -F -q '[y/N]' || { echo "FAIL: decline prompt missing [y/N]" >&2; echo "$ANS_OUT"; exit 1; }
 echo "$ANS_OUT" | grep -E -q 'Inkling 2 Mini|unsloth/Inkling' || {
@@ -110,7 +111,7 @@ INKLING_TMP="$(mktemp -d)"
 assert_inkling_tier() {
   local label="$1" ram="$2" vram="$3" disk="$4" want_file="$5"
   local body
-  body="$(probe_env env TFN_DETECT_RAM_GB="$ram" TFN_DETECT_VRAM_GB="$vram" TFN_DETECT_DISK_GB="$disk" \
+  body="$(probe_env env TFN_DETECT_RAM_GB="$ram" TFN_DETECT_VRAM_GB="$vram" TFN_DETECT_DISK_GB="$disk" TFN_SKIP_RUNNING_SERVER_DETECT=1 \
     "LOCAL_LLM_DIR=${INKLING_TMP}/llm" \
     "${ROOT}/scripts/setup.sh" --dry-run --non-interactive --install-llm --skip-keys --skip-deploy --harness generic 2>&1)" || true
   if [[ -z "$want_file" ]]; then
@@ -190,6 +191,7 @@ SCAN_TMP="$(mktemp -d)"
 touch "${SCAN_TMP}/probe-dummy.gguf"
 SEARCH_OUT="$(env TFN_LLM_PROBE_HOST=127.0.0.1 "TFN_LLM_PROBE_PORT=${PROBE_PORT}" \
   "TFN_LLM_SEARCH_DIRS=${SCAN_TMP}" \
+  "TFN_SKIP_RUNNING_SERVER_DETECT=1" \
   "${ROOT}/scripts/setup.sh" --dry-run --non-interactive --skip-keys --skip-deploy --harness generic 2>&1)" || true
 rm -rf "$SCAN_TMP"
 echo "$SEARCH_OUT" | grep -q 'detected local model at' \
