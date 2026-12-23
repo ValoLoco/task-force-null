@@ -1,14 +1,16 @@
-# Operator badges
+# Operator avatars
 
-Convention: one PNG badge per operator at `assets/operators/<slug>.png` (1254x1254). All six badges are RGBA. Slugs: `command`, `lead`, `recon`, `builder`, `medic-qa`, `comms`.
+Convention: one transparent PNG per operator at `assets/operators/<slug>.png`.
 
-| Slug | Operator | Badge motif |
-|------|----------|-------------|
+| Slug | Operator | Rank / role symbols (intended artwork) |
+|------|----------|------------------------------------------|
 | `command` | Command | Star and three chevrons |
 | `lead` | Lead | Arrow and two chevrons |
 | `recon` | Recon | Crosshair and eye |
-| `builder` | Builder | Shield and wrench |
-| `medic-qa` | Medic QA | Caduceus and shield |
-| `comms` | Comms | Antenna and radio waves |
+| `builder` | Builder | Hammer and wrench |
+| `medic-qa` | Medic QA | Medical cross and check mark |
+| `comms` | Comms | Signal waves and keyhole |
 
-Badges are shown next to operator roles in `README.md` and mirrored to `task-force-mission-control/public/operators/<slug>.png` for the Mission Control website.
+These paths are listed in `template/template.json` (`avatars`), fingerprinted in the `avatars` manifest surface, and arrive in any checkout created or updated by `./scripts/provision-taskforce.sh` or `tfn provision`.
+
+TOC dashboards do not load these images yet.

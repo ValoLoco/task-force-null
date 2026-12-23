@@ -1,12 +1,20 @@
 {
+  "avatars": {
+    "builder": "assets/operators/builder.png",
+    "command": "assets/operators/command.png",
+    "comms": "assets/operators/comms.png",
+    "lead": "assets/operators/lead.png",
+    "medic-qa": "assets/operators/medic-qa.png",
+    "recon": "assets/operators/recon.png"
+  },
   "description": "Lean six-operator AI squad template with TOC, doctrine, and armory catalog.",
-  "git_head": "64dd17b88904",
+  "git_head": "5e1c2ff5b6e8",
   "repo": "https://github.com/ValoLoco/task-force-null",
   "skills": [
     "task-force-null-getting-started"
   ],
-  "source_sha": "656f65a89446",
+  "source_sha": "2767ab66da67",
   "template_url": "https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I",
   "title": "Task Force Null Command",
-  "version": "v0.3.0"
+  "version": "v0.4.0"
 }
