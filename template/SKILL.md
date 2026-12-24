@@ -5,7 +5,7 @@ description: Onboard a Task Force Null squad from the pinned template surface.
 
 # Task Force Null getting started
 
-Pinned surface hash: `a392ee31e5ba` (see `template/manifest.json` on main).
+Pinned surface hash: `91157fd82601` (see `template/manifest.json` on main).
 
 Published Grok template: [https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I)
 
