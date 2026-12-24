@@ -163,6 +163,24 @@ check_workflows_yaml() {
   python3 "${REPO_ROOT}/scripts/ci/check_workflows_yaml.py"
 }
 
+check_operator_avatars() {
+  local slug f ok=0 require=0
+  if [[ "${TFN_REQUIRE_AVATARS:-0}" == "1" ]]; then
+    require=1
+  fi
+  local slugs=(command lead recon builder medic-qa comms)
+  for slug in "${slugs[@]}"; do
+    f="${REPO_ROOT}/assets/operators/${slug}.png"
+    if [[ ! -f "$f" ]]; then
+      echo "WARNING: missing operator avatar: assets/operators/${slug}.png"
+      if [[ "$require" -eq 1 ]]; then
+        ok=1
+      fi
+    fi
+  done
+  [[ "$ok" -eq 0 ]]
+}
+
 check_no_em_dashes() {
   local hits emdash
   emdash="$(printf '\\342\\200\\224')"
@@ -230,6 +248,8 @@ run_check "setup.sh --dry-run smoke" check_setup_dry_run
 run_check "profiles (6 files, <=25 lines)" check_profiles
 run_check "LICENSE and README branding" check_license_readme
 run_check "PACE playbook and mission template" check_pace_artifacts
+run_check "test_source_sync.sh" "${REPO_ROOT}/scripts/test_source_sync.sh"
+run_check "operator avatars (WARN unless TFN_REQUIRE_AVATARS=1)" check_operator_avatars
 run_check "no em dashes in owned files" check_no_em_dashes
 run_check "prose rules (citations, profiles, template, toc keys, skills)" "${REPO_ROOT}/scripts/test_prose_rules.sh"
 
