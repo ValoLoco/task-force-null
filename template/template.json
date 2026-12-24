@@ -8,24 +8,12 @@
     "recon": "assets/operators/recon.png"
   },
   "description": "Lean six-operator AI squad template with TOC, doctrine, and armory catalog.",
-  "git_head": "5e1c2ff5b6e8",
-  "memory": {
-    "layer": "mempalace",
-    "backend": "pgvector",
-    "dsn": "postgresql://chato@localhost/brain",
-    "namespace": "chato-brain",
-    "embedding_model": "embeddinggemma",
-    "mcp_server": "http://127.0.0.1:2021/mcp",
-    "task_log_script": "/workspace/second-brain/scripts/brain-log"
-  },
-  "profile_architecture": {
-    "main": "command",
-    "operator_skills": ["tfn-lead", "tfn-recon", "tfn-builder", "tfn-medic-qa", "tfn-comms"],
-    "skill_dir": "skills/tfn/operators/"
-  },
+  "git_head": "e0255e09f42c",
   "repo": "https://github.com/ValoLoco/task-force-null",
-  "skills": ["task-force-null-getting-started"],
-  "source_sha": "2767ab66da67",
+  "skills": [
+    "task-force-null-getting-started"
+  ],
+  "source_sha": "75a9446b36bc",
   "template_url": "https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I",
   "title": "Task Force Null Command",
   "version": "v0.4.0"
