@@ -1,14 +1,7 @@
 {
-  "generated": "2026-12-24T13:39:58+01:00",
+  "generated": "2026-12-25T13:36:13+01:00",
   "hash": "75a9446b36bc",
   "schema": 1,
-  "surfaces": [
-    "avatars",
-    "docs",
-    "missions",
-    "playbooks",
-    "scripts",
-    "toc"
-  ],
+  "surfaces": [],
   "version": "v0.4.0"
 }
