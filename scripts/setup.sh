@@ -378,6 +378,9 @@ first_gguf() {
 }
 
 detect_running_server() {
+  if [[ "${TFN_SKIP_RUNNING_SERVER_DETECT:-0}" == "1" ]]; then
+    return 1
+  fi
   if probe_url "$(tfn_llm_probe_models_url)" || probe_url "$(tfn_llm_probe_health_url)"; then
     printf '%s\n' "$(tfn_llm_probe_display_base)|llama-server / Inkling"
     return 0
