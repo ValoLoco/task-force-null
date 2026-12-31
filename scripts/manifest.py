@@ -218,6 +218,8 @@ def public_manifest(manifest: dict) -> dict:
 def write_manifest(check_only: bool = False) -> int:
     full = build_manifest_dict()
     public = public_manifest(full)
+    # After writing, the state is up to date: nothing changed relative to it.
+    public["surfaces"] = []
     text = json.dumps(public, indent=2, sort_keys=True) + "\n"
     MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     if check_only:
