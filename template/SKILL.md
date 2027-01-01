@@ -5,7 +5,7 @@ description: Onboard a Task Force Null squad from the pinned template surface.
 
 # Task Force Null getting started
 
-Pinned surface hash: `2767ab66da67` (see `template/manifest.json` on main).
+Pinned surface hash: `258de4408632` (see `template/manifest.json` on main).
 
 Published Grok template: [https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I](https://x.ai/bot/zBFQAAO1GAvF30CG0mr6I)
 
@@ -33,6 +33,7 @@ MemPalace (pgvector) is the single source of record across all harnesses:
 - **MCP:** `http://127.0.0.1:2021/mcp` (via modc)
 
 Configure per deployment in `brain/mempalace-config.md`. Task activity logged via:
+
 ```bash
 /workspace/second-brain/scripts/brain-log --bot <slug> --task "..." --ran-on "..." --result "..." --path "..."
 ```
@@ -69,7 +70,7 @@ PNG paths (relative to repo root; included in the `avatars` manifest surface):
 ## Doctrine and operators
 
 - Squad charter: [https://github.com/ValoLoco/task-force-null/blob/main/AGENTS.md](https://github.com/ValoLoco/task-force-null/blob/main/AGENTS.md)
-- Operator skills: [https://github.com/ValoLoco/task-force-null/blob/main/profiles/](https://github.com/ValoLoco/task-force-null/blob/main/profiles/)
+- Operator profiles: [https://github.com/ValoLoco/task-force-null/blob/main/profiles/](https://github.com/ValoLoco/task-force-null/blob/main/profiles/)
 - Playbooks: [https://github.com/ValoLoco/task-force-null/blob/main/brain/playbooks/](https://github.com/ValoLoco/task-force-null/blob/main/brain/playbooks/)
 - Memory config: `brain/mempalace-config.md`
 
